@@ -1,5 +1,7 @@
+import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { getRoll, replaceStatsInDiceFormula } from "../src/dice_extractor";
+import { ResultAsText } from "../src/result_as_text";
 
 const stats = { force: 3, dextérité: 4, sagesse: 12 };
 const replace = (dice: string) =>
@@ -51,5 +53,23 @@ describe("stats as dice-roller variables", () => {
 
 	it("still substitutes values without asVariables", () => {
 		expect(replaceStatsInDiceFormula("1d20+$dex", stats, true).formula).toBe("1d20+4");
+	});
+
+	it("renders the final message through the Discord presenter", () => {
+		const { formula, variables } = replaceStatsInDiceFormula(
+			"1d20+$dex",
+			stats,
+			true,
+			false,
+			["Force", "Dextérité", "Sagesse"],
+			undefined,
+			undefined,
+			true
+		);
+		const text = new ResultAsText(getRoll(formula, false, undefined, variables), {
+			lang: Djs.Locale.French,
+			userId: "u",
+		}).parser;
+		expect(text).toMatch(/^ `1d20\+Dextérité` ⟶ `\[\d+\]\+4` = ` \[\d+\] `$/);
 	});
 });

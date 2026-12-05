@@ -3,6 +3,7 @@ import {
 	type ComparedValue,
 	type CustomCritical,
 	DiceTypeError,
+	DiscordPresenter,
 	isNumber,
 	type Resultat,
 } from "@dicelette/core";
@@ -185,6 +186,13 @@ export class ResultAsText {
 			return resultEdited;
 		}
 	}
+	/** Renders a single structured roll; dynamic dice `(…)dX` keep the text path for their mapping. */
+	private presented(): string | undefined {
+		const rolls = this.resultat?.rolls;
+		if (rolls?.length !== 1 || this.resultat?.dice.includes("(")) return undefined;
+		return rolls[0].present(new DiscordPresenter({ labels: this.resultat?.labels }));
+	}
+
 	private message(result: string, tot?: string | number) {
 		if (result.includes("◈")) tot = undefined;
 		let resultEdited = `${result.replaceAll(";", "\n").replaceAll(":", " ⟶")}`;
@@ -229,7 +237,9 @@ export class ResultAsText {
 					msgSuccess += `${marker}${this.message(r, " = ` [$1] `")}`;
 					msgSuccess += "\n";
 				}
-			} else msgSuccess = this.message(this.resultat.result, " = ` [$1] `");
+			} else
+				msgSuccess =
+					this.presented() ?? this.message(this.resultat.result, " = ` [$1] `");
 		}
 		const comment = this.comment(interaction);
 		const finalRes = this.formatMultipleRes(msgSuccess);
@@ -565,7 +575,7 @@ export class ResultAsText {
 						res = res.replace(entry, `\`${entryStr.trim()}\``);
 					else res = res.replace(entry, `${entryStr.trim()}`);
 				}
-				if (calc) {
+				if (calc && !calc.includes("`")) {
 					const calcStr = calc.replaceAll("\\*", "×");
 					res = res.replace(calc, `\`${calcStr.trim()}\``);
 				}
