@@ -111,3 +111,15 @@ describe("single equal comparison", () => {
 		expect(text).toContain(success ? "**Succès**" : "**Échec**");
 	});
 });
+
+describe("shared roll without a main comparison", () => {
+	it("doesn't compare the main roll to its segments' comparison", () => {
+		const text = new ResultAsText(getRoll("1d100;&<=50"), {
+			lang: Djs.Locale.French,
+			userId: "u",
+		}).parser;
+		const [main, segment] = text.split("\n").map((line) => line.trim());
+		expect(main).toMatch(/^※ `1d100` ⟶ `\[\d+\]` = ` \[\d+\] `$/);
+		expect(segment).toMatch(/^◈ \*\*(Succès|Échec)\*\* — `\[1d100\]` ⟶/);
+	});
+});

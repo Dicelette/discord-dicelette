@@ -341,6 +341,12 @@ export class ResultAsText {
 				msgSuccess += `${this.comparedSegment(r, critical, customCritical, index)}\n`;
 				continue;
 			}
+			const segment = this.resultat?.segments?.[index];
+			// A shared main roll without its own comparison isn't compared to its segments'
+			if (segment?.symbol === "※" && !segment.compare) {
+				msgSuccess += `${this.sharedLine(index) ?? this.message(r, " = ` [$1] `")}\n`;
+				continue;
+			}
 
 			const natural: number[] = [];
 			let isCritical: undefined | "failure" | "success" | "custom";
