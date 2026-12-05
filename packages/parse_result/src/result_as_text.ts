@@ -4,6 +4,7 @@ import {
 	type CustomCritical,
 	DiceTypeError,
 	DiscordPresenter,
+	type DiscordPresenterOptions,
 	isNumber,
 	naturalDice,
 	type Resultat,
@@ -187,11 +188,19 @@ export class ResultAsText {
 			return resultEdited;
 		}
 	}
-	/** Renders a single structured roll; dynamic dice `(…)dX` keep the text path for their mapping. */
-	private presented(): string | undefined {
+	/** Structured roll of a `;` segment, when core returned one per segment. */
+	private segmentRoll(index: number) {
 		const rolls = this.resultat?.rolls;
-		if (rolls?.length !== 1 || this.resultat?.dice.includes("(")) return undefined;
-		return rolls[0].present(new DiscordPresenter({ labels: this.resultat?.labels }));
+		const segments = this.resultat?.result.split(";").length;
+		return rolls && rolls.length === segments ? rolls[index] : undefined;
+	}
+
+	/** Dynamic dice `(…)dX` keep the text path for their mapping. */
+	private presented(index: number, options: DiscordPresenterOptions = {}) {
+		if (this.resultat?.dice.includes("(")) return undefined;
+		return this.segmentRoll(index)?.present(
+			new DiscordPresenter({ labels: this.resultat?.labels, ...options })
+		);
 	}
 
 	private message(result: string, tot?: string | number) {
@@ -240,7 +249,7 @@ export class ResultAsText {
 				}
 			} else
 				msgSuccess =
-					this.presented() ?? this.message(this.resultat.result, " = ` [$1] `");
+					this.presented(0) ?? this.message(this.resultat.result, " = ` [$1] `");
 		}
 		const comment = this.comment(interaction);
 		const finalRes = this.formatMultipleRes(msgSuccess);
@@ -307,6 +316,7 @@ export class ResultAsText {
 			}
 
 			msgSuccess += this.display(
+				index,
 				r,
 				total,
 				oldCompare,
@@ -361,10 +371,7 @@ export class ResultAsText {
 
 	/** Reads kept dice from the structured roll of segment `index`; shared rolls fall back to the text. */
 	private naturalDice(r: string, natural: number[], index?: number) {
-		const rolls = this.resultat?.rolls;
-		const segments = this.resultat?.result.split(";").length;
-		const roll =
-			index !== undefined && rolls?.length === segments ? rolls[index] : undefined;
+		const roll = index === undefined ? undefined : this.segmentRoll(index);
 		if (roll) {
 			natural.push(...naturalDice(roll));
 			return;
@@ -419,6 +426,7 @@ export class ResultAsText {
 	}
 
 	private display(
+		index: number,
 		r: string,
 		total: number,
 		oldCompare: ComparedValue | undefined,
@@ -471,6 +479,12 @@ export class ResultAsText {
 		const totalSuccess = displayCompare
 			? ` = \`[${total}] ${asciiSign(goodSign)} ${this.formatCompare(displayCompare, "`")}${text}${oldCompareStr}`
 			: `= \`[${total}]\``;
+
+		const presented = this.presented(index, {
+			total: () => totalSuccess.replace(/^\s*= /, ""),
+			verdict: () => successOrFailure,
+		});
+		if (presented) return `${presented}\n`;
 
 		const resMsg = this.message(r, totalSuccess);
 		if (resMsg.match(PARSE_RESULT_PATTERNS.formulaDiceSymbols)) {
