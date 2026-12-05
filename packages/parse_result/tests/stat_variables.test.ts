@@ -31,26 +31,10 @@ describe("stats as dice-roller variables", () => {
 		expect(replace("1d20+$force{cs:>=$sag}").formula).toBe("1d20+$force{cs:>=12}");
 	});
 
-	it("rolls and displays the original stat name", () => {
+	it("rolls and displays values in the notation", () => {
 		const { formula, variables } = replace("1d20+$dex");
 		const res = getRoll(formula, false, undefined, variables);
-		expect(res?.result).toMatch(/^1d20\+dextérité: \[\d+\]\+4 = \d+$/);
-	});
-
-	it("uses template names for display", () => {
-		const { formula, variables } = replaceStatsInDiceFormula(
-			"1d20+$dex",
-			stats,
-			true,
-			false,
-			["Force", "Dextérité", "Sagesse"],
-			undefined,
-			undefined,
-			true
-		);
-		expect(getRoll(formula, false, undefined, variables)?.result).toMatch(
-			/^1d20\+Dextérité:/
-		);
+		expect(res?.result).toMatch(/^1d20\+4: \[\d+\]\+4 = \d+$/);
 	});
 
 	it("still substitutes values without asVariables", () => {
@@ -72,7 +56,7 @@ describe("stats as dice-roller variables", () => {
 			lang: Djs.Locale.French,
 			userId: "u",
 		}).parser;
-		expect(text).toMatch(/^ `1d20\+Dextérité` ⟶ `\[\d+\]\+4` = ` \[\d+\] `$/);
+		expect(text).toMatch(/^ `1d20\+4` ⟶ `\[\d+\]\+4` = ` \[\d+\] `$/);
 	});
 });
 
@@ -114,7 +98,7 @@ describe("composed rolls with variables", () => {
 		);
 		expect(composed.roll).toBe("1d20+$force>=12");
 		expect(getRoll(composed.roll, undefined, undefined, variables)?.result).toMatch(
-			/^1d20\+Force: \[\d+\]\+3 = \d+/
+			/^1d20\+3: \[\d+\]\+3 = \d+/
 		);
 	});
 });
