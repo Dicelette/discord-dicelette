@@ -4,6 +4,7 @@ import {
 	createStatVariables,
 	DETECT_CRITICAL_ALL,
 	findBestStatMatch,
+	inlineStatVariables,
 	MIN_THRESHOLD_MATCH,
 	REMOVER_PATTERN,
 	type Resultat,
@@ -105,7 +106,8 @@ export function performDiceRoll(
 	bracketRoll: string | undefined,
 	infoRoll?: string,
 	pity?: boolean,
-	sort?: SortOrder
+	sort?: SortOrder,
+	variables?: StatVariables
 ): { resultat: Resultat | undefined; infoRoll?: string } | undefined {
 	try {
 		const source = bracketRoll ?? content;
@@ -122,10 +124,14 @@ export function performDiceRoll(
 			.replace(/ @\w+/, "")
 			.trimEnd();
 		if (/`.*`/.test(rollContent) || /^[\\/]/.test(rollContent)) return undefined;
-		if (shared) return { infoRoll, resultat: getRoll(rollContent, pity, sort) };
+		if (shared)
+			return { infoRoll, resultat: getRoll(rollContent, pity, sort, variables) };
 		// Extract and pass the comment separately so roll() receives a clean dice string
 		const { dice: cleanDice, comment } = splitDiceComment(rollContent);
-		return { infoRoll, resultat: roll(cleanDice, undefined, pity, sort, comment) };
+		return {
+			infoRoll,
+			resultat: roll(cleanDice, undefined, pity, sort, comment, variables),
+		};
 	} catch (e) {
 		logger.warn(e as Error);
 		return undefined;
@@ -209,6 +215,7 @@ export function processChainedDiceRoll(
 	let processedContent = content;
 	let infoRoll: string | undefined;
 	let statsPerSegment: string[] | undefined;
+	let variables: StatVariables | undefined;
 	if (userData?.stats) {
 		const res = replaceStatsInDiceFormula(
 			content,
@@ -217,11 +224,13 @@ export function processChainedDiceRoll(
 			true,
 			statsName,
 			ul,
-			replaceUnknown
+			replaceUnknown,
+			true
 		);
 		processedContent = res.formula;
 		infoRoll = res.infoRoll;
 		statsPerSegment = res.statsPerSegment;
+		variables = res.variables;
 	}
 
 	const globalComments = getComments(content);
@@ -249,10 +258,10 @@ export function processChainedDiceRoll(
 		// Remove critical blocks before rolling
 		let cleaned = finalContent.replace(REMOVER_PATTERN.CRITICAL_BLOCK, "");
 		if (disableCompare) cleaned = `{${cleaned}}`;
-		const rollResult = roll(cleaned, undefined, pity, sort);
+		const rollResult = roll(cleaned, undefined, pity, sort, undefined, variables);
 		if (!rollResult) return undefined;
 		if (disableCompare) collapseCompareToCount(rollResult);
-		rollResult.dice = cleaned;
+		rollResult.dice = inlineStatVariables(cleaned, variables);
 		// For chained rolls (& and ;), only attach the comment if it's a real "#" comment, not bracketed formula text.
 		const isChainedRoll = content.includes("&") && content.includes(";");
 		const hasHashComment = content.includes("#");
@@ -365,6 +374,7 @@ export function isRolling(
 		formula: string;
 		infoRoll?: string | undefined;
 		statsPerSegment?: string[];
+		variables?: StatVariables;
 	} = {
 		formula: content,
 		infoRoll: undefined,
@@ -383,7 +393,8 @@ export function isRolling(
 				undefined,
 				statsName,
 				ul,
-				replaceUnknown
+				replaceUnknown,
+				true
 			);
 			let replacement: string;
 			if (isDiceTarget) {
@@ -412,7 +423,8 @@ export function isRolling(
 				undefined,
 				statsName,
 				ul,
-				replaceUnknown
+				replaceUnknown,
+				true
 			);
 		}
 	}
@@ -427,7 +439,8 @@ export function isRolling(
 			diceData.bracketRoll,
 			res?.infoRoll,
 			pity,
-			sort
+			sort,
+			res.variables
 		);
 		if (diceRoll?.resultat) {
 			if (disableCompare) collapseCompareToCount(diceRoll.resultat);
@@ -474,7 +487,14 @@ export function isRolling(
 
 		finalContent = finalContent.replace(REMOVER_PATTERN.CRITICAL_BLOCK, "");
 
-		const diceRoll = performDiceRoll(finalContent, undefined, res.infoRoll, pity, sort);
+		const diceRoll = performDiceRoll(
+			finalContent,
+			undefined,
+			res.infoRoll,
+			pity,
+			sort,
+			res.variables
+		);
 		if (!diceRoll?.resultat?.result.length) return undefined;
 		if (diceRoll) applyCommentsToResult(diceRoll.resultat, comments, undefined);
 		if (disableCompare) collapseCompareToCount(diceRoll.resultat);
@@ -498,7 +518,7 @@ function getRollInShared(
 	const { dice: cleanDice, comment } = splitGlobalComment(dice);
 	const rollDice = roll(cleanDice, undefined, pity, sort, comment, variables);
 	if (!rollDice) return undefined;
-	rollDice.dice = cleanDice;
+	rollDice.dice = inlineStatVariables(cleanDice, variables);
 	return rollDice;
 }
 
