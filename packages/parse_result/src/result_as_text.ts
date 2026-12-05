@@ -8,6 +8,7 @@ import {
 	isNumber,
 	naturalDice,
 	type Resultat,
+	rolledTotal,
 } from "@dicelette/core";
 import {
 	AND,
@@ -219,7 +220,8 @@ export class ResultAsText {
 				...(main?.symbol === "※" && main.roll ? naturalDice(main.roll) : []),
 			];
 			const verdict =
-				this.critical(natural, roll.total, critical, customCritical)?.successOrFailure ??
+				this.critical(natural, rolledTotal(roll), critical, customCritical)
+					?.successOrFailure ??
 				`**${this.ul(segment.symbol === "✓" ? "roll.success" : "roll.failure")}**`;
 			const presented = roll.present(
 				new DiscordPresenter({ labels: this.resultat?.labels, compare })
@@ -230,7 +232,9 @@ export class ResultAsText {
 			new DiscordPresenter({
 				labels: this.resultat?.labels,
 				total: (roll) =>
-					segment.symbol === "◈" ? `\` ${roll.total} \`` : `\` [${roll.total}] \``,
+					segment.symbol === "◈"
+						? `\` ${rolledTotal(roll)} \``
+						: `\` [${rolledTotal(roll)}] \``,
 			})
 		);
 		return `${segment.symbol} ${segment.comment}${presented}`;
