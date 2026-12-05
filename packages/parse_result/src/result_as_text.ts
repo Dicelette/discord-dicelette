@@ -201,10 +201,31 @@ export class ResultAsText {
 		);
 	}
 
-	/** Renders a shared segment from its structured roll: `※` shows `[total]`, `◈` the bare total. */
-	private sharedLine(index: number): string | undefined {
+	/** Renders a shared segment from its structured roll: `※` shows `[total]`, `◈` the bare total,
+	 * `✓`/`✕` their verdict and comparison. */
+	private sharedLine(
+		index: number,
+		critical?: { failure?: number; success?: number },
+		customCritical?: Record<string, CustomCritical>
+	): string | undefined {
 		const segment = this.resultat?.segments?.[index];
 		if (!segment?.roll) return undefined;
+		if (segment.compare) {
+			const { roll, compare } = segment;
+			// `&` stands for the main roll, so its natural dice carry over
+			const main = this.resultat?.segments?.[0];
+			const natural = [
+				...naturalDice(roll),
+				...(main?.symbol === "※" && main.roll ? naturalDice(main.roll) : []),
+			];
+			const verdict =
+				this.critical(natural, roll.total, critical, customCritical)?.successOrFailure ??
+				`**${this.ul(segment.symbol === "✓" ? "roll.success" : "roll.failure")}**`;
+			const presented = roll.present(
+				new DiscordPresenter({ labels: this.resultat?.labels, compare })
+			);
+			return `◈ ${verdict} — ${presented}`;
+		}
 		const presented = segment.roll.present(
 			new DiscordPresenter({
 				labels: this.resultat?.labels,
@@ -277,8 +298,12 @@ export class ResultAsText {
 	private comparedSegment(
 		r: string,
 		critical?: { failure?: number; success?: number },
-		customCritical?: Record<string, CustomCritical>
+		customCritical?: Record<string, CustomCritical>,
+		index?: number
 	): string {
+		const line =
+			index === undefined ? undefined : this.sharedLine(index, critical, customCritical);
+		if (line) return line;
 		const cut = r.lastIndexOf(" = ");
 		const head = cut === -1 ? r : r.slice(0, cut);
 		const tail = cut === -1 ? "" : r.slice(cut + 3);
@@ -308,7 +333,7 @@ export class ResultAsText {
 
 		for (const [index, r] of messageResult.entries()) {
 			if (r.match(PARSE_RESULT_PATTERNS.formulaDiceSymbols)) {
-				msgSuccess += `${this.comparedSegment(r, critical, customCritical)}\n`;
+				msgSuccess += `${this.comparedSegment(r, critical, customCritical, index)}\n`;
 				continue;
 			}
 
