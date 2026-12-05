@@ -5,6 +5,7 @@ import {
 	DiceTypeError,
 	DiscordPresenter,
 	isNumber,
+	naturalDice,
 	type Resultat,
 } from "@dicelette/core";
 import {
@@ -284,7 +285,7 @@ export class ResultAsText {
 	): string {
 		let msgSuccess = "";
 
-		for (const r of messageResult) {
+		for (const [index, r] of messageResult.entries()) {
 			if (r.match(PARSE_RESULT_PATTERNS.formulaDiceSymbols)) {
 				msgSuccess += `${this.comparedSegment(r, critical, customCritical)}\n`;
 				continue;
@@ -297,7 +298,7 @@ export class ResultAsText {
 			let successOrFailure = result.successOrFailure;
 			const oldCompare = result.oldCompare;
 
-			this.naturalDice(r, natural);
+			this.naturalDice(r, natural, index);
 
 			const criticalResult = this.critical(natural, total, critical, customCritical);
 			if (criticalResult) {
@@ -358,9 +359,18 @@ export class ResultAsText {
 		return { oldCompare, successOrFailure, total };
 	}
 
-	private naturalDice(r: string, natural: number[]) {
-		const naturalDice = r.matchAll(PARSE_RESULT_PATTERNS.naturalDice);
-		for (const dice of naturalDice) natural.push(Number.parseInt(dice[1], 10));
+	/** Reads kept dice from the structured roll of segment `index`; shared rolls fall back to the text. */
+	private naturalDice(r: string, natural: number[], index?: number) {
+		const rolls = this.resultat?.rolls;
+		const segments = this.resultat?.result.split(";").length;
+		const roll =
+			index !== undefined && rolls?.length === segments ? rolls[index] : undefined;
+		if (roll) {
+			natural.push(...naturalDice(roll));
+			return;
+		}
+		const fromText = r.matchAll(PARSE_RESULT_PATTERNS.naturalDice);
+		for (const dice of fromText) natural.push(Number.parseInt(dice[1], 10));
 	}
 
 	private critical(

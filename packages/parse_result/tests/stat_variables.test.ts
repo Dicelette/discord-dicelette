@@ -1,3 +1,4 @@
+import { naturalDice } from "@dicelette/core";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { getRoll, replaceStatsInDiceFormula } from "../src/dice_extractor";
@@ -71,5 +72,27 @@ describe("stats as dice-roller variables", () => {
 			userId: "u",
 		}).parser;
 		expect(text).toMatch(/^ `1d20\+Dextérité` ⟶ `\[\d+\]\+4` = ` \[\d+\] `$/);
+	});
+});
+
+describe("natural criticals from the roll tree", () => {
+	const data = { lang: Djs.Locale.French, userId: "u" };
+
+	it("detects a critical on a kept die of an advantage roll", () => {
+		let res = getRoll("2d4kh1>=1");
+		while (!res?.rolls || !naturalDice(res.rolls[0]).includes(4))
+			res = getRoll("2d4kh1>=1");
+		expect(new ResultAsText(res, data, { success: 4 }).parser).toContain("critique");
+	});
+
+	it("ignores a dropped die", () => {
+		let res = getRoll("2d4kh1>=1");
+		while (
+			!res?.rolls ||
+			naturalDice(res.rolls[0]).includes(1) ||
+			!res.result.includes("1d")
+		)
+			res = getRoll("2d4kh1>=1");
+		expect(new ResultAsText(res, data, { failure: 1 }).parser).not.toContain("critique");
 	});
 });
