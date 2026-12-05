@@ -752,7 +752,7 @@ export class ResultAsText {
 		const { sign, value } = compare;
 		const success = matchComparison(sign, total, value);
 		if (success) {
-			return sign.replace(">=", "⩾").replace("<=", "⩽") as AsciiSign;
+			return asciiSign(sign) as AsciiSign;
 		}
 		return goodSign(sign);
 	}

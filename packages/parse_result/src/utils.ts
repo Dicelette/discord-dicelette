@@ -2,6 +2,8 @@
 
 import type { SortOrder } from "@dicelette/core";
 import {
+	DISPLAY_SIGN,
+	FAILED_SIGN,
 	generateStatsDice,
 	isNumber,
 	MIN_THRESHOLD_MATCH,
@@ -231,32 +233,11 @@ export function isNotADice(content: string) {
 }
 
 export function asciiSign(sign: string) {
-	if (sign === "!=") return "≠";
-	if (sign === "==") return "=";
-	if (sign === ">=") return "⩾";
-	if (sign === "<=") return "⩽";
-	return sign;
+	return DISPLAY_SIGN[sign] ?? sign;
 }
 
 export function goodSign(sign: string): AsciiSign {
-	switch (sign) {
-		case "<":
-			return ">";
-		case ">":
-			return "<";
-		case ">=":
-			return "⩽";
-		case "<=":
-			return "⩾";
-		case "=":
-			return "!=";
-		case "!=":
-			return "==";
-		case "==":
-			return "!=";
-		default:
-			return "";
-	}
+	return (FAILED_SIGN[sign] ?? "") as AsciiSign;
 }
 
 export function goodSignToAscii(sign: string) {
