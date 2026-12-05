@@ -102,3 +102,12 @@ describe("composed rolls with variables", () => {
 		);
 	});
 });
+
+describe("single equal comparison", () => {
+	it("renders 1d20=10 without a mathjs error", () => {
+		const res = getRoll("1d20=10");
+		const text = new ResultAsText(res, { lang: Djs.Locale.French, userId: "u" }).parser;
+		const success = res?.total === 10;
+		expect(text).toContain(success ? "**Succès**" : "**Échec**");
+	});
+});

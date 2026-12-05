@@ -6,6 +6,7 @@ import {
 	DiscordPresenter,
 	type DiscordPresenterOptions,
 	isNumber,
+	matchComparison,
 	naturalDice,
 	type Resultat,
 	rolledTotal,
@@ -376,8 +377,10 @@ export class ResultAsText {
 		let total = Number.parseInt(tot[tot.length - 1], 10);
 		if (Number.isNaN(total)) total = 0;
 
-		const resultOfCompare = evaluate(
-			`${total} ${this.resultat!.compare!.sign} ${this.resultat!.compare!.value}`
+		const resultOfCompare = matchComparison(
+			this.resultat!.compare!.sign,
+			total,
+			this.resultat!.compare!.value
 		);
 
 		let successOrFailure = resultOfCompare
@@ -386,7 +389,7 @@ export class ResultAsText {
 
 		let oldCompare: ComparedValue | undefined;
 		if (opposition && resultOfCompare) {
-			const newCompare = evaluate(`${total} ${opposition.sign} ${opposition.value}`);
+			const newCompare = matchComparison(opposition.sign, total, opposition.value);
 			oldCompare = structuredClone(this.resultat!.compare);
 			successOrFailure = newCompare
 				? `**${this.ul("roll.success")}**`
@@ -447,12 +450,16 @@ export class ResultAsText {
 
 		if (customCritical) {
 			for (const [name, custom] of Object.entries(customCritical)) {
-				const valueToCompare = custom.onNaturalDice ? natural : total;
 				let success: unknown;
 
 				if (custom.onNaturalDice)
 					success = natural.includes(Number.parseInt(custom.value, 10));
-				else success = evaluate(`${valueToCompare} ${custom.sign} ${custom.value}`);
+				else
+					success = matchComparison(
+						custom.sign,
+						total,
+						Number(evaluate(String(custom.value)))
+					);
 
 				if (success) {
 					return {
@@ -482,10 +489,14 @@ export class ResultAsText {
 
 		if (isCritical === "custom" && customCritical) {
 			for (const [, custom] of Object.entries(customCritical)) {
-				const valueToCompare = custom.onNaturalDice ? [] : total;
 				let success: unknown;
 				if (custom.onNaturalDice) success = true;
-				else success = evaluate(`${valueToCompare} ${custom.sign} ${custom.value}`);
+				else
+					success = matchComparison(
+						custom.sign,
+						total,
+						Number(evaluate(String(custom.value)))
+					);
 
 				if (success) {
 					const isBulkRoll =
@@ -739,7 +750,7 @@ export class ResultAsText {
 
 	private goodCompareSign(compare: Compare, total: number): AsciiSign {
 		const { sign, value } = compare;
-		const success = evaluate(`${total} ${sign} ${value}`);
+		const success = matchComparison(sign, total, value);
 		if (success) {
 			return sign.replace(">=", "⩾").replace("<=", "⩽") as AsciiSign;
 		}
