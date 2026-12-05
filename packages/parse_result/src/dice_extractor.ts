@@ -3,6 +3,7 @@ import {
 	bindStatVariables,
 	createStatVariables,
 	DETECT_CRITICAL_ALL,
+	FORMULA_BLOCK,
 	findBestStatMatch,
 	inlineStatVariables,
 	MIN_THRESHOLD_MATCH,
@@ -27,7 +28,6 @@ import {
 	bareComment,
 	DICE_COMPILED_PATTERNS,
 	DICE_PATTERNS,
-	FORMULA_BLOCK_SOURCE,
 	logger,
 	maskBracketComments,
 	stripBareComment,
@@ -39,10 +39,6 @@ import {
 	splitGlobalComment,
 } from "./comment_utils";
 import { extractOpposition, trimAll } from "./utils";
-
-/** Matches a `{{...}}` formula block, to neutralize it before opposition detection (so a comparator inside an
- * unresolved `$stat` isn't mistaken for an opposition). */
-export const FORMULA_BLOCK_PATTERN = new RegExp(FORMULA_BLOCK_SOURCE, "g");
 
 export function extractDiceData(content: string): DiceData {
 	// Strip the %%...%% info marker before matching.
@@ -278,54 +274,48 @@ export function processChainedDiceRoll(
  * expression, and reattaches the critical blocks. @example `{{(90)>=85?69{cs:<=5+((90)-85)}:(90)}}` → `69{cs:<=10}`. */
 function preRollDiceInBrackets(content: string): string {
 	if (!content.includes("{{")) return content;
-	return content.replace(
-		new RegExp(FORMULA_BLOCK_SOURCE, "g"),
-		(_match, inner: string) => {
-			// Roll any dice notation present in the inner content (including inside cs/cf blocks)
-			const rolledInner = inner.replace(
-				DICE_COMPILED_PATTERNS.DICE_IN_FORMULA,
-				(diceExpr) => {
-					try {
-						const res = roll(diceExpr);
-						if (res?.total !== undefined) return String(res.total);
-					} catch {}
-					return diceExpr;
-				}
-			);
-			// Strip {cs/cf:...} blocks
-			const criticalBlocks: string[] = [];
-			const cleanedInner = rolledInner.replace(
-				REMOVER_PATTERN.CRITICAL_BLOCK,
-				(block) => {
-					const parsed = DETECT_CRITICAL_ALL.exec(block);
-					if (parsed) {
-						const [, prefix, operator, expr] = parsed;
-						try {
-							const evaled = replaceFormulaInDice(`{{${expr}}}`);
-							criticalBlocks.push(`${prefix}${operator}${evaled}}`);
-							return "";
-						} catch {}
-					}
-					criticalBlocks.push(block);
-					return "";
-				}
-			);
-			if (criticalBlocks.length > 0) {
+	return content.replace(new RegExp(FORMULA_BLOCK), (_match, inner: string) => {
+		// Roll any dice notation present in the inner content (including inside cs/cf blocks)
+		const rolledInner = inner.replace(
+			DICE_COMPILED_PATTERNS.DICE_IN_FORMULA,
+			(diceExpr) => {
 				try {
-					const result = replaceFormulaInDice(`{{${cleanedInner}}}`);
-					return `${result}${criticalBlocks.join("")}`;
-				} catch {
-					// Formula evaluation failed; return with cs/cf stripped so replaceFormulaInDice can still try.
-					if (!cleanedInner.includes("$"))
-						logger.info(`Failed to evaluate pre-rolled inner formula: ${cleanedInner}`);
-
-					return `{{${cleanedInner}}}`;
-				}
+					const res = roll(diceExpr);
+					if (res?.total !== undefined) return String(res.total);
+				} catch {}
+				return diceExpr;
 			}
-			logger.info(`Pre-rolled inner formula: ${cleanedInner} → ${rolledInner}`);
-			return `{{${rolledInner}}}`;
+		);
+		// Strip {cs/cf:...} blocks
+		const criticalBlocks: string[] = [];
+		const cleanedInner = rolledInner.replace(REMOVER_PATTERN.CRITICAL_BLOCK, (block) => {
+			const parsed = DETECT_CRITICAL_ALL.exec(block);
+			if (parsed) {
+				const [, prefix, operator, expr] = parsed;
+				try {
+					const evaled = replaceFormulaInDice(`{{${expr}}}`);
+					criticalBlocks.push(`${prefix}${operator}${evaled}}`);
+					return "";
+				} catch {}
+			}
+			criticalBlocks.push(block);
+			return "";
+		});
+		if (criticalBlocks.length > 0) {
+			try {
+				const result = replaceFormulaInDice(`{{${cleanedInner}}}`);
+				return `${result}${criticalBlocks.join("")}`;
+			} catch {
+				// Formula evaluation failed; return with cs/cf stripped so replaceFormulaInDice can still try.
+				if (!cleanedInner.includes("$"))
+					logger.info(`Failed to evaluate pre-rolled inner formula: ${cleanedInner}`);
+
+				return `{{${cleanedInner}}}`;
+			}
 		}
-	);
+		logger.info(`Pre-rolled inner formula: ${cleanedInner} → ${rolledInner}`);
+		return `{{${rolledInner}}}`;
+	});
 }
 
 /** Detects a dice roll in a message and, if found, extracts, processes (stat substitution, chained/shared syntax), and executes it. */

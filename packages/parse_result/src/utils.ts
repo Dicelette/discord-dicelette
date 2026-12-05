@@ -4,6 +4,7 @@ import type { SortOrder } from "@dicelette/core";
 import {
 	DISPLAY_SIGN,
 	FAILED_SIGN,
+	FORMULA_BLOCK,
 	generateStatsDice,
 	isNumber,
 	MIN_THRESHOLD_MATCH,
@@ -15,7 +16,7 @@ import { DICE_COMPILED_PATTERNS, logger } from "@dicelette/utils";
 import { evaluate } from "mathjs";
 import moment from "moment";
 import { parseOpposition } from "./custom_critical";
-import { FORMULA_BLOCK_PATTERN, findStatInDiceFormula, getRoll } from "./dice_extractor";
+import { findStatInDiceFormula, getRoll } from "./dice_extractor";
 import type { AsciiSign } from "./interfaces";
 
 /** Gets or creates a cached regex for stats filtering. */
@@ -198,7 +199,7 @@ export function extractOpposition(
 	const mask = (block: string) => "0".repeat(block.length);
 	const masked = dice
 		.replace(REMOVER_PATTERN.CRITICAL_BLOCK, mask)
-		.replace(FORMULA_BLOCK_PATTERN, mask);
+		.replace(FORMULA_BLOCK, mask);
 	const match = DICE_COMPILED_PATTERNS.OPPOSITION.exec(masked);
 	if (!match?.groups) return undefined;
 	const { first, second } = match.groups;

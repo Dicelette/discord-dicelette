@@ -1,3 +1,4 @@
+import { FORMULA_BLOCK } from "@dicelette/core";
 // Pre-compiled regex patterns for better performance
 
 export const QUERY_URL_PATTERNS = {
@@ -20,9 +21,6 @@ export const DICE_PATTERNS = {
 	INFO_STATS_COMMENTS: /%%(\[__.*__\])%%/,
 } as const;
 
-/** Source of a `{{…}}` formula block, allowing one level of nested single braces (`{cs:…}`). */
-export const FORMULA_BLOCK_SOURCE = "\\{\\{((?:[^{}]|\\{[^{}]*\\})*)\\}\\}";
-
 /** `DETECT_DICE_MESSAGE` with capture indices, so a match found on a masked copy can be sliced out of the original. */
 const DETECT_DICE_MESSAGE_INDICES = new RegExp(
 	DICE_PATTERNS.DETECT_DICE_MESSAGE.source,
@@ -32,9 +30,8 @@ const DETECT_DICE_MESSAGE_INDICES = new RegExp(
 /** Replaces every `{{…}}` formula block with a same-length, space-free stand-in, preserving offsets. */
 function maskFormulaBlocks(content: string): string {
 	// Global, but only ever used through `replace`, which resets `lastIndex` itself.
-	return content.replace(FORMULA_BLOCK_MASK, maskRun);
+	return content.replace(FORMULA_BLOCK, maskRun);
 }
-const FORMULA_BLOCK_MASK = new RegExp(FORMULA_BLOCK_SOURCE, "g");
 /** Same-length stand-in, so a match found on a masked copy maps 1:1 onto the original. */
 const maskRun = (block: string) => "0".repeat(block.length);
 
