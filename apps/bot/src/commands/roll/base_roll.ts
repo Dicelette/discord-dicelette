@@ -176,7 +176,8 @@ export async function baseRoll(
 		ul,
 		interaction.guild
 			? client.userSettings.get(interaction.guild.id, user.id)?.ignoreNotfound
-			: undefined
+			: undefined,
+		true
 	);
 	const criticalsFromDice = rollCustomCriticalsFromDice(
 		dice,
@@ -213,6 +214,7 @@ export async function baseRoll(
 		silent,
 		statsPerSegment: res.statsPerSegment,
 		user,
+		variables: res.variables,
 	};
 	await rollWithInteraction(interaction, res.formula, client, opts);
 }

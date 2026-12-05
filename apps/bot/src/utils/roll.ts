@@ -62,6 +62,7 @@ export async function rollWithInteraction(
 		silent,
 		statsPerSegment,
 		comment,
+		variables,
 	} = opts;
 	let customCritical = customCriticalFromOpts;
 	const { langToUse, ul, config } = getLangAndConfig(client, interaction);
@@ -102,8 +103,8 @@ export async function rollWithInteraction(
 			criticalOverrides
 		);
 	}
-	dice = verifyStatMatcherPattern(dice, userSettings?.ignoreNotfound);
-	const result = getRoll(dice, pity, sort);
+	dice = verifyStatMatcherPattern(dice, userSettings?.ignoreNotfound, variables?.data);
+	const result = getRoll(dice, pity, sort, variables);
 	if (result && comment) result.comment = comment;
 	if (!result) {
 		await interaction.botReply({

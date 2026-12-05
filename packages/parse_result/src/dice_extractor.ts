@@ -1,5 +1,7 @@
 /** biome-ignore-all lint/style/useNamingConvention: variable */
 import {
+	bindStatVariables,
+	createStatVariables,
 	DETECT_CRITICAL_ALL,
 	findBestStatMatch,
 	MIN_THRESHOLD_MATCH,
@@ -8,7 +10,9 @@ import {
 	replaceFormulaInDice,
 	roll,
 	type SortOrder,
+	type StatVariables,
 	splitDiceComment,
+	toVariableKey,
 	verifyStatMatcherPattern,
 } from "@dicelette/core";
 import type {
@@ -485,9 +489,14 @@ export function isRolling(
 }
 
 /** Executes a shared roll (semicolon-separated) and attaches any top-level global comment. */
-function getRollInShared(dice: string, pity?: boolean, sort?: SortOrder) {
+function getRollInShared(
+	dice: string,
+	pity?: boolean,
+	sort?: SortOrder,
+	variables?: StatVariables
+) {
 	const { dice: cleanDice, comment } = splitGlobalComment(dice);
-	const rollDice = roll(cleanDice, undefined, pity, sort, comment);
+	const rollDice = roll(cleanDice, undefined, pity, sort, comment, variables);
 	if (!rollDice) return undefined;
 	rollDice.dice = cleanDice;
 	return rollDice;
@@ -504,17 +513,24 @@ function isSharedRoll(dice: string): boolean {
 export function getRoll(
 	dice: string,
 	pity?: boolean,
-	sort?: SortOrder
+	sort?: SortOrder,
+	variables?: StatVariables
 ): Resultat | undefined {
+	if (variables) dice = bindStatVariables(dice, variables);
 	dice = preRollDiceInBrackets(dice);
-	if (isSharedRoll(dice)) return getRollInShared(dice, pity, sort);
+	if (isSharedRoll(dice)) return getRollInShared(dice, pity, sort, variables);
 	const { dice: cleanDice, comment } = splitDiceComment(dice);
-	return roll(cleanDice, undefined, pity, sort, comment);
+	return roll(cleanDice, undefined, pity, sort, comment, variables);
 }
 
 /** Fresh instance per use: `STAT_MATCHER` is global, and `matchAll` continues from its shared `lastIndex` —
  * a stale offset silently skips the formula's leading `$stat`, which then reaches the dice parser unresolved. */
 const statMatcher = () => new RegExp(REMOVER_PATTERN.STAT_MATCHER.source, "giu");
+
+/** Rewrites a matched `$stat` reference to its exact library variable, keeping matched parentheses. */
+function asVariable(fullMatch: string, name: string, original: string) {
+	return fullMatch.replace(`$${name}`, `$${toVariableKey(original)}`);
+}
 
 /** Replaces stat variables like `$force`/`$dexterity` in dice formulas, excluding comments (partial matching:
  * `$sag` matches "sagesse"). For shared rolls (with `;`), also returns `statsPerSegment` per segment. */
@@ -525,9 +541,16 @@ export function replaceStatsInDiceFormula(
 	shared = false,
 	statsName?: string[],
 	_ul?: Translation,
-	replaceUnknow?: string
-): { formula: string; infoRoll?: string; statsPerSegment?: string[] } {
+	replaceUnknow?: string,
+	asVariables = false
+): {
+	formula: string;
+	infoRoll?: string;
+	statsPerSegment?: string[];
+	variables?: StatVariables;
+} {
 	if (!stats) return { formula: verifyStatMatcherPattern(content, replaceUnknow) };
+	const variables = asVariables ? createStatVariables(stats, statsName) : undefined;
 	let comments = bareComment(content);
 	let diceFormula = content;
 	const statsFounds: string[] = [];
@@ -580,7 +603,9 @@ export function replaceStatsInDiceFormula(
 					const suffix = fullMatch.endsWith(")") ? ")" : "";
 					processedSegment = processedSegment.replace(
 						new RegExp(RegExp.escape(fullMatch), "gu"),
-						`${prefix}${statValue}${suffix}`
+						variables
+							? asVariable(fullMatch, match[1], original)
+							: `${prefix}${statValue}${suffix}`
 					);
 				}
 			}
@@ -628,11 +653,15 @@ export function replaceStatsInDiceFormula(
 				const suffix = fullMatch.endsWith(")") && !fullMatch.startsWith("(") ? ")" : "";
 				processedFormula = processedFormula.replace(
 					new RegExp(RegExp.escape(fullMatch), "gu"),
-					`${prefix}${statValue}${suffix}`
+					variables
+						? asVariable(fullMatch, match[1], original)
+						: `${prefix}${statValue}${suffix}`
 				);
 			}
 		}
 	}
+	// Criticals, oppositions and `{{}}` are parsed as text downstream: they need plain values
+	if (variables) processedFormula = bindStatVariables(processedFormula, variables);
 
 	const uniqueStats = Array.from(new Set(statsFounds.filter((stat) => stat.length > 0)));
 	let statsList: string | undefined;
@@ -653,15 +682,17 @@ export function replaceStatsInDiceFormula(
 			? `${processedFormula} ${originalComments}`.trim()
 			: processedFormula;
 		return {
-			formula: verifyStatMatcherPattern(finalFormula, replaceUnknow),
+			formula: verifyStatMatcherPattern(finalFormula, replaceUnknow, variables?.data),
 			infoRoll: statsList,
 			statsPerSegment: isSharedRoll ? statsPerSegment : undefined,
+			variables,
 		};
 	}
 	return {
-		formula: `${verifyStatMatcherPattern(processedFormula, replaceUnknow)} ${comments}`,
+		formula: `${verifyStatMatcherPattern(processedFormula, replaceUnknow, variables?.data)} ${comments}`,
 		infoRoll: statsList,
 		statsPerSegment: isSharedRoll ? statsPerSegment : undefined,
+		variables,
 	};
 }
 
