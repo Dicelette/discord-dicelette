@@ -201,6 +201,20 @@ export class ResultAsText {
 		);
 	}
 
+	/** Renders a shared segment from its structured roll: `※` shows `[total]`, `◈` the bare total. */
+	private sharedLine(index: number): string | undefined {
+		const segment = this.resultat?.segments?.[index];
+		if (!segment?.roll) return undefined;
+		const presented = segment.roll.present(
+			new DiscordPresenter({
+				labels: this.resultat?.labels,
+				total: (roll) =>
+					segment.symbol === "◈" ? `\` ${roll.total} \`` : `\` [${roll.total}] \``,
+			})
+		);
+		return `${segment.symbol} ${segment.comment}${presented}`;
+	}
+
 	private message(result: string, tot?: string | number) {
 		if (result.includes("◈")) tot = undefined;
 		let resultEdited = `${result.replaceAll(";", "\n").replaceAll(":", " ⟶")}`;
@@ -242,7 +256,7 @@ export class ResultAsText {
 						r = r.replace(`[${commentToRemove}]`, "").trim();
 					}
 					const marker = hasStatsPerSegment ? "⚐" : "";
-					msgSuccess += `${marker}${this.message(r, " = ` [$1] `")}`;
+					msgSuccess += `${marker}${this.sharedLine(i) ?? this.message(r, " = ` [$1] `")}`;
 					msgSuccess += "\n";
 				}
 			} else
