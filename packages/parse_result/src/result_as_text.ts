@@ -195,9 +195,7 @@ export class ResultAsText {
 		return rolls && rolls.length === segments ? rolls[index] : undefined;
 	}
 
-	/** Dynamic dice `(…)dX` keep the text path for their mapping. */
 	private presented(index: number, options: DiscordPresenterOptions = {}) {
-		if (this.resultat?.dice.includes("(")) return undefined;
 		return this.segmentRoll(index)?.present(
 			new DiscordPresenter({ labels: this.resultat?.labels, ...options })
 		);
