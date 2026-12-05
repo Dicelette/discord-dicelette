@@ -1,9 +1,13 @@
 import type { EClient } from "@dicelette/client";
 import {
+	createStatVariables,
 	DETECT_CRITICAL,
 	findBestRecord,
 	generateStatsDice,
+	generateStatsVariables,
+	inlineStatVariables,
 	MIN_THRESHOLD_MATCH,
+	type StatVariables,
 } from "@dicelette/core";
 import {
 	extractRollOptions,
@@ -46,6 +50,7 @@ export default {
 		const snippets = userSettings?.snippets ?? {};
 		const resolvedAttributes = resolveUserAttributes(userSettings?.attributes);
 		const attributes = resolvedAttributes.ok ? resolvedAttributes.value : undefined;
+		const variables = attributes ? createStatVariables(attributes) : undefined;
 		const { expression, threshold, oppositionVal, comments, customCritical } =
 			extractRollOptions(interaction.options as Djs.CommandInteractionOptionResolver, ul);
 		const sortOrder = client.settings.get(guildId)?.sortOrder;
@@ -88,9 +93,8 @@ export default {
 			if (hashIndex !== -1) {
 				const before = dice.slice(0, hashIndex).trimEnd();
 				const after = dice.slice(hashIndex);
-				dice =
-					`${generateStatsDice(before, attributes, MIN_THRESHOLD_MATCH)} ${after}`.trim();
-			} else dice = generateStatsDice(dice, attributes, MIN_THRESHOLD_MATCH);
+				dice = `${withStats(before, attributes, variables)} ${after}`.trim();
+			} else dice = withStats(dice, attributes, variables);
 
 			const rCCShared = getCriticalFromDice(dice, ul);
 			dice = dice.replace(DETECT_CRITICAL, "").trim();
@@ -102,7 +106,8 @@ export default {
 				attributes,
 				undefined,
 				"",
-				""
+				"",
+				variables
 			);
 
 			const diceBasedCriticalsShared = skillCustomCritical(
@@ -117,7 +122,7 @@ export default {
 			} = await getCritical(
 				client,
 				ul,
-				composed.roll,
+				inlineStatVariables(composed.roll, variables),
 				interaction.guild!,
 				undefined,
 				diceBasedCriticalsShared,
@@ -132,6 +137,7 @@ export default {
 				criticalOverrides: customCritical,
 				customCritical: mergedCustomCriticalShared,
 				user: interaction.user,
+				variables,
 			};
 			await rollWithInteraction(interaction, composed.roll, client, opts);
 			return;
@@ -142,11 +148,7 @@ export default {
 			dice,
 			userComments
 		);
-		let processedDice = generateStatsDice(
-			diceWithoutComments,
-			attributes,
-			MIN_THRESHOLD_MATCH
-		);
+		let processedDice = withStats(diceWithoutComments, attributes, variables);
 		const rCC = getCriticalFromDice(processedDice, ul);
 
 		const targetValue = DICE_COMPILED_PATTERNS.TARGET_VALUE.exec(processedDice);
@@ -165,7 +167,8 @@ export default {
 			attributes,
 			undefined,
 			expressionStr,
-			mergedComments ?? ""
+			mergedComments ?? "",
+			variables
 		);
 
 		const opposition = oppositionVal
@@ -182,7 +185,7 @@ export default {
 		const { criticalsFromDice: serverMergedCriticals, serverData } = await getCritical(
 			client,
 			ul,
-			composed.roll,
+			inlineStatVariables(composed.roll, variables),
 			interaction.guild!,
 			undefined,
 			diceBasedCriticals,
@@ -199,7 +202,17 @@ export default {
 			customCritical: mergedCustomCritical,
 			opposition,
 			user: interaction.user,
+			variables,
 		};
 		await rollWithInteraction(interaction, composed.roll, client, opts);
 	},
 };
+
+function withStats(
+	dice: string,
+	attributes?: Record<string, number>,
+	variables?: StatVariables
+) {
+	if (variables) return generateStatsVariables(dice, variables, MIN_THRESHOLD_MATCH);
+	return generateStatsDice(dice, attributes, MIN_THRESHOLD_MATCH);
+}

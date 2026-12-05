@@ -1,6 +1,7 @@
-import { naturalDice } from "@dicelette/core";
+import { createStatVariables, naturalDice } from "@dicelette/core";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
+import { composeRollBase } from "../src/compose_roll";
 import { getRoll, replaceStatsInDiceFormula } from "../src/dice_extractor";
 import { ResultAsText } from "../src/result_as_text";
 
@@ -94,5 +95,26 @@ describe("natural criticals from the roll tree", () => {
 		)
 			res = getRoll("2d4kh1>=1");
 		expect(new ResultAsText(res, data, { failure: 1 }).parser).not.toContain("critique");
+	});
+});
+
+describe("composed rolls with variables", () => {
+	it("keeps stats as variables and inlines the comparator", () => {
+		const stats = { force: 3, dexterite: 12 };
+		const variables = createStatVariables(stats, ["Force", "Dextérité"]);
+		const composed = composeRollBase(
+			"1d20+force>=$dex",
+			undefined,
+			/(?<sign>[><=!]+)(?<comparator>.+)/,
+			stats,
+			undefined,
+			"",
+			"",
+			variables
+		);
+		expect(composed.roll).toBe("1d20+$force>=12");
+		expect(getRoll(composed.roll, undefined, undefined, variables)?.result).toMatch(
+			/^1d20\+Force: \[\d+\]\+3 = \d+/
+		);
 	});
 });

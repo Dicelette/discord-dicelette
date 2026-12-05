@@ -1,20 +1,24 @@
 import type { EClient } from "@dicelette/client";
 import {
+	createStatVariables,
 	generateStatsDice,
+	generateStatsVariables,
 	isNumber,
 	MIN_THRESHOLD_MATCH,
 	replaceUnknown,
+	type SortOrder,
 } from "@dicelette/core";
 import {
 	autoCompleteCharacters,
 	calcOptions,
+	getGuildContext,
 	resolveUserAttributes,
 } from "@dicelette/helpers";
 import { ln, t } from "@dicelette/localization";
 import { asciiSign, getRoll, goodSignToAscii, timestamp } from "@dicelette/parse_result";
 import { EMOJI_MATH, type Translation, type UserData } from "@dicelette/types";
 import { capitalizeBetweenPunct, logger } from "@dicelette/utils";
-import { getRightValue, getStatistics } from "database";
+import { getRightValue, getStatistics, resolveStatsNames } from "database";
 import * as Djs from "discord.js";
 import { evaluate } from "mathjs";
 import { embedError, sendResult } from "messages";
@@ -127,6 +131,29 @@ function reverseSign(sign: string) {
 	}
 }
 
+/** Rolls with stats as library variables; `formula` keeps the values for plain math. */
+function rollWithStats(
+	formula: string,
+	sort?: SortOrder,
+	stats?: Record<string, number>,
+	statsNames?: string[],
+	dollarValue?: string
+) {
+	const withValues =
+		stats || dollarValue
+			? generateStatsDice(formula, stats, MIN_THRESHOLD_MATCH, dollarValue)
+			: formula;
+	if (!stats) return { formula: withValues, roll: getRoll(withValues, undefined, sort) };
+	const variables = createStatVariables(stats, statsNames);
+	const dice = generateStatsVariables(
+		formula,
+		variables,
+		MIN_THRESHOLD_MATCH,
+		dollarValue
+	);
+	return { formula: withValues, roll: getRoll(dice, undefined, sort, variables) };
+}
+
 /** Evaluates a math/comparison expression against user statistics (with dice rolls and optional transforms),
  * sending the formatted result or an error embed on invalid signs/evaluation failures. */
 export async function calculate(
@@ -166,6 +193,12 @@ export async function calculate(
 		  }
 		| undefined;
 	let needFormat = true;
+	const statsNames = interaction.guild
+		? resolveStatsNames(
+				userStatistique,
+				getGuildContext(client, interaction.guild.id)?.templateID?.statsName
+			)
+		: undefined;
 	if (userStatistique && isCalc) {
 		const sign = options.getString(t("calc.sign.title"), true);
 		if (sign === "-" && formula.match(/^-/)) formula = formula.replace(/^-/, "");
@@ -194,13 +227,15 @@ export async function calculate(
 		statInfo.value = rightValue.userStat;
 		statInfo.name = rightValue.statistic;
 		statInfo.stat = rightValue.standardizedStatistic;
-		let formulaWithStats = generateStatsDice(
+		const withStats = rollWithStats(
 			formula,
+			sortResult,
 			userStatistique.stats,
-			MIN_THRESHOLD_MATCH,
+			statsNames,
 			`${statInfo.value}`
 		);
-		const isRoll = getRoll(formulaWithStats, undefined, sortResult);
+		let formulaWithStats = withStats.formula;
+		const isRoll = withStats.roll;
 		originalFormula = `${statInfo.value}${sign}(${formula})`;
 		if (isNumber(formula)) originalFormula = `${statInfo.value}${sign}${formula}`;
 		if (isRoll?.total != null) {
@@ -211,10 +246,14 @@ export async function calculate(
 		if (isNumber(formulaWithStats))
 			totalFormula = `${statInfo.value}${sign}${formulaWithStats}`;
 	} else {
-		if (interaction.guild && attributes)
-			formula = generateStatsDice(formula, attributes, MIN_THRESHOLD_MATCH);
-
-		const isRoll = getRoll(formula, undefined, sortResult);
+		const withStats = rollWithStats(
+			formula,
+			sortResult,
+			interaction.guild ? attributes : undefined,
+			statsNames
+		);
+		formula = withStats.formula;
+		const isRoll = withStats.roll;
 		if (isRoll?.total != null) {
 			originalFormula = isRoll.result;
 			totalFormula = isRoll.total.toString();

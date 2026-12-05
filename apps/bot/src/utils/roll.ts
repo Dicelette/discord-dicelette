@@ -1,6 +1,7 @@
 import type { EClient } from "@dicelette/client";
 import {
 	type CustomCritical,
+	createStatVariables,
 	includeDiceType,
 	type SortOrder,
 	type StatisticalTemplate,
@@ -153,6 +154,11 @@ export async function rollMacro(
 	hideResult?: boolean | null
 ) {
 	const sortOrder = client.settings.get(interaction.guildId!, "sortOrder");
+	const statsNames = resolveStatsNames(
+		userStatistique,
+		getGuildContext(client, interaction.guildId!)?.templateID?.statsName
+	);
+	const variables = statVariables(userStatistique, statsNames);
 	let atq = options.getString(t("common.name"), true);
 	const infoRoll = {
 		name: atq,
@@ -227,9 +233,9 @@ export async function rollMacro(
 		userStatistique.stats,
 		dollarValue?.total,
 		expressionStr,
-		comments
+		comments,
+		variables
 	);
-	//dice = composed.diceWithoutComparator;
 	const comparator = composed.comparatorEvaluated;
 	const rawComparator = composed.rawComparator;
 
@@ -273,8 +279,14 @@ export async function rollMacro(
 		infoRoll,
 		opposition,
 		user,
+		variables,
 	};
 	await rollWithInteraction(interaction, roll, client, opts);
+}
+
+function statVariables(userStatistique: UserData, statsNames?: string[]) {
+	if (!userStatistique.stats) return undefined;
+	return createStatVariables(userStatistique.stats, statsNames);
 }
 
 /**
@@ -300,6 +312,7 @@ export async function rollStatistique(
 	let statistic = getStatisticOption(options, false);
 	const template = userStatistique.template;
 	const statsNames = resolveStatsNames(userStatistique, ctx?.templateID?.statsName);
+	const variables = statVariables(userStatistique, statsNames);
 	let dice = template.diceType;
 	let standardizedStatistic = statistic?.standardize(true);
 	//return if the standardizedStatistic is excluded from the list
@@ -380,7 +393,8 @@ export async function rollStatistique(
 		userStatistique.stats,
 		userStatStr,
 		expressionStr,
-		comments
+		comments,
+		variables
 	);
 	const opposition = oppositionVal
 		? parseOpposition(
@@ -421,6 +435,7 @@ export async function rollStatistique(
 		infoRoll,
 		opposition,
 		user,
+		variables,
 	};
 	await rollWithInteraction(interaction, roll, client, opts);
 }
