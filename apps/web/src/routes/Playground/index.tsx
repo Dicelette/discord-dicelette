@@ -1,4 +1,3 @@
-import "../../shims/dice-engine";
 import "uniformize";
 
 import { SortOrder, validateCustomFormula } from "@dicelette/core";
