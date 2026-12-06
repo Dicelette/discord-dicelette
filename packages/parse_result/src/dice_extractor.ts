@@ -2,7 +2,7 @@
 import {
 	bindStatVariables,
 	createStatVariables,
-	DETECT_CRITICAL_ALL,
+	evaluateFormulaWithCriticals,
 	FORMULA_BLOCK,
 	findBestStatMatch,
 	inlineStatVariables,
@@ -270,51 +270,16 @@ export function processChainedDiceRoll(
 	}
 }
 
-/** Pre-rolls dice notation inside `{{...}}` formula blocks, strips `{cs:...}`/`{cf:...}`, evaluates the numeric
- * expression, and reattaches the critical blocks. @example `{{(90)>=85?69{cs:<=5+((90)-85)}:(90)}}` → `69{cs:<=10}`. */
+/** Evaluates `{{...}}` blocks holding `{cs:...}`/`{cf:...}`, keeping the criticals of the taken ternary branch.
+ * @example `{{(90)>=85?69{cs:<=5+((90)-85)}:(90)}}` → `69{cs:<=10}`. */
 function preRollDiceInBrackets(content: string): string {
 	if (!content.includes("{{")) return content;
-	return content.replace(new RegExp(FORMULA_BLOCK), (_match, inner: string) => {
-		// Roll any dice notation present in the inner content (including inside cs/cf blocks)
-		const rolledInner = inner.replace(
-			DICE_COMPILED_PATTERNS.DICE_IN_FORMULA,
-			(diceExpr) => {
-				try {
-					const res = roll(diceExpr);
-					if (res?.total !== undefined) return String(res.total);
-				} catch {}
-				return diceExpr;
-			}
+	return content.replace(new RegExp(FORMULA_BLOCK), (block, inner: string) => {
+		if (!new RegExp(REMOVER_PATTERN.CRITICAL_BLOCK).test(inner)) return block;
+		return (
+			evaluateFormulaWithCriticals(inner) ??
+			`{{${inner.replace(REMOVER_PATTERN.CRITICAL_BLOCK, "")}}}`
 		);
-		// Strip {cs/cf:...} blocks
-		const criticalBlocks: string[] = [];
-		const cleanedInner = rolledInner.replace(REMOVER_PATTERN.CRITICAL_BLOCK, (block) => {
-			const parsed = DETECT_CRITICAL_ALL.exec(block);
-			if (parsed) {
-				const [, prefix, operator, expr] = parsed;
-				try {
-					const evaled = replaceFormulaInDice(`{{${expr}}}`);
-					criticalBlocks.push(`${prefix}${operator}${evaled}}`);
-					return "";
-				} catch {}
-			}
-			criticalBlocks.push(block);
-			return "";
-		});
-		if (criticalBlocks.length > 0) {
-			try {
-				const result = replaceFormulaInDice(`{{${cleanedInner}}}`);
-				return `${result}${criticalBlocks.join("")}`;
-			} catch {
-				// Formula evaluation failed; return with cs/cf stripped so replaceFormulaInDice can still try.
-				if (!cleanedInner.includes("$"))
-					logger.info(`Failed to evaluate pre-rolled inner formula: ${cleanedInner}`);
-
-				return `{{${cleanedInner}}}`;
-			}
-		}
-		logger.info(`Pre-rolled inner formula: ${cleanedInner} → ${rolledInner}`);
-		return `{{${rolledInner}}}`;
 	});
 }
 

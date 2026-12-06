@@ -488,12 +488,13 @@ describe("dice_extractor", () => {
 		it("getRoll: formula with {cs} in false branch keeps plain threshold", () => {
 			// formula: $>=85?69{cs:<=5+($-85)}:$  — stat=50, condition false
 			const dice = applyCustomFormula("1d100<=[50]", "$>=85?69{cs:<=5+($-85)}:$");
-			// {{(50)>=85?69{cs:<=5+((50)-85)}:(50)}} → 50{cs:<=-30} → 1d100<=50
+			// {{(50)>=85?69{cs:<=5+((50)-85)}:(50)}} → 50: the {cs} of the untaken branch is dropped
 			const result = getRoll(dice);
 			expect(result).toBeDefined();
 			expect(result!.compare).toBeDefined();
 			expect(result!.compare!.sign).toBe("<=");
 			expect(result!.compare!.value).toBe(50);
+			expect(result!.dice).not.toContain("cs:");
 		});
 	});
 });
