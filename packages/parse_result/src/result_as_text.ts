@@ -1,15 +1,17 @@
 import {
-	type Compare,
 	type ComparedValue,
 	type CustomCritical,
 	DiceTypeError,
 	DiscordPresenter,
 	type DiscordPresenterOptions,
+	formatCompared,
+	formatComparisons,
 	isNumber,
 	matchComparison,
 	naturalDice,
 	type Resultat,
 	rolledTotal,
+	type ShownComparison,
 } from "@dicelette/core";
 import {
 	AND,
@@ -18,8 +20,8 @@ import {
 	type Translation,
 } from "@dicelette/types";
 import { evaluate } from "mathjs";
-import type { AsciiSign, Server } from "./interfaces";
-import { asciiSign, createUrl, goodSign, timestamp } from "./utils";
+import type { Server } from "./interfaces";
+import { asciiSign, createUrl, timestamp } from "./utils";
 import "uniformize";
 import { ln } from "@dicelette/localization";
 import { logger, PARSE_RESULT_PATTERNS } from "@dicelette/utils";
@@ -102,19 +104,21 @@ export class ResultAsText {
 		if (mention) user = mentionUser;
 		else if (this.charName) user = titleCharName;
 		if (time) user += `${timestamp(this.data?.config?.timestamp)}`;
-		let compareHint = "";
-		const header = this.headerCompare ?? this.resultat?.compare;
-		const isSharedRoll = PARSE_RESULT_PATTERNS.allSharedSymbols.test(
-			this.resultat?.result || ""
-		);
-		if (header && !isSharedRoll)
-			compareHint = ` (\`${header.sign} ${this.formatCompare(header)}\`)`;
-
-		if (user.trim().length > 0) user += `${this.ul("common.space")}${compareHint}:\n`;
+		if (user.trim().length > 0)
+			user += `${this.ul("common.space")}${this.compareHint()}:\n`;
 		if (this.infoRoll && (!this.statsPerSegment || this.statsPerSegment.length === 0))
 			return `${user}[__${this.infoRoll.name.capitalize()}__]\n`;
 		return user;
 	}
+	private compareHint() {
+		const header = this.headerCompare ?? this.resultat?.compare;
+		const isSharedRoll = PARSE_RESULT_PATTERNS.allSharedSymbols.test(
+			this.resultat?.result || ""
+		);
+		if (!header || isSharedRoll) return "";
+		return ` (\`${asciiSign(header.sign)} ${formatCompared(header)}\`)`;
+	}
+
 	logUrl(url?: string) {
 		return {
 			result: `${this.infoRollTotal(true, true)}${this.parser}${this.createUrl(undefined, url)}`,
@@ -348,75 +352,44 @@ export class ResultAsText {
 				continue;
 			}
 
+			const total = Number.parseInt(r.split(" = ").at(-1) ?? "", 10) || 0;
+			const base = this.resultat!.compare!;
+			this.assertResolved(base, total);
+			const opposed = !!opposition && matchComparison(base.sign, total, base.value);
+			const tested = opposed ? opposition : base;
+			if (opposed) this.headerCompare ??= opposition;
+
 			const natural: number[] = [];
-			let isCritical: undefined | "failure" | "success" | "custom";
-			const result = this.roll(r, opposition);
-			const total = result.total;
-			let successOrFailure = result.successOrFailure;
-			const oldCompare = result.oldCompare;
-
 			this.naturalDice(r, natural, index);
+			const crit = this.critical(natural, total, critical, customCritical);
+			const verdict =
+				crit?.successOrFailure ??
+				`**${this.ul(matchComparison(tested.sign, total, tested.value) ? "roll.success" : "roll.failure")}**`;
 
-			const criticalResult = this.critical(natural, total, critical, customCritical);
-			if (criticalResult) {
-				successOrFailure = criticalResult.successOrFailure;
-				isCritical = criticalResult.isCritical;
-			}
-
-			msgSuccess += this.display(
-				index,
-				r,
-				total,
-				oldCompare,
-				isCritical,
-				opposition,
-				successOrFailure,
-				customCritical
+			const comparisons = this.comparisons(
+				tested,
+				crit,
+				opposed ? base : undefined,
+				opposition
 			);
+			msgSuccess += this.display(index, r, total, verdict, comparisons);
 		}
 
 		return msgSuccess;
 	}
 
-	private roll(r: string, opposition?: ComparedValue) {
-		const tot = r.split(" = ");
-		let total = Number.parseInt(tot[tot.length - 1], 10);
-		if (Number.isNaN(total)) total = 0;
-
-		const resultOfCompare = matchComparison(
-			this.resultat!.compare!.sign,
-			total,
-			this.resultat!.compare!.value
-		);
-
-		let successOrFailure = resultOfCompare
-			? `**${this.ul("roll.success")}**`
-			: `**${this.ul("roll.failure")}**`;
-
-		let oldCompare: ComparedValue | undefined;
-		if (opposition && resultOfCompare) {
-			const newCompare = matchComparison(opposition.sign, total, opposition.value);
-			oldCompare = structuredClone(this.resultat!.compare);
-			successOrFailure = newCompare
-				? `**${this.ul("roll.success")}**`
-				: `**${this.ul("roll.failure")}**`;
-			if (newCompare) this.resultat!.compare = opposition;
-			else this.resultat!.compare = opposition;
-		}
-		if (this.resultat?.compare) {
-			const { rollValue, value, trivial, originalDice } = this.resultat.compare;
-			if (value === 0 && trivial && !isResolvedComparator(rollValue, originalDice))
-				throw new DiceTypeError(
-					originalDice ?? this.resultat.dice,
-					"invalidDice.compare",
-					{
-						total,
-						compare: asciiSign(this.resultat.compare.sign),
-						rollValue,
-					}
-				);
-		}
-		return { oldCompare, successOrFailure, total };
+	private assertResolved(compare: ComparedValue, total: number) {
+		const { rollValue, value, trivial, originalDice } = compare;
+		if (value === 0 && trivial && !isResolvedComparator(rollValue, originalDice))
+			throw new DiceTypeError(
+				originalDice ?? this.resultat!.dice,
+				"invalidDice.compare",
+				{
+					total,
+					compare: asciiSign(compare.sign),
+					rollValue,
+				}
+			);
 	}
 
 	/** Reads kept dice from the structured roll of segment `index`; shared rolls fall back to the text. */
@@ -436,7 +409,11 @@ export class ResultAsText {
 		critical?: { failure?: number; success?: number },
 		customCritical?: Record<string, CustomCritical>
 	):
-		| { successOrFailure: string; isCritical: "failure" | "success" | "custom" }
+		| {
+				successOrFailure: string;
+				isCritical: "failure" | "success" | "custom";
+				custom?: CustomCritical;
+		  }
 		| undefined {
 		if (critical) {
 			const failure = critical.failure || undefined;
@@ -468,10 +445,7 @@ export class ResultAsText {
 					);
 
 				if (success) {
-					return {
-						isCritical: "custom",
-						successOrFailure: `**${name}**`,
-					};
+					return { isCritical: "custom", successOrFailure: `**${name}**`, custom };
 				}
 			}
 		}
@@ -479,85 +453,65 @@ export class ResultAsText {
 		return undefined;
 	}
 
+	/** Shown comparisons: the tested one (or the custom critical's), then the opposition chain. */
+	private comparisons(
+		tested: ComparedValue,
+		crit?: { isCritical: string; successOrFailure: string; custom?: CustomCritical },
+		base?: ComparedValue,
+		opposition?: ComparedValue
+	): ShownComparison[] {
+		const main: ShownComparison = { compare: tested };
+		const chain: ShownComparison[] = [];
+		const custom = crit?.isCritical === "custom" ? crit.custom : undefined;
+		if (custom) {
+			const customCompare = this.convertCustomCriticalToCompare(custom);
+			const isBulkRoll =
+				this.resultat?.dice?.includes("#d") || !!this.resultat?.result?.includes(";");
+			if (!isBulkRoll) this.headerCompare = customCompare;
+			if (isBulkRoll || opposition) main.compare = customCompare;
+		}
+		if (crit?.isCritical !== "failure") {
+			if (custom && opposition)
+				chain.push({ compare: opposition, label: this.ul("roll.opposition") });
+			if (base) chain.push({ compare: base, label: this.ul("roll.base") });
+		}
+		if (opposition && chain.length)
+			main.label =
+				custom && crit
+					? this.ul("roll.cc", {
+							custom: crit.successOrFailure.toLowerCase().replaceAll("**", ""),
+						})
+					: this.ul("roll.opposition");
+		return [main, ...chain];
+	}
+
 	private display(
 		index: number,
 		r: string,
 		total: number,
-		oldCompare: ComparedValue | undefined,
-		isCritical: undefined | "failure" | "success" | "custom",
-		opposition?: ComparedValue,
-		successOrFailure?: string,
-		customCritical?: Record<string, CustomCritical>
+		verdict: string,
+		comparisons: ShownComparison[]
 	): string {
-		const testValue = this.resultat!.compare;
-		let displayCompare = testValue;
-		let goodSign = this.goodCompareSign(testValue!, total);
-
-		if (isCritical === "custom" && customCritical) {
-			for (const [, custom] of Object.entries(customCritical)) {
-				let success: unknown;
-				if (custom.onNaturalDice) success = true;
-				else
-					success = matchComparison(
-						custom.sign,
-						total,
-						Number(evaluate(String(custom.value)))
-					);
-
-				if (success) {
-					const isBulkRoll =
-						this.resultat?.dice?.includes("#d") ||
-						(this.resultat?.result?.includes(";") ?? false);
-					if (!isBulkRoll)
-						this.headerCompare = this.convertCustomCriticalToCompare(custom);
-					else {
-						displayCompare = this.convertCustomCriticalToCompare(custom);
-						goodSign = this.goodCompareSign(displayCompare, total);
-					}
-					break;
-				}
-			}
-		}
-
-		let oldCompareStr = "";
-		let first = this.ul("roll.opposition");
-		if (isCritical !== "failure") {
-			if (isCritical === "custom" && opposition) {
-				first = successOrFailure
-					? this.ul("roll.cc", {
-							custom: successOrFailure.toLowerCase().replaceAll("**", ""),
-						})
-					: "other";
-				oldCompareStr += this.chained(total, opposition, "opposition");
-			}
-			if (oldCompare) oldCompareStr += this.chained(total, oldCompare, "base");
-		}
-		const text = opposition && oldCompareStr.length > 0 ? first : "";
-
-		const totalSuccess = displayCompare
-			? ` = \`[${total}] ${asciiSign(goodSign)} ${this.formatCompare(displayCompare, "`")}${text}${oldCompareStr}`
-			: `= \`[${total}]\``;
-
 		const presented = this.presented(index, {
-			total: () => totalSuccess.replace(/^\s*= /, ""),
-			verdict: () => successOrFailure,
+			comparisons,
+			joiner: AND,
+			verdict: () => verdict,
 		});
 		if (presented) return `${presented}\n`;
 
-		const resMsg = this.message(r, totalSuccess);
-		if (resMsg.match(PARSE_RESULT_PATTERNS.formulaDiceSymbols)) {
-			return `${this.message(r, totalSuccess).replace(PARSE_RESULT_PATTERNS.formulaDiceSymbols, `${successOrFailure} — `)}\n`;
-		}
+		const resMsg = this.message(r, ` = ${formatComparisons(total, comparisons, AND)}`);
+		if (resMsg.match(PARSE_RESULT_PATTERNS.formulaDiceSymbols))
+			return `${resMsg.replace(PARSE_RESULT_PATTERNS.formulaDiceSymbols, `${verdict} — `)}\n`;
 		if (resMsg.startsWith("※")) {
 			const withoutSymbol = resMsg.replace(/^※\s*/, "");
 			// The engine already embeds the main segment's own comment ahead of the verdict.
 			const header =
 				PARSE_RESULT_PATTERNS.sharedCommentHeader.exec(withoutSymbol)?.[0] ?? "";
 			const rest = withoutSymbol.slice(header.length);
-			return `※ ${header}${successOrFailure} — ${rest}\n`;
+			return `※ ${header}${verdict} — ${rest}\n`;
 		}
 		if (resMsg.startsWith("◈")) return `${resMsg}\n`;
-		return `${successOrFailure} — ${resMsg}\n`;
+		return `${verdict} — ${resMsg}\n`;
 	}
 
 	private setIgnoreCount(comment: string | undefined = this.resultat?.comment) {
@@ -735,34 +689,6 @@ export class ResultAsText {
 			.replace("✓", `◈ **${this.ul("roll.success")}** —`);
 	}
 
-	private chained(
-		total: number,
-		oldCompare: ComparedValue,
-		is: "opposition" | "base" | "other" = "other"
-	): string {
-		const goodSignOld = this.goodCompareSign(oldCompare, total);
-		const text = this.ul(`roll.${is}`);
-		return ` ${AND} \`${asciiSign(goodSignOld)} ${this.formatCompare(oldCompare, "`")}${text}`;
-	}
-
-	private formatCompare(compare?: ComparedValue, lastChar?: string) {
-		const char = lastChar ? lastChar : "";
-		if (compare?.rollValue && !compare.originalDice)
-			return `${compare.rollValue} ═ ${compare.value}${char}`;
-		if (compare?.rollValue) return `${compare.rollValue.replaceAll("=", "═")}${char}`;
-		if (compare?.value) return `${compare.value}${char}`;
-		return `${this.resultat?.compare?.value}${char}`;
-	}
-
-	private goodCompareSign(compare: Compare, total: number): AsciiSign {
-		const { sign, value } = compare;
-		const success = matchComparison(sign, total, value);
-		if (success) {
-			return asciiSign(sign) as AsciiSign;
-		}
-		return goodSign(sign);
-	}
-
 	onMessageSend(
 		context?: { guildId: string; channelId: string; messageId: string } | string,
 		authorId?: string
@@ -778,14 +704,7 @@ export class ResultAsText {
 		let mention = authorId ? `*<@${authorId}>*` : "";
 		if (this.charName)
 			mention = `**__${this.charName.capitalize()}__**${mention.length > 0 ? ` (${mention})` : ""}`;
-		let compareHint = "";
-		const header = this.headerCompare ?? this.resultat?.compare;
-		const isSharedRoll = PARSE_RESULT_PATTERNS.allSharedSymbols.test(
-			this.resultat?.result || ""
-		);
-		if (header && !isSharedRoll)
-			compareHint = ` (\`${asciiSign(header.sign)} ${this.formatCompare(header)}\`)`;
-		const headerLine = `${mention}${compareHint}${this.ignoreCount}${timestamp(this.data.config?.timestamp)}`;
+		const headerLine = `${mention}${this.compareHint()}${this.ignoreCount}${timestamp(this.data.config?.timestamp)}`;
 		const showGlobalInfoRoll =
 			this.infoRoll && (!this.statsPerSegment || this.statsPerSegment.length === 0);
 		const isMultiSegmentRoll = (this.resultat?.result || "").includes(";");

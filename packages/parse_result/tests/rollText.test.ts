@@ -169,7 +169,7 @@ describe("shared roll with statsPerSegment", () => {
 		const text = res.defaultMessage();
 
 		// No compare hint in header
-		expect(text).not.toMatch(/\(`[<>]=?\s*60`\)/);
+		expect(text).not.toMatch(/\(`[<>⩽⩾]=?\s*60`\)/);
 		// ※ line should include success/failure
 		expect(text).toMatch(/※.*\*\*(Success|Failure|Succès|Échec)\*\*/);
 		// ◈ formula line should NOT include success/failure
@@ -363,8 +363,8 @@ describe("bulk comparison rolls", () => {
 		const text = res.defaultMessage();
 
 		// Should display the base comparison (<= 60) in header, not the critical comparison (>= 96)
-		expect(text).toMatch(/\(`[<>]=?\s*60`\)/);
-		expect(text).not.toMatch(/\(`[<>]=?\s*96`\)/);
+		expect(text).toMatch(/\(`[<>⩽⩾]=?\s*60`\)/);
+		expect(text).not.toMatch(/\(`[<>⩽⩾]=?\s*96`\)/);
 	});
 
 	it("should keep base comparison for bulk rolls in onMessageSend", () => {

@@ -13,11 +13,15 @@ type Case = {
 	infoRoll?: { name: string; standardized: string };
 	statsPerSegment?: string[];
 	pity?: boolean;
+	seed?: number;
 };
 
 const crit = { failure: 1, success: 20 };
 const custom: Record<string, CustomCritical> = {
 	Exploit: { affectSkill: false, onNaturalDice: false, sign: ">=", value: "18" },
+};
+const natural: Record<string, CustomCritical> = {
+	Nat: { affectSkill: false, onNaturalDice: true, sign: "==", value: "20" },
 };
 const info = { name: "Force", standardized: "force" };
 
@@ -47,13 +51,25 @@ const CASES: Case[] = [
 	{ dice: "(1d20);&+5" },
 	{ dice: "((d20)>=15)?(2d6):(0)" },
 	{ dice: "1d20 # un commentaire" },
+	{ dice: "1d20>=10", opposition: { sign: ">=", value: 15 }, seed: 3 },
+	{ dice: "1d20>=10", opposition: { sign: ">=", value: 15 }, seed: 1 },
+	{ dice: "1d20>=10", customCritical: custom, seed: 3 },
+	{
+		dice: "1d20>=10",
+		customCritical: custom,
+		opposition: { sign: ">=", value: 15 },
+		seed: 3,
+	},
+	{ dice: "1d20>=10", customCritical: { ...natural, ...custom }, seed: 22 },
+	{ dice: "1d20>=10", customCritical: natural, seed: 5 },
+	{ dice: "3#1d20>=10", customCritical: custom, seed: 5 },
 ];
 
 const data = { lang: Djs.Locale.French, userId: "42", dice: "" };
 
 describe("rendering snapshot (seeded engine)", () => {
 	it.each(CASES.map((c, i) => [i, c] as const))("case %i", (_i, c) => {
-		const engine = MersenneTwister19937.seed(1234);
+		const engine = MersenneTwister19937.seed(c.seed ?? 1234);
 		const res = roll(c.dice, engine, c.pity);
 		const text = new ResultAsText(
 			res,
