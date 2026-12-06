@@ -1,0 +1,266 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`rendering snapshot (seeded engine) > case 0 1`] = `
+{
+  "dice": "1d20+3",
+  "message": "*<@42>*
+ \`1d20+3\` ⟶ \`[4]+3\` = \` [7] \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 1 1`] = `
+{
+  "dice": "2d6kh1",
+  "message": "*<@42>*
+ \`2d6kh1\` ⟶ \`[6d, 6]\` = \` [6] \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 2 1`] = `
+{
+  "dice": "1d(10+5)",
+  "message": "*<@42>*
+ \`1d(10+5)\` | \`1d15\` ⟶ \`[9]\` = \` [9] \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 3 1`] = `
+{
+  "dice": "1d20>=10",
+  "message": "*<@42>* (\`⩾ 10\`)
+ **Échec** — \`1d20\` ⟶ \`[4]\` = \`[4] ⩽ 10\`",
+  "output": "<@42>  (\`>= 10\`):
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 4 1`] = `
+{
+  "dice": "1d100<=45+40",
+  "message": "*<@42>* (\`⩽ 45+40 ═ 85\`)
+[__Vitalité × Combat__]
+ **Succès** — \`1d100\` ⟶ \`[24]\` = \`[24] ⩽ 45+40 ═ 85\`",
+  "output": "<@42>  (\`<= 45+40 ═ 85\`):
+[__Vitalité × Combat__]
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 5 1`] = `
+{
+  "dice": "1d20>=1d10+5",
+  "message": "*<@42>* (\`⩾ 1d10+5: [10]+5 ═ 15\`)
+ **Échec** — \`1d20\` ⟶ \`[4]\` = \`[4] ⩽ 1d10+5: [10]+5 ═ 15\`",
+  "output": "<@42>  (\`>= 1d10+5: [10]+5 ═ 15\`):
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 6 1`] = `
+{
+  "dice": "2d20kh1>=12",
+  "message": "*<@42>* (\`⩾ 12\`)
+ **Succès critique** — \`2d20kh1\` ⟶ \`[4d, 20]\` = \`[20] ⩾ 12\`",
+  "output": "<@42>  (\`>= 12\`):
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 7 1`] = `
+{
+  "dice": "1d20>=10",
+  "message": "*<@42>* (\`⩾ 10\`)
+ **Échec** — \`1d20\` ⟶ \`[4]\` = \`[4] ⩽ 10\`",
+  "output": "<@42>  (\`>= 10\`):
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 8 1`] = `
+{
+  "dice": "1d20>=10",
+  "message": "*<@42>* (\`⩾ 10\`)
+ **Échec** — \`1d20\` ⟶ \`[4]\` = \`[4] ⩽ 10\`",
+  "output": "<@42>  (\`>= 10\`):
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 9 1`] = `
+{
+  "dice": "1d20>=10",
+  "message": "*<@42>* (\`⩾ 10\`)
+ **Échec** — \`1d20\` ⟶ \`[4]\` = \`[4] ⩽ 10\`",
+  "output": "<@42>  (\`>= 10\`):
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 10 1`] = `
+{
+  "dice": "1d20>=10",
+  "message": "*<@42>* (\`⩾ 10\`)
+ **Succès** — \`1d20\` ⟶ \`[20]\` = \`[20] ⩾ 10\`",
+  "output": "<@42>  (\`>= 10\`):
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 11 1`] = `
+{
+  "dice": "1d20+3>=10",
+  "message": "**__Aria__** (*<@42>*) (\`⩾ 10\`)
+[__Force__]
+ **Échec** — \`1d20+3\` ⟶ \`[4]+3\` = \`[7] ⩽ 10\`",
+  "output": "<@42>  (\`>= 10\`):
+[__Force__]
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 12 1`] = `
+{
+  "dice": "1d20==10",
+  "message": "*<@42>* (\`= 10\`)
+ **Échec** — \`1d20\` ⟶ \`[4]\` = \`[4] ≠ 10\`",
+  "output": "<@42>  (\`== 10\`):
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 13 1`] = `
+{
+  "dice": "3#1d20>=10",
+  "message": "*<@42>* (\`⩾ 10\`)
+ **Échec** — \`1d20\` ⟶ \`[4]\` = \`[4] ⩽ 10\`
+ **Succès** — \`1d20\` ⟶ \`[20]\` = \`[20] ⩾ 10\`
+ **Succès** — \`1d20\` ⟶ \`[19]\` = \`[19] ⩾ 10\`",
+  "output": "<@42>  (\`>= 10\`):
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 14 1`] = `
+{
+  "dice": "3#1d20",
+  "message": "*<@42>*
+ \`1d20\` ⟶ \`[4]\` = \` [4] \`
+ \`1d20\` ⟶ \`[20]\` = \` [20] \`
+ \`1d20\` ⟶ \`[19]\` = \` [19] \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 15 1`] = `
+{
+  "dice": "{2d6>=4}",
+  "message": "*<@42>*
+ \`2d6>=4\` ⟶ \`[6×, 6×]\` = \` [2] \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 16 1`] = `
+{
+  "dice": "4d6!>5",
+  "message": "*<@42>*
+ \`4d6!>5\` ⟶ \`[6!, 5, 6!, 3, 5, 4]\` = \` [29] \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 17 1`] = `
+{
+  "dice": "1d20+3>=10;&+2",
+  "message": "*<@42>*
+ ※ **Succès** — \`1d20+3\` ⟶ \`[20]+3\` = \`[23] ⩾ 10\`
+ ◈ \`[1d20+3]+2\` ⟶ \`[23]+2\` = \` 25 \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 18 1`] = `
+{
+  "dice": "1d100;&<=50",
+  "message": "*<@42>*
+ ※ \`1d100\` ⟶ \`[20]\` = \` [20] \`
+ ◈ **Succès** — \`[1d100]\` ⟶ \`[20]\` = \`[20] ⩽ 50\`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 19 1`] = `
+{
+  "dice": "1d20;&+1d6",
+  "message": "*<@42>*
+ ※ \`1d20\` ⟶ \`[20]\` = \` [20] \`
+ ◈ \`[1d20]+1d6\` ⟶ \`[20]+[5]\` = \` 25 \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 20 1`] = `
+{
+  "dice": "1d20 # attaque;&+2 [dégâts]",
+  "message": "*<@42>*
+ *attaque;&+2 [dégâts]*
+  ※ __attaque__ — \`1d20\` ⟶ \`[20]\` = \` [20] \`
+  ◈ __dégâts__ — \`[1d20]+2\` ⟶ \`[20]+2\` = \` 22 \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 21 1`] = `
+{
+  "dice": "1d100;&<=50",
+  "message": "*<@42>*
+ ※ __Force__ — \`1d100\` ⟶ \`[20]\` = \` [20] \`
+ ◈ __Dextérité__ — **Succès** — \`[1d100]\` ⟶ \`[20]\` = \`[20] ⩽ 50\`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 22 1`] = `
+{
+  "dice": "(1d20);&+5",
+  "message": "*<@42>*
+ ◈ \`[1d20]+5\` ⟶ \`[20]+5\` = \` 25 \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 23 1`] = `
+{
+  "dice": "((d20)>=15)?(2d6):(0)",
+  "message": "*<@42>*
+ \`((d20)>=15)?(2d6):(0)\` ⟶ \`[4]>=15 ?: 0\` = \` [0] \`",
+  "output": "<@42> :
+undefined",
+}
+`;
+
+exports[`rendering snapshot (seeded engine) > case 24 1`] = `
+{
+  "dice": "1d20 # un commentaire",
+  "message": "*<@42>*
+ *un commentaire*
+  \`1d20\` ⟶ \`[4]\` = \` [4] \`",
+  "output": "<@42> :
+undefined",
+}
+`;
