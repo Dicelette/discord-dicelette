@@ -49,8 +49,26 @@ export interface GuildData {
 	sortOrder?: SortOrder;
 	/** Role IDs granted dashboard admin access (Administrator still works too). Dashboard-only, no effect on the bot. */
 	dashboardAccess?: string[];
+	/** How roll results are displayed. */
+	rollDisplay?: RollDisplay;
 	/** Server-wide mathjs formula for the `[expr]` roll syntax (`$` = bracket content); takes priority over the per-user formula. */
 	customFormula?: string;
+}
+
+export type VerdictLabel = "success" | "failure" | "criticalSuccess" | "criticalFailure";
+
+export interface RollDisplay {
+	/** Hides the dice notation (`1d20+3`). */
+	hideNotation?: boolean;
+	/** Hides the rolled dice (`[4]+3`). */
+	hideDetails?: boolean;
+	/** Hides the comparison next to the user (`(⩾ 10)`). */
+	hideHeaderCompare?: boolean;
+	/** Replaces the verdict words. */
+	labels?: Partial<Record<VerdictLabel, string>>;
+	/** Advanced line template, overriding `hideNotation`/`hideDetails`.
+	 * Placeholders: `{{verdict}}`, `{{notation}}`, `{{details}}`, `{{total}}`. */
+	template?: string;
 }
 
 export interface TemplateResult {

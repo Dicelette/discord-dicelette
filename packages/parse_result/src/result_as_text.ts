@@ -17,8 +17,10 @@ import {
 	type CustomCriticalRoll,
 	IGNORE_COUNT_KEY,
 	type Translation,
+	type VerdictLabel,
 } from "@dicelette/types";
 import { evaluate } from "mathjs";
+import { rollFormat } from "./display";
 import type { Server } from "./interfaces";
 import { asciiSign, createUrl, timestamp } from "./utils";
 import "uniformize";
@@ -34,6 +36,13 @@ function isResolvedComparator(rollValue?: string, originalDice?: string): boolea
 		return false;
 	}
 }
+
+const VERDICT_KEYS = {
+	success: "roll.success",
+	failure: "roll.failure",
+	criticalSuccess: "roll.critical.success",
+	criticalFailure: "roll.critical.failure",
+} as const satisfies Record<VerdictLabel, string>;
 
 export class ResultAsText {
 	parser?: string;
@@ -110,7 +119,18 @@ export class ResultAsText {
 		return `[__${this.infoRoll.name.capitalize()}__]`;
 	}
 
+	/** Bold verdict word, from the server's labels or the translation. */
+	private verdict(key: VerdictLabel) {
+		const label = this.data.config?.rollDisplay?.labels?.[key]?.trim();
+		return `**${label || this.ul(VERDICT_KEYS[key])}**`;
+	}
+
+	private get format() {
+		return rollFormat(this.data.config?.rollDisplay);
+	}
+
 	private compareHint() {
+		if (this.data.config?.rollDisplay?.hideHeaderCompare) return "";
 		const header = this.headerCompare ?? this.resultat?.compare;
 		const isSharedRoll = PARSE_RESULT_PATTERNS.allSharedSymbols.test(
 			this.resultat?.result || ""
@@ -147,6 +167,7 @@ export class ResultAsText {
 	private presented(index: number, options: DiscordPresenterOptions = {}) {
 		const line = this.segmentRoll(index)?.present(
 			new DiscordPresenter({
+				format: this.format,
 				labels: this.resultat?.labels,
 				explodingSuccess: index === 0 ? this.resultat?.explodingSuccess : undefined,
 				...options,
@@ -176,8 +197,14 @@ export class ResultAsText {
 			const verdict =
 				this.critical(natural, rolledTotal(roll), critical, customCritical)
 					?.successOrFailure ??
-				`**${this.ul(segment.symbol === "✓" ? "roll.success" : "roll.failure")}**`;
-			return `◈ ${verdict} — ${roll.present(new DiscordPresenter({ labels: this.resultat?.labels, compare }))}`;
+				this.verdict(segment.symbol === "✓" ? "success" : "failure");
+			const presenter = new DiscordPresenter({
+				labels: this.resultat?.labels,
+				compare,
+				format: this.format,
+				verdict: () => verdict,
+			});
+			return `◈ ${roll.present(presenter)}`;
 		}
 		return this.presented(index, {
 			total: (roll) => {
@@ -195,7 +222,7 @@ export class ResultAsText {
 			.replace(":", " ⟶")
 			.replaceAll("*", "\\*");
 		if (!verdict) return text;
-		return `◈ **${this.ul(verdict === "✓" ? "roll.success" : "roll.failure")}** — ${text}`;
+		return `◈ ${this.verdict(verdict === "✓" ? "success" : "failure")} — ${text}`;
 	}
 
 	private parse(
@@ -274,7 +301,9 @@ export class ResultAsText {
 		);
 		const verdict =
 			crit?.successOrFailure ??
-			`**${this.ul(matchComparison(tested.sign, total, tested.value) ? "roll.success" : "roll.failure")}**`;
+			this.verdict(
+				matchComparison(tested.sign, total, tested.value) ? "success" : "failure"
+			);
 		const comparisons = this.comparisons(
 			tested,
 			crit,
@@ -328,13 +357,13 @@ export class ResultAsText {
 			if (failure !== undefined && natural.includes(failure))
 				return {
 					isCritical: "failure",
-					successOrFailure: `**${this.ul("roll.critical.failure")}**`,
+					successOrFailure: this.verdict("criticalFailure"),
 				};
 
 			if (success !== undefined && natural.includes(success))
 				return {
 					isCritical: "success",
-					successOrFailure: `**${this.ul("roll.critical.success")}**`,
+					successOrFailure: this.verdict("criticalSuccess"),
 				};
 		}
 

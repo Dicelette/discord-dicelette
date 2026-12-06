@@ -96,9 +96,12 @@ export async function handleRollResult(
 		statsPerSegment,
 	} = opts;
 
+	const rollDisplay = source.guild
+		? client.settings.get(source.guild.id, "rollDisplay")
+		: undefined;
 	const resultAsText = new ResultAsText(
 		result,
-		{ lang },
+		{ lang, config: { rollDisplay } },
 		serverCritical,
 		charName,
 		typeof infoRoll === "string"
