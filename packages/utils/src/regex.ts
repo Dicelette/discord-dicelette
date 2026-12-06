@@ -102,29 +102,10 @@ export const DICE_COMPILED_PATTERNS = {
 
 export const PARSE_RESULT_PATTERNS = {
 	allSharedSymbols: /[✓✕◈※]/,
-	beforeArrow: /^(?:※\s|◈\s[^—]+—\s)?/,
 	commentBracket: /\[([^\]]+)\]/,
-	/** Tail of a segment the engine judged: `20<=65` → total, sign, compared value. */
-	comparedTail:
-		/^(?<total>-?\d+(?:\.\d+)?)(?<sign>[<>=!]=|[<>=])(?<value>-?\d+(?:\.\d+)?)$/,
-	/**
-	 * A comparator closing a displayed dice (`1d100<=65`, `[1d6]+2>5`). The lookbehind mirrors
-	 * the core's `SIGN_REGEX` so an exploding-success notation (`2d6!>>4`) is never amputated.
-	 */
-	compareSuffix: /(?<![!<>])([<>=!]=|[<>=])-?\d+(?:\.\d+)?(?=:|$)/g,
 	diceResultPattern: /(?<entry>\S+) ⟶ (?<calc>.*) =/,
-	dynamicDice: /(\d+d\([^)]+\))/,
 	extractInfo: /%%(.*)%%/,
-	formulaDiceSymbols: /^[✕✓]/,
-	mathsSigns: /[<>]=?|!?==|[+\-*/]/,
 	naturalDice: /\[(\d+)\]/gi,
-	parenExpression: /\(([^)]+)\)/,
-	resultEquals: / = (\S+)/g,
-	sharedStartSymbol: /^([※◈])\s*/,
-	/** A `__comment__ — ` header the engine embeds at the start of a shared roll's main line. */
-	sharedCommentHeader: /^__.+?__\s*—\s*/,
-	sharedSymbol: /^([※◈])/,
-	successSymbol: /^◈\s+\*\*/,
 	/** A line's trailing italic span as `comment` (`undefined` if none), plus whatever precedes it as `prefix`.
 	 * Callers must rule out dice-result lines (which can contain `**bold**`) themselves. */
 	trailingComment: /^(?<prefix>.*?)(?:\*(?<comment>.*)\*)?$/,

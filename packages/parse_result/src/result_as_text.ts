@@ -5,7 +5,6 @@ import {
 	DiscordPresenter,
 	type DiscordPresenterOptions,
 	formatCompared,
-	formatComparisons,
 	isNumber,
 	matchComparison,
 	naturalDice,
@@ -24,7 +23,7 @@ import type { Server } from "./interfaces";
 import { asciiSign, createUrl, timestamp } from "./utils";
 import "uniformize";
 import { ln } from "@dicelette/localization";
-import { logger, PARSE_RESULT_PATTERNS } from "@dicelette/utils";
+import { PARSE_RESULT_PATTERNS } from "@dicelette/utils";
 
 function isResolvedComparator(rollValue?: string, originalDice?: string): boolean {
 	if (originalDice || rollValue === undefined) return true;
@@ -137,64 +136,6 @@ export class ResultAsText {
 	) {
 		return createUrl(this.ul, context, logUrl);
 	}
-	private parseParenthesis(resultEdited: string) {
-		const arrowPos = resultEdited.indexOf(" ⟶");
-		if (arrowPos === -1) return resultEdited;
-		const diceMatch = PARSE_RESULT_PATTERNS.dynamicDice.exec(this.resultat!.dice);
-		if (!diceMatch) return resultEdited;
-		const diceOnly = diceMatch[1];
-		const parenMatch = PARSE_RESULT_PATTERNS.parenExpression.exec(diceOnly);
-		if (!parenMatch) return resultEdited;
-		try {
-			const expression = parenMatch[1];
-			const evaluated = evaluate(expression);
-			const simplifiedDice = diceOnly.replace(parenMatch[0], evaluated.toString());
-			const beforeArrow = resultEdited.substring(0, arrowPos);
-			const afterArrow = resultEdited.substring(arrowPos);
-			const dicePos = beforeArrow.indexOf(diceOnly);
-			const simplifiedPos = dicePos === -1 ? beforeArrow.indexOf(simplifiedDice) : -1;
-			const foundPos = dicePos !== -1 ? dicePos : simplifiedPos;
-			const foundDice = dicePos !== -1 ? diceOnly : simplifiedDice;
-			const hasComparison =
-				foundPos !== -1
-					? PARSE_RESULT_PATTERNS.mathsSigns.test(
-							beforeArrow.substring(foundPos + foundDice.length)
-						)
-					: PARSE_RESULT_PATTERNS.mathsSigns.test(beforeArrow.replace(/`/g, ""));
-
-			if (hasComparison) {
-				const isMultiSegment = (this.resultat?.result || "").includes(";");
-				const isSharedCompareLine =
-					isMultiSegment && PARSE_RESULT_PATTERNS.allSharedSymbols.test(beforeArrow);
-
-				if (isSharedCompareLine) {
-					const updatedBefore =
-						dicePos !== -1 ? beforeArrow.replace(diceOnly, simplifiedDice) : beforeArrow;
-					const updatedAfter = afterArrow.replaceAll(diceOnly, simplifiedDice);
-					return `${updatedBefore}${updatedAfter}`;
-				}
-				return resultEdited;
-			}
-			const sharedPrefixMatch = beforeArrow.match(PARSE_RESULT_PATTERNS.beforeArrow);
-			const prefix = sharedPrefixMatch ? sharedPrefixMatch[0] : "";
-			const core = beforeArrow.substring(prefix.length);
-			const isSharedContext =
-				prefix.includes("※") || (this.resultat?.result || "").includes(";");
-			let mappedCore: string;
-			const mapping = isSharedContext
-				? `\`${diceOnly}\` | ${simplifiedDice}`
-				: `\`${diceOnly}\` | \`${simplifiedDice}\``;
-
-			if (core.includes(diceOnly)) mappedCore = core.replace(diceOnly, mapping);
-			else if (core.includes(simplifiedDice))
-				mappedCore = core.replace(simplifiedDice, mapping);
-			else mappedCore = mapping;
-			return `${prefix}${mappedCore}${afterArrow}`;
-		} catch (e) {
-			logger.warn("Failed to evaluate dynamic dice expression:", e);
-			return resultEdited;
-		}
-	}
 	/** Structured roll of a `;` segment, when core returned one per segment. */
 	private segmentRoll(index: number) {
 		const { segments, rolls, result = "" } = this.resultat ?? {};
@@ -246,19 +187,15 @@ export class ResultAsText {
 		});
 	}
 
-	private message(result: string, tot?: string | number) {
-		if (result.includes("◈")) tot = undefined;
-		let resultEdited = `${result.replaceAll(";", "\n").replaceAll(":", " ⟶")}`;
-		if (this.resultat?.dice?.includes("("))
-			resultEdited = this.parseParenthesis(resultEdited);
-		resultEdited = resultEdited.replaceAll(";", "\n").replaceAll(":", " ⟶");
-		resultEdited = resultEdited.replaceAll("⁚", ":");
-		if (!tot)
-			resultEdited = `${resultEdited.replaceAll(PARSE_RESULT_PATTERNS.resultEquals, " = ` $1 `")}`;
-		else
-			resultEdited = `${resultEdited.replaceAll(PARSE_RESULT_PATTERNS.resultEquals, `${tot}`)}`;
-		resultEdited = resultEdited.replaceAll("*", "\\*");
-		return resultEdited;
+	/** Rare segments core couldn't give a tree: shown as core wrote them. */
+	private plainLine(r: string) {
+		const verdict = /^[✓✕]/.exec(r)?.[0];
+		const text = r
+			.replace(/^[✓✕]\s*/, "")
+			.replace(":", " ⟶")
+			.replaceAll("*", "\\*");
+		if (!verdict) return text;
+		return `◈ **${this.ul(verdict === "✓" ? "roll.success" : "roll.failure")}** — ${text}`;
 	}
 
 	private parse(
@@ -269,116 +206,85 @@ export class ResultAsText {
 	) {
 		if (!this.resultat) return "";
 		this.headerCompare = undefined;
-		const messageResult = this.resultat.result.split(";");
-		const isSharedRoll = messageResult.length > 1;
-		let msgSuccess: string;
-
-		if (this.resultat.compare) {
-			msgSuccess = this.compare(messageResult, critical, customCritical, opposition);
-		} else {
-			const hasStatsPerSegment = this.statsPerSegment && this.statsPerSegment.length > 0;
-			if (messageResult.length > 1) {
-				msgSuccess = "";
-				for (let i = 0; i < messageResult.length; i++) {
-					let r = messageResult[i];
-					const commentIndex = i + this.hiddenSegments;
-					if (hasStatsPerSegment && this.commentsPerSegment?.[commentIndex]) {
-						const commentToRemove = this.commentsPerSegment[commentIndex];
-						r = r.replace(`[${commentToRemove}]`, "").trim();
-					}
-					const marker = hasStatsPerSegment ? "⚐" : "";
-					msgSuccess += `${marker}${this.sharedLine(i) ?? this.presented(i) ?? this.message(r, " = ` [$1] `")}`;
-					msgSuccess += "\n";
-				}
-			} else
-				msgSuccess =
-					this.sharedLine(0) ??
-					this.presented(0) ??
-					this.message(this.resultat.result, " = ` [$1] `");
-		}
+		const lines = this.resultat.result.split(";");
+		const rendered = lines.map((r, index) =>
+			this.withSegmentHeader(
+				index,
+				this.line(r, index, critical, customCritical, opposition)
+			)
+		);
 		const comment = this.comment(interaction);
-		const finalRes = this.formatMultipleRes(msgSuccess);
 		const hasComment = comment.trim().length > 0 && comment !== "_ _";
 		const separator = hasComment ? "\n  " : "\n ";
-		const joinedRes = finalRes.filter((x) => x.trim().length > 0).join(separator);
+		const joinedRes = rendered.join(separator);
 		if (hasComment) return ` ${comment} ${joinedRes.trimEnd()}`;
-		if (comment === "\n") return `${isSharedRoll ? " " : "\n "}${joinedRes}`;
+		if (comment === "\n") return `${lines.length > 1 ? " " : "\n "}${joinedRes}`;
 		return ` ${joinedRes}`;
 	}
 
-	/** Rebuilds success/fail/critical message text, accounting for template/dice custom criticals. */
-	private comparedSegment(
+	private line(
 		r: string,
-		critical?: { failure?: number; success?: number },
-		customCritical?: Record<string, CustomCritical>,
-		index?: number
-	): string {
-		const line =
-			index === undefined ? undefined : this.sharedLine(index, critical, customCritical);
-		if (line) return line;
-		const cut = r.lastIndexOf(" = ");
-		const head = cut === -1 ? r : r.slice(0, cut);
-		const tail = cut === -1 ? "" : r.slice(cut + 3);
-		const compared = PARSE_RESULT_PATTERNS.comparedTail.exec(tail);
-		const total = Number.parseInt(compared?.groups?.total ?? tail, 10) || 0;
-		const natural: number[] = [];
-		this.naturalDice(r, natural);
-		const verdict =
-			this.critical(natural, total, critical, customCritical)?.successOrFailure ??
-			`**${this.ul(r.startsWith("✓") ? "roll.success" : "roll.failure")}**`;
-		const rendered = compared?.groups
-			? this.message(
-					`${head.replace(PARSE_RESULT_PATTERNS.compareSuffix, "")} = ${total}`,
-					` = \`[${total}] ${asciiSign(compared.groups.sign)} ${compared.groups.value}\``
-				)
-			: this.message(r);
-		return rendered.replace(PARSE_RESULT_PATTERNS.formulaDiceSymbols, `◈ ${verdict} —`);
-	}
-
-	private compare(
-		messageResult: string[],
+		index: number,
 		critical?: { failure?: number; success?: number },
 		customCritical?: Record<string, CustomCritical>,
 		opposition?: ComparedValue
 	): string {
-		let msgSuccess = "";
-
-		for (const [index, r] of messageResult.entries()) {
-			if (r.match(PARSE_RESULT_PATTERNS.formulaDiceSymbols)) {
-				msgSuccess += `${this.comparedSegment(r, critical, customCritical, index)}\n`;
-				continue;
-			}
-			const segment = this.resultat?.segments?.[index];
-			// Shared segments without their own comparison aren't compared
-			if (segment && !segment.compare) {
-				msgSuccess += `${this.sharedLine(index) ?? this.message(r, " = ` [$1] `")}\n`;
-				continue;
-			}
-
-			const total = Number.parseInt(r.split(" = ").at(-1) ?? "", 10) || 0;
-			const base = this.resultat!.compare!;
-			this.assertResolved(base, total);
-			const opposed = !!opposition && matchComparison(base.sign, total, base.value);
-			const tested = opposed ? opposition : base;
-			if (opposed) this.headerCompare ??= opposition;
-
-			const natural: number[] = [];
-			this.naturalDice(r, natural, index);
-			const crit = this.critical(natural, total, critical, customCritical);
-			const verdict =
-				crit?.successOrFailure ??
-				`**${this.ul(matchComparison(tested.sign, total, tested.value) ? "roll.success" : "roll.failure")}**`;
-
-			const comparisons = this.comparisons(
-				tested,
-				crit,
-				opposed ? base : undefined,
-				opposition
+		const segment = this.resultat?.segments?.[index];
+		const isCompared = segment
+			? segment.symbol === "※" && !!segment.compare
+			: !/^[✓✕◈]/.test(r);
+		if (!this.resultat?.compare || !isCompared)
+			return (
+				this.sharedLine(index, critical, customCritical) ??
+				this.presented(index) ??
+				this.plainLine(r)
 			);
-			msgSuccess += this.display(index, r, total, verdict, comparisons);
-		}
+		return this.compared(r, index, critical, customCritical, opposition);
+	}
 
-		return msgSuccess;
+	private segmentTotal(r: string, index: number) {
+		const { segments, total, result = "" } = this.resultat ?? {};
+		if (segments) return segments[index]?.total ?? 0;
+		if (!result.includes(";")) return total ?? 0;
+		const roll = this.segmentRoll(index);
+		return roll
+			? rolledTotal(roll)
+			: Number.parseInt(r.split(" = ").at(-1) ?? "", 10) || 0;
+	}
+
+	private compared(
+		r: string,
+		index: number,
+		critical?: { failure?: number; success?: number },
+		customCritical?: Record<string, CustomCritical>,
+		opposition?: ComparedValue
+	): string {
+		const total = this.segmentTotal(r, index);
+		const base = this.resultat!.compare!;
+		this.assertResolved(base, total);
+		const opposed = !!opposition && matchComparison(base.sign, total, base.value);
+		const tested = opposed ? opposition : base;
+		if (opposed) this.headerCompare ??= opposition;
+
+		const crit = this.critical(
+			this.naturalDice(r, index),
+			total,
+			critical,
+			customCritical
+		);
+		const verdict =
+			crit?.successOrFailure ??
+			`**${this.ul(matchComparison(tested.sign, total, tested.value) ? "roll.success" : "roll.failure")}**`;
+		const comparisons = this.comparisons(
+			tested,
+			crit,
+			opposed ? base : undefined,
+			opposition
+		);
+		return (
+			this.presented(index, { comparisons, joiner: AND, verdict: () => verdict }) ??
+			this.plainLine(r).replace(/^(※ )?/, `$1${verdict} — `)
+		);
 	}
 
 	private assertResolved(compare: ComparedValue, total: number) {
@@ -395,15 +301,13 @@ export class ResultAsText {
 			);
 	}
 
-	/** Reads kept dice from the structured roll of segment `index`; shared rolls fall back to the text. */
-	private naturalDice(r: string, natural: number[], index?: number) {
-		const roll = index === undefined ? undefined : this.segmentRoll(index);
-		if (roll) {
-			natural.push(...naturalDice(roll));
-			return;
-		}
-		const fromText = r.matchAll(PARSE_RESULT_PATTERNS.naturalDice);
-		for (const dice of fromText) natural.push(Number.parseInt(dice[1], 10));
+	/** Kept dice of segment `index`, read from the text when it has no tree. */
+	private naturalDice(r: string, index: number): number[] {
+		const roll = this.segmentRoll(index);
+		if (roll) return naturalDice(roll);
+		return [...r.matchAll(PARSE_RESULT_PATTERNS.naturalDice)].map((d) =>
+			Number.parseInt(d[1], 10)
+		);
 	}
 
 	private critical(
@@ -488,35 +392,6 @@ export class ResultAsText {
 		return [main, ...chain];
 	}
 
-	private display(
-		index: number,
-		r: string,
-		total: number,
-		verdict: string,
-		comparisons: ShownComparison[]
-	): string {
-		const presented = this.presented(index, {
-			comparisons,
-			joiner: AND,
-			verdict: () => verdict,
-		});
-		if (presented) return `${presented}\n`;
-
-		const resMsg = this.message(r, ` = ${formatComparisons(total, comparisons, AND)}`);
-		if (resMsg.match(PARSE_RESULT_PATTERNS.formulaDiceSymbols))
-			return `${resMsg.replace(PARSE_RESULT_PATTERNS.formulaDiceSymbols, `${verdict} — `)}\n`;
-		if (resMsg.startsWith("※")) {
-			const withoutSymbol = resMsg.replace(/^※\s*/, "");
-			// The engine already embeds the main segment's own comment ahead of the verdict.
-			const header =
-				PARSE_RESULT_PATTERNS.sharedCommentHeader.exec(withoutSymbol)?.[0] ?? "";
-			const rest = withoutSymbol.slice(header.length);
-			return `※ ${header}${verdict} — ${rest}\n`;
-		}
-		if (resMsg.startsWith("◈")) return `${resMsg}\n`;
-		return `${verdict} — ${resMsg}\n`;
-	}
-
 	private setIgnoreCount(comment: string | undefined = this.resultat?.comment) {
 		if (this.ignoreCount !== "") return this.ignoreCount;
 		if (
@@ -585,111 +460,22 @@ export class ResultAsText {
 				: `${info ? `${info}\n` : ""}_ _`;
 	}
 
-	private formatMultipleRes(msgSuccess: string): string[] {
-		const splitted = msgSuccess.split("\n");
-		const finalRes = [];
-		let segmentIndex = 0;
-
-		for (let res of splitted) {
-			const matches = PARSE_RESULT_PATTERNS.diceResultPattern.exec(res);
-			if (matches) {
-				const { entry, calc } = matches.groups || {};
-				const isShared =
-					(this.resultat?.result || "").includes(";") ||
-					(this.statsPerSegment && this.statsPerSegment.length > 0);
-				const hasCompare = !!this.resultat?.compare;
-				const isSimpleDynamic =
-					!isShared && !hasCompare && !!entry && entry.includes(":");
-				const entryIsBracketed = !!entry && /^\s*\[.*\]\s*$/.test(entry);
-				const entryHasPipeMapping = !!entry && entry.includes(" | ");
-				const entryHasBackticks = !!entry && entry.includes("`");
-				if (entry) {
-					const entryStr = entry.replaceAll("\\*", "×");
-					if (
-						!isSimpleDynamic &&
-						!(isShared && entryIsBracketed) &&
-						!entryHasPipeMapping &&
-						!entryHasBackticks
-					)
-						res = res.replace(entry, `\`${entryStr.trim()}\``);
-					else res = res.replace(entry, `${entryStr.trim()}`);
-				}
-				if (calc && !calc.includes("`")) {
-					const calcStr = calc.replaceAll("\\*", "×");
-					res = res.replace(calc, `\`${calcStr.trim()}\``);
-				}
-			}
-			res = this.formatCriticalSymbols(res);
-			const hasStats = this.statsPerSegment && this.statsPerSegment.length > 0;
-			const hasComments = this.commentsPerSegment && this.commentsPerSegment.length > 0;
-
-			if (hasStats || hasComments) {
-				const hasSharedSymbol = res.match(PARSE_RESULT_PATTERNS.sharedSymbol);
-				const hasMarker = res.startsWith("⚐");
-				const isDiceResult = res.includes(" ⟶ ");
-
-				if (hasMarker) res = res.substring(1);
-
-				const index = segmentIndex + this.hiddenSegments;
-				if (
-					(hasSharedSymbol || hasMarker || isDiceResult) &&
-					index <
-						Math.max(
-							this.statsPerSegment?.length ?? 0,
-							this.commentsPerSegment?.length ?? 0
-						)
-				) {
-					const statName = this.statsPerSegment?.[index] || "";
-					const commentSource = this.commentsPerSegment?.[index] || "";
-					const comment = this.removeIgnore(commentSource) || "";
-					this.ignoreCount = this.setIgnoreCount(commentSource);
-
-					const parts: string[] = [];
-					if (statName) parts.push(`__${statName}__`);
-					if (comment) parts.push(`__${comment}__`);
-
-					if (parts.length > 0) {
-						const header = parts.join(" — ");
-
-						const sharedPrefix = PARSE_RESULT_PATTERNS.sharedStartSymbol.exec(res);
-						if (sharedPrefix) {
-							// The engine already prints a segment's own comment on its line; only the
-							// compared (`✓`/`✕`) segments arrive bare.
-							const symbol = sharedPrefix[1];
-							if (!res.includes(`__${comment}__`))
-								res = res.replace(sharedPrefix[0], `${symbol} ${header} — `);
-							else if (statName && !res.includes(`__${statName}__`))
-								res = res.replace(sharedPrefix[0], `${symbol} __${statName}__ — `);
-						} else if (isDiceResult && !hasSharedSymbol) {
-							const symbol = segmentIndex === 0 ? "※" : "◈";
-							let cleanRes = res;
-							if (comment) {
-								cleanRes = cleanRes.replace(`__${comment}__ — `, "").trim();
-								cleanRes = cleanRes.replace(`[${comment}]`, "").trim();
-							}
-							if (statName) cleanRes = cleanRes.replace(`__${statName}__`, "").trim();
-							cleanRes = cleanRes
-								.replace(PARSE_RESULT_PATTERNS.sharedStartSymbol, "")
-								.replace(/\s*—\s*/g, " — ")
-								.replace(/^—\s*|\s*—$/g, "")
-								.replace(/—\s*—/g, "—")
-								.trim();
-							res = `${symbol} ${header} — ${cleanRes}`;
-						}
-					}
-					segmentIndex++;
-				}
-			}
-			finalRes.push(res.trimStart());
-		}
-		return finalRes;
-	}
-
-	/** Fallback for the segments `compare()` never sees — a shared roll without a global compare. */
-	private formatCriticalSymbols(res: string): string {
-		return res
-			.replace("✕", `◈ **${this.ul("roll.failure")}** —`)
-			.replace("✓", `◈ **${this.ul("roll.success")}** —`);
+	/** Prefixes a shared segment with its stat and comment (`◈ __Force__ — __dégâts__ — …`). */
+	private withSegmentHeader(index: number, line: string): string {
+		const position = index + this.hiddenSegments;
+		const statName = this.statsPerSegment?.[position];
+		const commentSource = this.commentsPerSegment?.[position];
+		if (!statName && !commentSource) return line;
+		const comment = this.removeIgnore(commentSource);
+		if (commentSource) this.ignoreCount = this.setIgnoreCount(commentSource);
+		const symbol = /^[※◈]/.exec(line)?.[0] ?? (index === 0 ? "※" : "◈");
+		let rest = line.replace(/^[※◈]\s*/, "");
+		const parts: string[] = [];
+		if (statName && !rest.includes(`__${statName}__`)) parts.push(`__${statName}__`);
+		if (comment && !rest.includes(`__${comment}__`)) parts.push(`__${comment}__`);
+		if (!parts.length) return line;
+		rest = rest.replace(/^—\s*/, "");
+		return `${symbol} ${parts.join(" — ")} — ${rest}`;
 	}
 
 	onMessageSend(
