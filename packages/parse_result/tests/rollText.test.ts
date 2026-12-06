@@ -1,10 +1,11 @@
-import type { CustomCritical, Resultat } from "@dicelette/core";
+import type { CustomCritical } from "@dicelette/core";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { rollCustomCritical } from "../src/custom_critical";
 import { getRoll } from "../src/dice_extractor";
 import type { Server } from "../src/interfaces";
 import { ResultAsText } from "../src/result_as_text";
+import { dieValues, rollUntil } from "./helpers";
 
 const DATA: Server = {
 	lang: Djs.Locale.EnglishUS,
@@ -62,15 +63,7 @@ describe("custom critical roll", () => {
 		expect(result?.test.dice?.originalDice).toBe("round(5/2)+6");
 	});
 	it("should display the name of critical roll", () => {
-		const result: Resultat = {
-			compare: {
-				sign: ">",
-				value: 3,
-			},
-			dice: "1d20>25",
-			result: "1d20: [2] = 2",
-			total: 2,
-		};
+		const result = rollUntil("1d20>3", (r) => (r.total ?? 0) <= 4);
 		const critical = rollCustomCritical({ test: customCritical }, 6);
 		const res = new ResultAsText(
 			result,
@@ -84,27 +77,18 @@ describe("custom critical roll", () => {
 		expect(text).toContain("test");
 	});
 	it("should display dynamic dice notation with parentheses", () => {
-		const result: Resultat = {
-			dice: "1d(8+5)",
-			result: "1d13: [7] = 7",
-			total: 7,
-		};
+		const result = rollUntil("1d(8+5)");
 		const res = new ResultAsText(result, DATA);
 		const text = res.onMessageSend(undefined, "0189390243676422144");
 		expect(text).toMatch(/`?1d\(8\+5\)`?\s*\|\s*`?1d13`?/);
-		expect(text).toContain("[7]");
+		expect(text).toContain(`[${result.total}]`);
 	});
 });
 
 describe("shared roll with statsPerSegment", () => {
 	it("should display stat names next to symbols for shared rolls", () => {
-		// Simulating the result of a shared roll: 1d100+$dext;&+$force
-		// Where dext=40 and force=5
-		const result: Resultat = {
-			dice: "1d100+40;&+5",
-			result: "※ 1d100+40: [13]+40 = 53;◈ [1d100+40]+5: [53]+5 = 58",
-			total: 111,
-		};
+		// 1d100+$dext;&+$force with dext=40 and force=5
+		const result = rollUntil("1d100+40;&+5");
 
 		const statsPerSegment = ["Dext", "Force"];
 		const res = new ResultAsText(
@@ -130,14 +114,7 @@ describe("shared roll with statsPerSegment", () => {
 		// This should show:
 		// - First segment: `1d(55+5)`: 1d60 ⟶ [28] = [28]
 		// - Second segment: **Success** — 1d60+2 ⟶ [28]+2 = [30] ⩾ 5
-		const result: Resultat = {
-			comment: undefined,
-			compare: undefined,
-			dice: "1d(55+5);&+2>5",
-			modifier: { sign: "+", value: 5 },
-			result: "※ 1d(55+5): [11] = 11;✓ [1d(55+5)]+2>5: [11]+2>5 = 13>5",
-			total: 11,
-		};
+		const result = rollUntil("1d(55+5);&+2>5");
 
 		const res = new ResultAsText(result, DATA);
 		const text = res.onMessageSend();
@@ -158,12 +135,7 @@ describe("shared roll with statsPerSegment", () => {
 	it("should display success on ※ line and no success on ◈ formula line for shared rolls with comparison", () => {
 		// 1d100<=60;&+5[coucou] — comparison on first segment only
 		// Result from core: "※ 1d100: [5] = 5;◈ __coucou__ — [1d100]+5: [5]+5 = 10"
-		const result: Resultat = {
-			dice: "1d100<=60",
-			result: "※ 1d100: [5] = 5;◈ __coucou__ — [1d100]+5: [5]+5 = 10",
-			compare: { sign: "<=", value: 60 },
-			total: 15,
-		};
+		const result = rollUntil("1d100<=60;&+5 [coucou]");
 
 		const res = new ResultAsText(result, DATA);
 		const text = res.defaultMessage();
@@ -182,12 +154,7 @@ describe("shared roll with statsPerSegment", () => {
 	});
 
 	it("should not display compare hint in header for shared rolls with comparison (onMessageSend)", () => {
-		const result: Resultat = {
-			dice: "1d100<=60",
-			result: "※ 1d100: [5] = 5;◈ __coucou__ — [1d100]+5: [5]+5 = 10",
-			compare: { sign: "<=", value: 60 },
-			total: 15,
-		};
+		const result = rollUntil("1d100<=60;&+5 [coucou]");
 
 		const res = new ResultAsText(result, DATA);
 		const text = res.onMessageSend(undefined, "189390243676422144");
@@ -200,12 +167,7 @@ describe("shared roll with statsPerSegment", () => {
 		// Reproduces: 1d100<=$dext+$prec;&+[$dext+$prec] where the ◈ segment has no comparison
 		// In the compare() path, ⚐ markers are never added, so hasSharedSymbol is true for ◈ lines.
 		// The stat name must still be injected.
-		const result: Resultat = {
-			dice: "1d100<=60;&+[60]",
-			result: "※ 1d100: [49] = 49;◈ [1d100]+60: [49]+60 = 109",
-			compare: { sign: "<=", value: 60 },
-			total: 109,
-		};
+		const result = rollUntil("1d100<=60;&+60");
 
 		const statsPerSegment = ["Dext × Prec", "Dext × Prec"];
 		const res = new ResultAsText(
@@ -227,11 +189,7 @@ describe("shared roll with statsPerSegment", () => {
 	});
 
 	it("should not display stat names for non-shared rolls", () => {
-		const result: Resultat = {
-			dice: "1d100+40",
-			result: "1d100+40: [13]+40 = 53",
-			total: 53,
-		};
+		const result = rollUntil("1d100+40");
 
 		const res = new ResultAsText(result, DATA, undefined, undefined, {
 			name: "Dext",
@@ -245,12 +203,7 @@ describe("shared roll with statsPerSegment", () => {
 
 describe("interaction formatting with infoRoll", () => {
 	it("should preserve # in channel mentions inside comments", () => {
-		const result: Resultat = {
-			comment: "coucou <#1226300738599256165>",
-			dice: "1d20",
-			result: "1d20: [10] = 10",
-			total: 10,
-		};
+		const result = { ...rollUntil("1d20"), comment: "coucou <#1226300738599256165>" };
 
 		const res = new ResultAsText(result, DATA);
 		const text = res.defaultMessage();
@@ -259,11 +212,7 @@ describe("interaction formatting with infoRoll", () => {
 	});
 
 	it("should have newline after infoRoll when used as interaction without comment", () => {
-		const result: Resultat = {
-			dice: "1d45",
-			result: "1d45: [33] = 33",
-			total: 33,
-		};
+		const result = rollUntil("1d45");
 
 		// Simulate interaction by passing true to parse (via constructor)
 		const res = new ResultAsText(result, DATA, undefined, undefined, {
@@ -279,12 +228,7 @@ describe("interaction formatting with infoRoll", () => {
 	});
 
 	it("should have newline after infoRoll when used as interaction with comment", () => {
-		const result: Resultat = {
-			comment: "cc",
-			dice: "1d45 /* cc */",
-			result: "1d45: [12] = 12",
-			total: 12,
-		};
+		const result = { ...rollUntil("1d45"), comment: "cc" };
 
 		const res = new ResultAsText(result, DATA, undefined, undefined, {
 			name: "Dextérité",
@@ -301,11 +245,7 @@ describe("interaction formatting with infoRoll", () => {
 	});
 
 	it("should format correctly when used via onMessageSend", () => {
-		const result: Resultat = {
-			dice: "1d45",
-			result: "1d45: [45] = 45",
-			total: 45,
-		};
+		const result = rollUntil("1d45");
 
 		const res = new ResultAsText(result, DATA, undefined, "Laureen", {
 			name: "Dextérité",
@@ -320,12 +260,10 @@ describe("interaction formatting with infoRoll", () => {
 
 describe("bulk comparison rolls", () => {
 	it("should not propagate critical status across bulk results", () => {
-		const result: Resultat = {
-			compare: { sign: ">", value: 2 },
-			dice: "d5",
-			result: "d5: [4] = 4; d5: [1] = 1; d5: [2] = 2; d5: [5] = 5",
-			total: 12,
-		};
+		const result = rollUntil("4#d5>2", (r) => {
+			const values = dieValues(r);
+			return values.includes(1) && values.includes(2) && values.some((v) => v > 2);
+		});
 
 		const res = new ResultAsText(result, DATA, { success: 1 });
 		const text = res.defaultMessage();
@@ -335,21 +273,16 @@ describe("bulk comparison rolls", () => {
 			.filter((l) => l.length > 0)
 			.slice(1); // remove header line
 
-		expect(lines[0]).toContain("**Success**");
-		expect(lines[1]).toContain("**Critical success**");
-		expect(lines[2]).toContain("**Failure**");
-		expect(lines[3]).toContain("**Success**");
+		const expected = (v: number) =>
+			v === 1 ? "**Critical success**" : v > 2 ? "**Success**" : "**Failure**";
+		dieValues(result).forEach((v, i) => {
+			expect(lines[i]).toContain(expected(v));
+		});
 	});
 
 	it("should keep base comparison in header for bulk rolls with custom critical", () => {
 		// Test case: 5#d100<=60 with a success critical at natural 96+
-		const result: Resultat = {
-			compare: { sign: "<=", value: 60 },
-			dice: "5#d100<=60",
-			result:
-				"1d100: [88] = 88;1d100: [98] = 98;1d100: [28] = 28;1d100: [65] = 65;1d100: [35] = 35",
-			total: 314,
-		};
+		const result = rollUntil("5#d100<=60", (r) => dieValues(r).includes(96));
 
 		const customCritical: CustomCritical = {
 			onNaturalDice: true,
@@ -369,13 +302,7 @@ describe("bulk comparison rolls", () => {
 
 	it("should keep base comparison for bulk rolls in onMessageSend", () => {
 		// Test case: 5#d100<=60 with a success critical at natural 96+
-		const result: Resultat = {
-			compare: { sign: "<=", value: 60 },
-			dice: "5#d100<=60",
-			result:
-				"1d100: [88] = 88;1d100: [98] = 98;1d100: [28] = 28;1d100: [65] = 65;1d100: [35] = 35",
-			total: 314,
-		};
+		const result = rollUntil("5#d100<=60", (r) => dieValues(r).includes(96));
 
 		const customCritical: CustomCritical = {
 			onNaturalDice: true,
@@ -397,13 +324,7 @@ describe("bulk comparison rolls", () => {
 		// Regression test: the infoRoll header line was missing its trailing newline
 		// for bulk/shared rolls, so the first result stuck to "[__Combat__]" instead
 		// of starting on a new line like the rest of the results.
-		const result: Resultat = {
-			compare: { sign: "<=", value: 40 },
-			dice: "10#d100<=40",
-			result:
-				"1d100: [14] = 14;1d100: [1] = 1;1d100: [3] = 3;1d100: [79] = 79;1d100: [62] = 62",
-			total: 159,
-		};
+		const result = rollUntil("10#d100<=40");
 
 		const res = new ResultAsText(result, DATA, undefined, "Charles", {
 			name: "Combat",
@@ -423,14 +344,7 @@ describe("bulk comparison rolls", () => {
 		// Regression test: fixing the missing newline above must not force a break
 		// between "[__Combat__]" and a comment — the comment stays on that line,
 		// and only the dice results move to their own (indented) lines below it.
-		const result: Resultat = {
-			comment: "cc",
-			compare: { sign: "<=", value: 90 },
-			dice: "10#d100<=90 /* cc */",
-			result:
-				"1d100: [53] = 53;1d100: [85] = 85;1d100: [3] = 3;1d100: [49] = 49;1d100: [24] = 24",
-			total: 214,
-		};
+		const result = { ...rollUntil("10#d100<=90"), comment: "cc" };
 
 		const res = new ResultAsText(result, DATA, undefined, "Charles", {
 			name: "Combat",
@@ -448,13 +362,10 @@ describe("bulk comparison rolls", () => {
 
 	it("should display custom critical comparison in bulk roll result lines", () => {
 		// Test case: 5#d100<=60 with a success critical at natural 98
-		const result: Resultat = {
-			compare: { sign: "<=", value: 60 },
-			dice: "5#d100<=60",
-			result:
-				"1d100: [88] = 88;1d100: [98] = 98;1d100: [28] = 28;1d100: [65] = 65;1d100: [35] = 35",
-			total: 314,
-		};
+		const result = rollUntil(
+			"5#d100<=60",
+			(r) => dieValues(r).includes(98) && dieValues(r).some((v) => v !== 98)
+		);
 
 		const customCritical: CustomCritical = {
 			onNaturalDice: true,
@@ -471,17 +382,13 @@ describe("bulk comparison rolls", () => {
 		// instead of the base comparison (<= 60)
 		expect(text).toMatch(/\[98\]\s+[⩾>=]*\s*98/);
 		// Check that the base comparison (60) also appears for other results
-		expect(text).toMatch(/\[88\]\s+[⩾>=]*\s*60/);
+		const other = dieValues(result).find((v) => v !== 98);
+		expect(text).toMatch(new RegExp(`\\[${other}\\]\\s+[⩾⩽<>=]*\\s*60`));
 	});
 
 	it("should keep base comparison for non-bulk rolls with custom critical", () => {
 		// Test case: 1d100<=50 with a success critical at natural 96
-		const result: Resultat = {
-			compare: { sign: "<=", value: 50 },
-			dice: "1d100<=50",
-			result: "1d100: [96] = 96",
-			total: 96,
-		};
+		const result = rollUntil("1d100<=50", (r) => r.total === 96);
 
 		const customCritical: CustomCritical = {
 			onNaturalDice: true,
@@ -503,12 +410,7 @@ describe("bulk comparison rolls", () => {
 
 describe("shared roll without comment newline handling", () => {
 	it("should not add an empty line for shared roll interactions without comment", () => {
-		const result: Resultat = {
-			compare: { sign: ">", value: 100 },
-			dice: "1d6;&>100",
-			result: "※ 1d6: [3] = 3;✕ [1d6]>100: [3]>100 = 3>100",
-			total: 3,
-		};
+		const result = rollUntil("1d6;&>100");
 
 		const res = new ResultAsText(result, DATA, undefined, undefined, {
 			name: "Force",
@@ -521,12 +423,7 @@ describe("shared roll without comment newline handling", () => {
 	});
 
 	it("should not add an empty line for shared roll defaults without comment", () => {
-		const result: Resultat = {
-			compare: { sign: ">", value: 100 },
-			dice: "1d6;&>100",
-			result: "※ 1d6: [4] = 4;✕ [1d6]>100: [4]>100 = 4>100",
-			total: 4,
-		};
+		const result = rollUntil("1d6;&>100");
 
 		const res = new ResultAsText(result, DATA);
 		const text = res.defaultMessage();
@@ -561,5 +458,25 @@ describe("comparison against 0", () => {
 	it("should still reject a comparator that cannot be read", () => {
 		expect(() => new ResultAsText(getRoll("1d100<=abc"), DATA)).toThrow();
 		expect(() => new ResultAsText(getRoll("1d100<={{}}"), DATA)).toThrow();
+	});
+});
+
+describe("results without roll trees", () => {
+	it("renders core's text as is, with verdicts", () => {
+		const res = new ResultAsText(
+			{
+				compare: { sign: ">", value: 100 },
+				dice: "1d6;&>100",
+				result: "※ 1d6: [3] = 3;✕ [1d6]>100: [3]>100 = 3>100;◈ [1d6]+1: [3]+1 = 4",
+				total: 3,
+			},
+			DATA
+		);
+		const lines = res.onMessageSend(undefined, "42").split("\n").slice(1);
+		expect(lines.map((l) => l.trim())).toEqual([
+			"※ **Failure** — 1d6 ⟶ [3] = 3",
+			"◈ **Failure** — [1d6]>100 ⟶ [3]>100 = 3>100",
+			"◈ [1d6]+1 ⟶ [3]+1 = 4",
+		]);
 	});
 });

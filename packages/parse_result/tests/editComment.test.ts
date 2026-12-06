@@ -1,9 +1,9 @@
-import type { Resultat } from "@dicelette/core";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { replaceRollComment } from "../src/edit_comment";
 import type { Server } from "../src/interfaces";
 import { ResultAsText } from "../src/result_as_text";
+import { rollUntil } from "./helpers";
 
 const DATA: Server = {
 	lang: Djs.Locale.EnglishUS,
@@ -14,7 +14,7 @@ const AUTHOR_ID = "189390243676422144";
 
 describe("replaceRollComment", () => {
 	it("inserts a new comment line right after the mention when the roll had none", () => {
-		const result: Resultat = { dice: "1d20", result: "1d20: [10] = 10", total: 10 };
+		const result = rollUntil("1d20");
 		const res = new ResultAsText(result, DATA);
 		const original = res.onMessageSend(undefined, AUTHOR_ID);
 		const originalLines = original.split("\n");
@@ -30,12 +30,7 @@ describe("replaceRollComment", () => {
 	});
 
 	it("replaces an existing comment in place, leaving the dice lines untouched", () => {
-		const result: Resultat = {
-			comment: "ancien",
-			dice: "1d20",
-			result: "1d20: [10] = 10",
-			total: 10,
-		};
+		const result = { ...rollUntil("1d20"), comment: "ancien" };
 		const res = new ResultAsText(result, DATA);
 		const original = res.onMessageSend(undefined, AUTHOR_ID);
 		const originalLines = original.split("\n");
@@ -50,7 +45,7 @@ describe("replaceRollComment", () => {
 	});
 
 	it("appends the comment to a lone infoRoll header line instead of inserting a new one", () => {
-		const result: Resultat = { dice: "1d45", result: "1d45: [33] = 33", total: 33 };
+		const result = rollUntil("1d45");
 		const res = new ResultAsText(result, DATA, undefined, undefined, {
 			name: "Dexterite",
 			standardized: "dexterite",
@@ -68,12 +63,7 @@ describe("replaceRollComment", () => {
 	});
 
 	it("replaces the comment when it shares a line with the infoRoll header", () => {
-		const result: Resultat = {
-			comment: "cc",
-			dice: "1d45 /* cc */",
-			result: "1d45: [12] = 12",
-			total: 12,
-		};
+		const result = { ...rollUntil("1d45"), comment: "cc" };
 		const res = new ResultAsText(result, DATA, undefined, undefined, {
 			name: "Dexterite",
 			standardized: "dexterite",
@@ -91,7 +81,7 @@ describe("replaceRollComment", () => {
 	});
 
 	it("sanitizes the incoming reply text (newlines, leading #, stray asterisks)", () => {
-		const result: Resultat = { dice: "1d20", result: "1d20: [10] = 10", total: 10 };
+		const result = rollUntil("1d20");
 		const res = new ResultAsText(result, DATA);
 		const original = res.onMessageSend(undefined, AUTHOR_ID);
 
@@ -100,7 +90,7 @@ describe("replaceRollComment", () => {
 	});
 
 	it("returns undefined for an empty (or whitespace-only) reply", () => {
-		const result: Resultat = { dice: "1d20", result: "1d20: [10] = 10", total: 10 };
+		const result = rollUntil("1d20");
 		const res = new ResultAsText(result, DATA);
 		const original = res.onMessageSend(undefined, AUTHOR_ID);
 
