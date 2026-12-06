@@ -20,7 +20,7 @@ import {
 	type VerdictLabel,
 } from "@dicelette/types";
 import { evaluate } from "mathjs";
-import { rollFormat } from "./display";
+import { headerFormat, renderHeader, rollFormat } from "./display";
 import type { Server } from "./interfaces";
 import { asciiSign, createUrl, timestamp } from "./utils";
 import "uniformize";
@@ -59,6 +59,8 @@ export class ResultAsText {
 	private readonly hiddenSegments: number;
 
 	private ignoreCount = "";
+	private lines: string[] = [];
+	private commentMark = "";
 
 	constructor(
 		result: Resultat | undefined,
@@ -95,9 +97,48 @@ export class ResultAsText {
 	}
 
 	defaultMessage() {
-		return !this.error
-			? `${this.infoRollTotal(true)}${this.parser}`
-			: this.errorMessage();
+		if (this.error) return this.errorMessage();
+		return this.message();
+	}
+
+	private message(time?: boolean) {
+		return (
+			this.custom(this.data.userId, time) ??
+			`${this.infoRollTotal(true, time)}${this.parser}`
+		);
+	}
+
+	/** Message laid out by the server's header settings; undefined keeps the default layout. */
+	private custom(authorId?: string, time?: boolean) {
+		const format = headerFormat(this.data.config?.rollDisplay);
+		if (!format || !this.resultat) return undefined;
+		const header = this.header(format, authorId, time);
+		return `${header}\n ${this.lines.join("\n ")}`;
+	}
+
+	private header(format: string, authorId?: string, time?: boolean) {
+		const player = authorId ? `*<@${authorId}>*` : "";
+		const bold = this.charName ? `**__${this.charName.capitalize()}__**` : "";
+		const values = (character: string) => ({
+			character,
+			player,
+			name: this.headerName(character, player),
+			compare: `${this.compareHint()} ${this.ignoreCount}`.trim(),
+			time: time ? timestamp(this.data.config?.timestamp).replace(/^\s*•\s*/, "") : "",
+			stat: this.globalInfoRoll(),
+			comment: this.commentMark,
+		});
+		const header = renderHeader(format, values(bold));
+		if (!authorId || header.includes(authorId)) return header;
+		const linked = bold ? `[${bold}](https://discord.com/users/${authorId})` : player;
+		return renderHeader(format, values(linked));
+	}
+
+	private headerName(character: string, player: string) {
+		const shown = this.data.config?.rollDisplay?.player ?? "both";
+		if (!character || shown === "mention") return player;
+		if (shown === "character" || !player) return character;
+		return `${character} (${player})`;
 	}
 
 	private infoRollTotal(mention?: boolean, time?: boolean) {
@@ -141,12 +182,12 @@ export class ResultAsText {
 
 	logUrl(url?: string) {
 		return {
-			result: `${this.infoRollTotal(true, true)}${this.parser}${this.createUrl(undefined, url)}`,
+			result: `${this.message(true)}${this.createUrl(undefined, url)}`,
 		};
 	}
 	context(context: { guildId: string; channelId: string; messageId: string }) {
 		return {
-			result: `${this.infoRollTotal(true, true)}${this.parser}${this.createUrl(context)}`,
+			result: `${this.message(true)}${this.createUrl(context)}`,
 		};
 	}
 
@@ -243,6 +284,8 @@ export class ResultAsText {
 		);
 		const comment = this.comment(interaction);
 		const hasComment = comment.trim().length > 0 && comment !== "_ _";
+		this.lines = rendered;
+		this.commentMark = comment === "_ _" ? "" : comment.trim();
 		const separator = hasComment ? "\n  " : "\n ";
 		const joinedRes = rendered.join(separator);
 		if (hasComment) return ` ${comment} ${joinedRes.trimEnd()}`;
@@ -520,6 +563,8 @@ export class ResultAsText {
 				messageId: context.messageId,
 			});
 		else if (context) linkToOriginal = this.createUrl(undefined, context);
+		const custom = this.custom(authorId, true);
+		if (custom) return `${custom}${linkToOriginal}`;
 		let mention = authorId ? `*<@${authorId}>*` : "";
 		if (this.charName)
 			mention = `**__${this.charName.capitalize()}__**${mention.length > 0 ? ` (${mention})` : ""}`;

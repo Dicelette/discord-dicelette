@@ -69,6 +69,13 @@ export interface RollDisplay {
 	/** Advanced line template, overriding `hideNotation`/`hideDetails`.
 	 * Placeholders: `{{verdict}}`, `{{notation}}`, `{{details}}`, `{{total}}`. */
 	template?: string;
+	/** Who is named in the header: character and mention (default), character only, or mention only. */
+	player?: "both" | "character" | "mention";
+	/** Comment on its own line under the player (default) or on the same line. */
+	commentPosition?: "line" | "inline";
+	/** Advanced header template, overriding `player`/`commentPosition`.
+	 * Placeholders: `{{name}}`, `{{character}}`, `{{player}}`, `{{compare}}`, `{{time}}`, `{{stat}}`, `{{comment}}`. */
+	headerTemplate?: string;
 }
 
 export interface TemplateResult {

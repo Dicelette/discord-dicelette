@@ -83,7 +83,13 @@ async function syncThreadCopy(
 			if (channel?.isTextBased()) {
 				const copy = await channel.messages.fetch(link.messageId);
 				const copyText = getRollMessageText(copy);
-				const copyUpdated = copyText && replaceRollComment(copyText, newComment);
+				const copyUpdated =
+					copyText &&
+					replaceRollComment(
+						copyText,
+						newComment,
+						client.settings.get(guild.id, "rollDisplay")
+					);
 				if (copyUpdated) {
 					await applyCommentEdit(copy, copyUpdated);
 					copySynced = true;
@@ -161,7 +167,11 @@ export async function handleCommentEditReply(
 		return true;
 	}
 
-	const updated = replaceRollComment(originalText, newComment);
+	const updated = replaceRollComment(
+		originalText,
+		newComment,
+		message.guild ? client.settings.get(message.guild.id, "rollDisplay") : undefined
+	);
 	if (!updated) return true;
 
 	await applyCommentEdit(original, updated);

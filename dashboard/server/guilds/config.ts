@@ -146,6 +146,13 @@ const VERDICT_LABELS: VerdictLabel[] = [
 ];
 const MAX_LABEL = 64;
 const MAX_TEMPLATE = 300;
+/** The header must name the author, so comment edits and critical counts can find them. */
+const AUTHOR_PLACEHOLDER = /\{\{\s*(?:name|player|character)\s*\}\}/;
+/** Allowed values, the default first (not stored). */
+const CHOICES = {
+	player: ["both", "character", "mention"],
+	commentPosition: ["line", "inline"],
+} satisfies Partial<Record<keyof RollDisplay, string[]>>;
 
 /** Keeps the known roll display fields; `false` when one is malformed, undefined when empty. */
 function cleanRollDisplay(value: unknown): RollDisplay | undefined | false {
@@ -158,10 +165,22 @@ function cleanRollDisplay(value: unknown): RollDisplay | undefined | false {
 		if (typeof input[key] !== "boolean") return false;
 		if (input[key]) clean[key] = true;
 	}
-	if (input.template !== undefined) {
-		if (typeof input.template !== "string" || input.template.length > MAX_TEMPLATE)
-			return false;
-		if (input.template.trim()) clean.template = input.template;
+	for (const key of ["template", "headerTemplate"] as const) {
+		const template = input[key];
+		if (template === undefined) continue;
+		if (typeof template !== "string" || template.length > MAX_TEMPLATE) return false;
+		if (template.trim()) clean[key] = template;
+	}
+	if (clean.headerTemplate && !AUTHOR_PLACEHOLDER.test(clean.headerTemplate))
+		return false;
+	for (const [key, values] of Object.entries(CHOICES) as [
+		keyof typeof CHOICES,
+		string[],
+	][]) {
+		const choice = input[key];
+		if (choice === undefined) continue;
+		if (typeof choice !== "string" || !values.includes(choice)) return false;
+		if (choice !== values[0]) (clean as Record<string, string>)[key] = choice;
 	}
 	if (input.labels !== undefined) {
 		if (typeof input.labels !== "object" || input.labels === null) return false;

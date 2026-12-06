@@ -1,11 +1,17 @@
-import { PARSE_RESULT_PATTERNS } from "@dicelette/utils";
+import type { RollDisplay } from "@dicelette/types";
+import { ROLL_MENTION_PATTERN } from "@dicelette/utils";
 import { stripCommentPrefix } from "./comment_utils";
 
+const ITALIC = /(?<![*\\])\*(?!\*)((?:\\\*|[^*\n])+)\*(?!\*)/g;
+const STAT_LINE = /^\s*\[__.*__\]\s*$/;
+
 /** Rebuilds a roll-result message with its comment replaced by `newComment` (inserting one if there was none),
- * or `undefined` if `content` isn't a roll-result message or `newComment` is empty once sanitized. */
+ * or `undefined` if `content` isn't a roll-result message or `newComment` is empty once sanitized.
+ * The comment is the first italic span that isn't the author mention, wherever the header layout put it. */
 export function replaceRollComment(
 	content: string,
-	newComment: string
+	newComment: string,
+	display?: RollDisplay
 ): string | undefined {
 	const sanitized = sanitizeComment(newComment);
 	if (!sanitized) return undefined;
@@ -13,21 +19,22 @@ export function replaceRollComment(
 	const lines = content.split("\n");
 	if (lines.length < 2) return undefined;
 
-	const secondLine = lines[1];
-	const looksLikeDice =
-		secondLine.startsWith("_ _") ||
-		PARSE_RESULT_PATTERNS.diceResultPattern.test(secondLine) ||
-		PARSE_RESULT_PATTERNS.allSharedSymbols.test(secondLine);
+	const existing = [...content.matchAll(ITALIC)].find((m) => !m[1].startsWith("<@"));
+	if (existing?.index !== undefined)
+		return `${content.slice(0, existing.index)}*${sanitized}*${content.slice(existing.index + existing[0].length)}`;
 
-	if (looksLikeDice) {
-		lines.splice(1, 0, ` *${sanitized}*`);
-	} else {
-		// Always matches (the trailing group is optional), so `prefix` is always defined.
-		const { prefix, comment } = PARSE_RESULT_PATTERNS.trailingComment.exec(secondLine)!
-			.groups as { prefix: string; comment?: string };
-		lines[1] =
-			comment !== undefined ? `${prefix}*${sanitized}*` : `${prefix} *${sanitized}*`;
+	const authorLine = Math.max(
+		0,
+		lines.findIndex((line) => ROLL_MENTION_PATTERN.test(line))
+	);
+	if (display?.commentPosition === "inline" && !display.headerTemplate?.trim()) {
+		lines[authorLine] = `${lines[authorLine]} — *${sanitized}*`;
+		return lines.join("\n");
 	}
+	const next = authorLine + 1;
+	if (next < lines.length && STAT_LINE.test(lines[next]))
+		lines[next] = `${lines[next]} *${sanitized}*`;
+	else lines.splice(next, 0, ` *${sanitized}*`);
 	return lines.join("\n");
 }
 

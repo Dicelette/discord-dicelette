@@ -103,19 +103,16 @@ export const DICE_COMPILED_PATTERNS = {
 export const PARSE_RESULT_PATTERNS = {
 	allSharedSymbols: /[✓✕◈※]/,
 	commentBracket: /\[([^\]]+)\]/,
-	diceResultPattern: /(?<entry>\S+) ⟶ (?<calc>.*) =/,
 	extractInfo: /%%(.*)%%/,
 	naturalDice: /\[(\d+)\]/gi,
-	/** A line's trailing italic span as `comment` (`undefined` if none), plus whatever precedes it as `prefix`.
-	 * Callers must rule out dice-result lines (which can contain `**bold**`) themselves. */
-	trailingComment: /^(?<prefix>.*?)(?:\*(?<comment>.*)\*)?$/,
 } as const;
 
 export const CHARACTER_DETECTION = / @([\p{L}\p{M}._-]+)/u;
 export const MENTION_ID_DETECTION = /<[@#]&?(\d+)>>?/;
 export const COMPILED_COMMENTS = /^(_ _|\s+)?(?<comment>\*.*?\*)$/gm;
-/** The `*<@id>*` (or `<@id>*`/`*<@id>`) mention embedded in a rendered roll-result message. */
-export const ROLL_MENTION_PATTERN = /\*<?@(?<id>\d+)>?\*/;
+/** The roll author in a rendered roll-result message: the `*<@id>*` mention, or the profile link on the character name. */
+export const ROLL_MENTION_PATTERN =
+	/(?:\*<?@|\]\(<?https:\/\/discord\.com\/users\/)(?<id>\d+)/;
 /** A Discord message link, as produced by `createUrl()` (`https://discord.com/channels/g/c/m`). */
 export const MESSAGE_LINK_PATTERN =
 	/https:\/\/discord\.com\/channels\/(?<guildId>\d+)\/(?<channelId>\d+)\/(?<messageId>\d+)/;
