@@ -112,6 +112,24 @@
 			"advanced": "Mode avancé (modèle)",
 			"template": "Modèle d'une ligne de résultat",
 			"templateHelper": "Variables : {{verdict}}, {{notation}}, {{details}}, {{total}}. Une variable vide retire aussi le séparateur qui la suit.",
+			"header": "En-tête du jet",
+			"player": "Nom affiché",
+			"playerChoices": {
+				"both": "Personnage et mention",
+				"character": "Personnage seul",
+				"mention": "Mention seule"
+			},
+			"commentPosition": "Position du commentaire",
+			"commentChoices": {
+				"line": "Sur sa propre ligne",
+				"inline": "À côté du joueur"
+			},
+			"advancedHeader": "Modèle d'en-tête avancé",
+			"headerTemplate": "Modèle de l'en-tête",
+			"headerTemplateHelper": "Variables : {{name}} (selon « Nom affiché »), {{character}}, {{player}}, {{compare}}, {{time}}, {{stat}}, {{comment}}. Chaque ligne du champ est une ligne du message ; les lignes vides et séparateurs orphelins sont retirés.",
+			"headerTemplateError": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
+			"previewComment": "Attaque",
+			"previewCharacter": "Aria",
 			"preview": "Aperçu",
 			"reroll": "Relancer"
 		}

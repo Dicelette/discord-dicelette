@@ -112,6 +112,24 @@
 			"advanced": "Advanced mode (template)",
 			"template": "Result line template",
 			"templateHelper": "Variables: {{verdict}}, {{notation}}, {{details}}, {{total}}. An empty variable also removes the separator after it.",
+			"header": "Roll header",
+			"player": "Displayed name",
+			"playerChoices": {
+				"both": "Character and mention",
+				"character": "Character only",
+				"mention": "Mention only"
+			},
+			"commentPosition": "Comment position",
+			"commentChoices": {
+				"line": "On its own line",
+				"inline": "Next to the player"
+			},
+			"advancedHeader": "Advanced header template",
+			"headerTemplate": "Header template",
+			"headerTemplateHelper": "Variables: {{name}} (follows “Displayed name”), {{character}}, {{player}}, {{compare}}, {{time}}, {{stat}}, {{comment}}. Each line of the field is a line of the message; empty lines and dangling separators are removed.",
+			"headerTemplateError": "The template must contain {{name}}, {{player}} or {{character}}.",
+			"previewComment": "Attack",
+			"previewCharacter": "Aria",
 			"preview": "Preview",
 			"reroll": "Reroll"
 		}

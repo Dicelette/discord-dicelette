@@ -49,4 +49,19 @@ test("l'aperçu de l'affichage des jets suit les options", async ({ page }) => {
 	await page.getByLabel(fr.config.rollDisplay.advanced).check();
 	await page.getByLabel(fr.config.rollDisplay.template).fill("{{total}} ← {{notation}}");
 	await expect(preview).toContainText("← 2d6+1");
+
+	await page.getByLabel(fr.config.rollDisplay.player).click();
+	await page
+		.getByRole("option", { name: fr.config.rollDisplay.playerChoices.mention })
+		.click();
+	await expect(preview).not.toContainText(fr.config.rollDisplay.previewCharacter);
+
+	await page.getByLabel(fr.config.rollDisplay.advancedHeader).check();
+	const header = page.getByLabel(fr.config.rollDisplay.headerTemplate);
+	await header.fill("{{comment}}");
+	await expect(page.getByText(fr.config.rollDisplay.headerTemplateError)).toBeVisible();
+	await header.fill("{{comment}} • {{character}}");
+	await expect(preview).toContainText(
+		`${fr.config.rollDisplay.previewComment} • ${fr.config.rollDisplay.previewCharacter}`
+	);
 });
