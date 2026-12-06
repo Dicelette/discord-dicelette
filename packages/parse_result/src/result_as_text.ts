@@ -197,15 +197,18 @@ export class ResultAsText {
 	}
 	/** Structured roll of a `;` segment, when core returned one per segment. */
 	private segmentRoll(index: number) {
-		const rolls = this.resultat?.rolls;
-		const segments = this.resultat?.result.split(";").length;
-		return rolls && rolls.length === segments ? rolls[index] : undefined;
+		const { segments, rolls, result = "" } = this.resultat ?? {};
+		if (segments) return segments[index]?.roll;
+		return rolls?.length === result.split(";").length ? rolls[index] : undefined;
 	}
 
+	/** Roll line from its tree; shared segments keep their symbol and comment. */
 	private presented(index: number, options: DiscordPresenterOptions = {}) {
-		return this.segmentRoll(index)?.present(
+		const line = this.segmentRoll(index)?.present(
 			new DiscordPresenter({ labels: this.resultat?.labels, ...options })
 		);
+		const segment = this.resultat?.segments?.[index];
+		return line && segment ? `${segment.symbol} ${segment.comment}${line}` : line;
 	}
 
 	/** Renders a shared segment from its structured roll: `※` shows `[total]`, `◈` the bare total,
@@ -287,12 +290,14 @@ export class ResultAsText {
 						r = r.replace(`[${commentToRemove}]`, "").trim();
 					}
 					const marker = hasStatsPerSegment ? "⚐" : "";
-					msgSuccess += `${marker}${this.sharedLine(i) ?? this.message(r, " = ` [$1] `")}`;
+					msgSuccess += `${marker}${this.sharedLine(i) ?? this.presented(i) ?? this.message(r, " = ` [$1] `")}`;
 					msgSuccess += "\n";
 				}
 			} else
 				msgSuccess =
-					this.presented(0) ?? this.message(this.resultat.result, " = ` [$1] `");
+					this.sharedLine(0) ??
+					this.presented(0) ??
+					this.message(this.resultat.result, " = ` [$1] `");
 		}
 		const comment = this.comment(interaction);
 		const finalRes = this.formatMultipleRes(msgSuccess);
@@ -347,8 +352,8 @@ export class ResultAsText {
 				continue;
 			}
 			const segment = this.resultat?.segments?.[index];
-			// A shared main roll without its own comparison isn't compared to its segments'
-			if (segment?.symbol === "※" && !segment.compare) {
+			// Shared segments without their own comparison aren't compared
+			if (segment && !segment.compare) {
 				msgSuccess += `${this.sharedLine(index) ?? this.message(r, " = ` [$1] `")}\n`;
 				continue;
 			}
