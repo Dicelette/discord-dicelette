@@ -170,6 +170,7 @@ export class ResultAsText {
 				format: this.format,
 				labels: this.resultat?.labels,
 				explodingSuccess: index === 0 ? this.resultat?.explodingSuccess : undefined,
+				countedCompare: this.resultat?.countedCompare,
 				...options,
 			})
 		);

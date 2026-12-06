@@ -194,6 +194,7 @@ function collapseCompareToCount(result?: Resultat): void {
 	);
 	result.result = updated;
 	result.total = count;
+	result.countedCompare = result.compare;
 	result.compare = undefined;
 }
 
