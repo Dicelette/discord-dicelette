@@ -162,7 +162,7 @@ export async function mockDashboardBootstrap(
 		userCharCount: 0,
 		hasTemplate: false,
 		serverCharCount: 0,
-		config: { lang: "en", disableThread: false },
+		config: { lang: "en", disableThread: false } as ApiGuildData,
 		channels: [],
 		roles: [],
 		guildName: MOCK_GUILD.name,

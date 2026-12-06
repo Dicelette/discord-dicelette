@@ -4,10 +4,7 @@ import { NumberField, SectionTitle, useI18n } from "@shared";
 import { memo } from "react";
 import { type Control, Controller } from "react-hook-form";
 
-const BOOL_FIELDS = [
-	["timestamp", "config.fields.timestamp"],
-	["disableCompare", "config.fields.disableCompare"],
-] as const;
+const BOOL_FIELDS = [["timestamp", "config.fields.timestamp"]] as const;
 
 interface Props {
 	control: Control<ApiGuildData>;

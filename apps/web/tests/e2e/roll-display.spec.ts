@@ -1,3 +1,4 @@
+import type { ApiGuildData } from "@dicelette/types";
 import { expect, test } from "@playwright/test";
 import {
 	languages,
@@ -27,7 +28,9 @@ test("l'aperçu de l'affichage des jets suit les options", async ({ page }) => {
 	await mockGuildRoles(page);
 	await mockCharactersCount(page, MOCK_GUILD.id, 0);
 	await page.addInitScript(() => localStorage.setItem("dicelette-locale", "fr"));
-	await mockDashboardBootstrap(page, MOCK_GUILD.id, { config: { lang: "fr" } });
+	await mockDashboardBootstrap(page, MOCK_GUILD.id, {
+		config: { lang: "fr" } as ApiGuildData,
+	});
 	await page.goto(`/dashboard/${MOCK_GUILD.id}`);
 
 	const preview = page.getByText(fr.config.rollDisplay.preview).locator("../..");

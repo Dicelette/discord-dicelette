@@ -1,5 +1,5 @@
-import { ROLL_FORMAT, roll } from "@dicelette/core";
-import { ResultAsText } from "@dicelette/parse_result";
+import { ROLL_FORMAT } from "@dicelette/core";
+import { isRolling, ResultAsText } from "@dicelette/parse_result";
 import type { ApiGuildData, VerdictLabel } from "@dicelette/types";
 import { Casino } from "@mui/icons-material";
 import {
@@ -36,11 +36,18 @@ interface Props {
 function RollDisplay({ control }: Props) {
 	const { t, locale } = useI18n();
 	const rollDisplay = useWatch({ control, name: "rollDisplay" });
+	const disableCompare = useWatch({ control, name: "disableCompare" });
 	const [seed, setSeed] = useState(0);
 	const [advanced, setAdvanced] = useState(!!rollDisplay?.template);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `seed` re-rolls the preview
-	const rolls = useMemo(() => PREVIEW_DICE.map((dice) => roll(dice)), [seed]);
+	const rolls = useMemo(
+		() =>
+			PREVIEW_DICE.map(
+				(dice) => isRolling(dice, undefined, undefined, false, !!disableCompare)?.result
+			),
+		[seed, disableCompare]
+	);
 	const preview = useMemo(
 		() =>
 			rolls
@@ -59,6 +66,21 @@ function RollDisplay({ control }: Props) {
 		<>
 			<SectionTitle>{t("config.sections.rollDisplay")}</SectionTitle>
 			<Stack spacing={2}>
+				<Controller
+					name="disableCompare"
+					control={control}
+					render={({ field }) => (
+						<FormControlLabel
+							control={
+								<Switch
+									checked={!!field.value}
+									onChange={(e) => field.onChange(e.target.checked || false)}
+								/>
+							}
+							label={t("config.fields.disableCompare")}
+						/>
+					)}
+				/>
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-2">
 					{TOGGLES.map((key) => (
 						<Controller
