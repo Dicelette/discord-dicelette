@@ -205,7 +205,11 @@ export class ResultAsText {
 	/** Roll line from its tree; shared segments keep their symbol and comment. */
 	private presented(index: number, options: DiscordPresenterOptions = {}) {
 		const line = this.segmentRoll(index)?.present(
-			new DiscordPresenter({ labels: this.resultat?.labels, ...options })
+			new DiscordPresenter({
+				labels: this.resultat?.labels,
+				explodingSuccess: index === 0 ? this.resultat?.explodingSuccess : undefined,
+				...options,
+			})
 		);
 		const segment = this.resultat?.segments?.[index];
 		return line && segment ? `${segment.symbol} ${segment.comment}${line}` : line;
@@ -223,30 +227,23 @@ export class ResultAsText {
 		if (segment.compare) {
 			const { roll, compare } = segment;
 			// `&` stands for the main roll, so its natural dice carry over
-			const main = this.resultat?.segments?.[0];
+			const main = this.resultat?.segments?.find((s) => s.symbol === "※");
 			const natural = [
 				...naturalDice(roll),
-				...(main?.symbol === "※" && main.roll ? naturalDice(main.roll) : []),
+				...(main?.roll ? naturalDice(main.roll) : []),
 			];
 			const verdict =
 				this.critical(natural, rolledTotal(roll), critical, customCritical)
 					?.successOrFailure ??
 				`**${this.ul(segment.symbol === "✓" ? "roll.success" : "roll.failure")}**`;
-			const presented = roll.present(
-				new DiscordPresenter({ labels: this.resultat?.labels, compare })
-			);
-			return `◈ ${verdict} — ${presented}`;
+			return `◈ ${verdict} — ${roll.present(new DiscordPresenter({ labels: this.resultat?.labels, compare }))}`;
 		}
-		const presented = segment.roll.present(
-			new DiscordPresenter({
-				labels: this.resultat?.labels,
-				total: (roll) =>
-					segment.symbol === "◈"
-						? `\` ${rolledTotal(roll)} \``
-						: `\` [${rolledTotal(roll)}] \``,
-			})
-		);
-		return `${segment.symbol} ${segment.comment}${presented}`;
+		return this.presented(index, {
+			total: (roll) => {
+				const total = segment.total ?? rolledTotal(roll);
+				return segment.symbol === "◈" ? `\` ${total} \`` : `\` [${total}] \``;
+			},
+		});
 	}
 
 	private message(result: string, tot?: string | number) {

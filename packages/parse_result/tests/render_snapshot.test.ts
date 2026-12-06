@@ -63,6 +63,11 @@ const CASES: Case[] = [
 	{ dice: "1d20>=10", customCritical: { ...natural, ...custom }, seed: 22 },
 	{ dice: "1d20>=10", customCritical: natural, seed: 5 },
 	{ dice: "3#1d20>=10", customCritical: custom, seed: 5 },
+	{ dice: "4d6!>>4;&+1" },
+	{ dice: "4d6!>>4" },
+	{ dice: "1d20sa;&+1;&+5;&-30" },
+	{ dice: "1d20sd;&+1;&+5;&-30" },
+	{ dice: "1d20-20;&+5" },
 ];
 
 const data = { lang: Djs.Locale.French, userId: "42", dice: "" };
