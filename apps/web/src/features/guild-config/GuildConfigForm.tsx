@@ -12,6 +12,7 @@ import {
 	General,
 	HiddenRolls,
 	Results,
+	RollDisplay,
 	StripOOC,
 } from "./ui";
 
@@ -87,6 +88,10 @@ export default function GuildConfigForm() {
 
 					<Paper sx={paperSx}>
 						<DiceBehaviour control={control} />
+					</Paper>
+
+					<Paper sx={paperSx}>
+						<RollDisplay control={control} />
 					</Paper>
 
 					<Paper sx={paperSx}>

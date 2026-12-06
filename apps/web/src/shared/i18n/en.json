@@ -95,9 +95,26 @@
 			"results": "Result threads & channel",
 			"selfRegister": "Self-registration",
 			"sheetsChannels": "Sheet channels",
-			"stripOoc": "OOC suppression"
+			"stripOoc": "OOC suppression",
+			"rollDisplay": "Roll display"
 		},
-		"unsaved": "Warning: there are unsaved changes!"
+		"unsaved": "Warning: there are unsaved changes!",
+		"rollDisplay": {
+			"hideNotation": "Hide the notation (1d20+3)",
+			"hideDetails": "Hide the dice details ([4]+3)",
+			"hideHeaderCompare": "Hide the comparison next to the player",
+			"labels": {
+				"success": "Word for a success",
+				"failure": "Word for a failure",
+				"criticalSuccess": "Word for a critical success",
+				"criticalFailure": "Word for a critical failure"
+			},
+			"advanced": "Advanced mode (template)",
+			"template": "Result line template",
+			"templateHelper": "Variables: {{verdict}}, {{notation}}, {{details}}, {{total}}. An empty variable also removes the separator after it.",
+			"preview": "Preview",
+			"reroll": "Reroll"
+		}
 	},
 	"dashboard": {
 		"loadError": "Could not load configuration.",

@@ -95,9 +95,26 @@
 			"results": "Fils et canal de résultats",
 			"selfRegister": "Auto-inscription",
 			"sheetsChannels": "Channels fiches",
-			"stripOoc": "Suppression HRP (hors-roleplay)"
+			"stripOoc": "Suppression HRP (hors-roleplay)",
+			"rollDisplay": "Affichage des jets"
 		},
-		"unsaved": "Attention, il reste des modification non enregistrées !"
+		"unsaved": "Attention, il reste des modification non enregistrées !",
+		"rollDisplay": {
+			"hideNotation": "Masquer la notation (1d20+3)",
+			"hideDetails": "Masquer le détail des dés ([4]+3)",
+			"hideHeaderCompare": "Masquer la comparaison à côté du joueur",
+			"labels": {
+				"success": "Mot pour un succès",
+				"failure": "Mot pour un échec",
+				"criticalSuccess": "Mot pour un succès critique",
+				"criticalFailure": "Mot pour un échec critique"
+			},
+			"advanced": "Mode avancé (modèle)",
+			"template": "Modèle d'une ligne de résultat",
+			"templateHelper": "Variables : {{verdict}}, {{notation}}, {{details}}, {{total}}. Une variable vide retire aussi le séparateur qui la suit.",
+			"preview": "Aperçu",
+			"reroll": "Relancer"
+		}
 	},
 	"dashboard": {
 		"loadError": "Impossible de charger la configuration.",

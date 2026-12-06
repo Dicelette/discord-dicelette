@@ -1,4 +1,4 @@
-import type { GuildData, StripOOC } from "@dicelette/types";
+import type { GuildData, RollDisplay, StripOOC, VerdictLabel } from "@dicelette/types";
 import { isRegexSafe } from "@dicelette/utils";
 import type { Request, Response } from "express";
 import { Router } from "express";
@@ -55,6 +55,7 @@ export function createConfigRouter(deps: DashboardDeps) {
 			"createLinkTemplate",
 			"dashboardAccess",
 			"customFormula",
+			"rollDisplay",
 		];
 
 		const updates = req.body as Record<string, unknown>;
@@ -97,6 +98,15 @@ export function createConfigRouter(deps: DashboardDeps) {
 			}
 		}
 
+		if ("rollDisplay" in updates) {
+			const rollDisplay = cleanRollDisplay(updates.rollDisplay);
+			if (rollDisplay === false) {
+				res.status(400).json({ error: "Invalid rollDisplay" });
+				return;
+			}
+			updates.rollDisplay = rollDisplay;
+		}
+
 		const merged: GuildData = { ...current };
 
 		for (const key of allowedKeys) {
@@ -126,4 +136,42 @@ export function createConfigRouter(deps: DashboardDeps) {
 	});
 
 	return router;
+}
+
+const VERDICT_LABELS: VerdictLabel[] = [
+	"success",
+	"failure",
+	"criticalSuccess",
+	"criticalFailure",
+];
+const MAX_LABEL = 64;
+const MAX_TEMPLATE = 300;
+
+/** Keeps the known roll display fields; `false` when one is malformed, undefined when empty. */
+function cleanRollDisplay(value: unknown): RollDisplay | undefined | false {
+	if (value == null) return undefined;
+	if (typeof value !== "object" || Array.isArray(value)) return false;
+	const input = value as Record<string, unknown>;
+	const clean: RollDisplay = {};
+	for (const key of ["hideNotation", "hideDetails", "hideHeaderCompare"] as const) {
+		if (input[key] === undefined) continue;
+		if (typeof input[key] !== "boolean") return false;
+		if (input[key]) clean[key] = true;
+	}
+	if (input.template !== undefined) {
+		if (typeof input.template !== "string" || input.template.length > MAX_TEMPLATE)
+			return false;
+		if (input.template.trim()) clean.template = input.template;
+	}
+	if (input.labels !== undefined) {
+		if (typeof input.labels !== "object" || input.labels === null) return false;
+		const labels = input.labels as Record<string, unknown>;
+		for (const key of VERDICT_LABELS) {
+			const label = labels[key];
+			if (label === undefined) continue;
+			if (typeof label !== "string" || label.length > MAX_LABEL) return false;
+			if (label.trim()) clean.labels = { ...clean.labels, [key]: label.trim() };
+		}
+	}
+	return Object.keys(clean).length ? clean : undefined;
 }

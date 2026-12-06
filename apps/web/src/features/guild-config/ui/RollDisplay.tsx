@@ -1,0 +1,159 @@
+import { ROLL_FORMAT, roll } from "@dicelette/core";
+import { ResultAsText } from "@dicelette/parse_result";
+import type { ApiGuildData, VerdictLabel } from "@dicelette/types";
+import { Casino } from "@mui/icons-material";
+import {
+	Box,
+	Button,
+	FormControlLabel,
+	Paper,
+	Stack,
+	Switch,
+	TextField,
+	Typography,
+} from "@mui/material";
+import { DiscordMarkdown, SectionTitle, toDiscordLocale, useI18n } from "@shared";
+import { memo, useMemo, useState } from "react";
+import { type Control, Controller, useWatch } from "react-hook-form";
+
+const PREVIEW_DICE = ["1d20+3>=10", "2d6+1"];
+const PREVIEW_USER = "0".repeat(18);
+const TOGGLES = ["hideNotation", "hideDetails", "hideHeaderCompare"] as const;
+/** Bot translation used when a label is left empty. */
+const LABELS: Record<VerdictLabel, string> = {
+	success: "roll.success",
+	failure: "roll.failure",
+	criticalSuccess: "roll.critical.success",
+	criticalFailure: "roll.critical.failure",
+};
+const headerSx = { alignItems: "center", justifyContent: "space-between" } as const;
+const previewSx = { p: 2, bgcolor: "action.hover" } as const;
+
+interface Props {
+	control: Control<ApiGuildData>;
+}
+
+function RollDisplay({ control }: Props) {
+	const { t, locale } = useI18n();
+	const rollDisplay = useWatch({ control, name: "rollDisplay" });
+	const [seed, setSeed] = useState(0);
+	const [advanced, setAdvanced] = useState(!!rollDisplay?.template);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `seed` re-rolls the preview
+	const rolls = useMemo(() => PREVIEW_DICE.map((dice) => roll(dice)), [seed]);
+	const preview = useMemo(
+		() =>
+			rolls
+				.map((result) =>
+					new ResultAsText(
+						result,
+						{ lang: toDiscordLocale(locale), config: { rollDisplay } },
+						{ failure: 1, success: 20 }
+					).onMessageSend(undefined, PREVIEW_USER)
+				)
+				.join("\n\n"),
+		[rolls, rollDisplay, locale]
+	);
+
+	return (
+		<>
+			<SectionTitle>{t("config.sections.rollDisplay")}</SectionTitle>
+			<Stack spacing={2}>
+				<div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+					{TOGGLES.map((key) => (
+						<Controller
+							key={key}
+							name={`rollDisplay.${key}`}
+							control={control}
+							render={({ field }) => (
+								<FormControlLabel
+									control={
+										<Switch
+											checked={!!field.value}
+											disabled={advanced && key !== "hideHeaderCompare"}
+											onChange={(e) => field.onChange(e.target.checked)}
+										/>
+									}
+									label={t(`config.rollDisplay.${key}`)}
+								/>
+							)}
+						/>
+					))}
+				</div>
+
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+					{(Object.keys(LABELS) as VerdictLabel[]).map((key) => (
+						<Controller
+							key={key}
+							name={`rollDisplay.labels.${key}`}
+							control={control}
+							render={({ field }) => (
+								<TextField
+									size="small"
+									label={t(`config.rollDisplay.labels.${key}`)}
+									placeholder={t(LABELS[key])}
+									value={field.value ?? ""}
+									slotProps={{ htmlInput: { maxLength: 64 } }}
+									onChange={(e) => field.onChange(e.target.value)}
+								/>
+							)}
+						/>
+					))}
+				</div>
+
+				<Controller
+					name="rollDisplay.template"
+					control={control}
+					render={({ field }) => (
+						<Box>
+							<FormControlLabel
+								control={
+									<Switch
+										checked={advanced}
+										onChange={(e) => {
+											setAdvanced(e.target.checked);
+											field.onChange(e.target.checked ? ROLL_FORMAT : "");
+										}}
+									/>
+								}
+								label={t("config.rollDisplay.advanced")}
+							/>
+							{advanced && (
+								<TextField
+									fullWidth
+									size="small"
+									label={t("config.rollDisplay.template")}
+									helperText={t("config.rollDisplay.templateHelper")}
+									value={field.value ?? ""}
+									slotProps={{ htmlInput: { maxLength: 300 } }}
+									onChange={(e) => field.onChange(e.target.value)}
+								/>
+							)}
+						</Box>
+					)}
+				/>
+
+				<Box>
+					<Stack direction="row" sx={headerSx}>
+						<Typography variant="subtitle2">{t("config.rollDisplay.preview")}</Typography>
+						<Button
+							size="small"
+							startIcon={<Casino />}
+							onClick={() => setSeed((s) => s + 1)}
+						>
+							{t("config.rollDisplay.reroll")}
+						</Button>
+					</Stack>
+					<Paper variant="outlined" sx={previewSx}>
+						<DiscordMarkdown
+							content={preview}
+							mentions={{ [PREVIEW_USER]: t("playground.options.pseudoDefault") }}
+						/>
+					</Paper>
+				</Box>
+			</Stack>
+		</>
+	);
+}
+
+export default memo(RollDisplay);

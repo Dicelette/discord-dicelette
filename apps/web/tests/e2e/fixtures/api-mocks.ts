@@ -16,6 +16,7 @@
 
 import type {
 	ApiCharacter,
+	ApiDashboardBootstrap,
 	ApiUserConfig,
 	DiscordGuild,
 	DiscordUser,
@@ -145,6 +146,31 @@ export async function mockGuildConfig(
 ) {
 	await page.route(`**/api/guilds/${guildId}/config`, (route) =>
 		route.fulfill({ json: config })
+	);
+}
+
+/** Simulates the single request that loads the dashboard (GET /api/guilds/:guildId/dashboard-bootstrap). */
+export async function mockDashboardBootstrap(
+	page: Page,
+	guildId: string = MOCK_GUILD.id,
+	data: Partial<ApiDashboardBootstrap> = {}
+) {
+	const bootstrap: ApiDashboardBootstrap = {
+		isAdmin: true,
+		isStrictAdmin: false,
+		userConfig: null,
+		userCharCount: 0,
+		hasTemplate: false,
+		serverCharCount: 0,
+		config: { lang: "en", disableThread: false },
+		channels: [],
+		roles: [],
+		guildName: MOCK_GUILD.name,
+		guildIcon: null,
+		...data,
+	};
+	await page.route(`**/api/guilds/${guildId}/dashboard-bootstrap`, (route) =>
+		route.fulfill({ json: bootstrap })
 	);
 }
 
