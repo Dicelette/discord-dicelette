@@ -66,21 +66,23 @@ function RollDisplay({ control }: Props) {
 		<>
 			<SectionTitle>{t("config.sections.rollDisplay")}</SectionTitle>
 			<Stack spacing={2}>
-				<Controller
-					name="disableCompare"
-					control={control}
-					render={({ field }) => (
-						<FormControlLabel
-							control={
-								<Switch
-									checked={!!field.value}
-									onChange={(e) => field.onChange(e.target.checked || false)}
-								/>
-							}
-							label={t("config.fields.disableCompare")}
-						/>
-					)}
-				/>
+				<Box>
+					<Controller
+						name="disableCompare"
+						control={control}
+						render={({ field }) => (
+							<FormControlLabel
+								control={
+									<Switch
+										checked={!!field.value}
+										onChange={(e) => field.onChange(e.target.checked || false)}
+									/>
+								}
+								label={t("config.fields.disableCompare")}
+							/>
+						)}
+					/>
+				</Box>
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-2">
 					{TOGGLES.map((key) => (
 						<Controller
