@@ -72,14 +72,10 @@ export class ResultAsText {
 			: undefined;
 		this.commentsPerSegment = this.extractCommentsPerSegment();
 		this.hiddenSegments = this.countHiddenSegments();
-		let parser = "";
-		if (!result) {
-			this.error = true;
-			this.output = this.errorMessage();
-		} else parser = this.parse(!!infoRoll, critical, customCritical, opposition);
-		this.output = this.defaultMessage();
-		this.parser = parser;
 		this.charName = charName;
+		if (!result) this.error = true;
+		else this.parser = this.parse(!!infoRoll, critical, customCritical, opposition);
+		this.output = this.defaultMessage();
 	}
 
 	private errorMessage() {
@@ -106,10 +102,15 @@ export class ResultAsText {
 		if (time) user += `${timestamp(this.data?.config?.timestamp)}`;
 		if (user.trim().length > 0)
 			user += `${this.ul("common.space")}${this.compareHint()}:\n`;
-		if (this.infoRoll && (!this.statsPerSegment || this.statsPerSegment.length === 0))
-			return `${user}[__${this.infoRoll.name.capitalize()}__]\n`;
-		return user;
+		const info = this.globalInfoRoll();
+		return info ? `${user}${info}\n` : user;
 	}
+	/** Stat line of the whole roll; shared rolls show one per segment instead. */
+	private globalInfoRoll() {
+		if (!this.infoRoll || this.statsPerSegment?.length) return undefined;
+		return `[__${this.infoRoll.name.capitalize()}__]`;
+	}
+
 	private compareHint() {
 		const header = this.headerCompare ?? this.resultat?.compare;
 		const isSharedRoll = PARSE_RESULT_PATTERNS.allSharedSymbols.test(
@@ -705,12 +706,11 @@ export class ResultAsText {
 		if (this.charName)
 			mention = `**__${this.charName.capitalize()}__**${mention.length > 0 ? ` (${mention})` : ""}`;
 		const headerLine = `${mention}${this.compareHint()}${this.ignoreCount}${timestamp(this.data.config?.timestamp)}`;
-		const showGlobalInfoRoll =
-			this.infoRoll && (!this.statsPerSegment || this.statsPerSegment.length === 0);
+		const info = this.globalInfoRoll();
 		const isMultiSegmentRoll = (this.resultat?.result || "").includes(";");
 		const hasComment = !!this.resultat?.comment;
-		const infoLine = showGlobalInfoRoll
-			? `\n[__${this.infoRoll!.name.capitalize()}__]${isMultiSegmentRoll && !hasComment ? "\n" : ""}`
+		const infoLine = info
+			? `\n${info}${isMultiSegmentRoll && !hasComment ? "\n" : ""}`
 			: "\n";
 		return `${headerLine}${infoLine}${this.parser}${linkToOriginal}`;
 	}
