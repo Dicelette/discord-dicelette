@@ -26,6 +26,37 @@ export function lError(
 	userLang?: Djs.Locale
 ) {
 	const ul = ln(userLang ?? interaction?.locale ?? Djs.Locale.EnglishUS);
+	const dice = lDiceError(e, ul);
+	if (dice) return dice;
+
+	if (e instanceof NoEmbed) return ul("error.embed.notFound");
+
+	if (e instanceof InvalidCsvContent) return ul("error.csvContent", { fichier: e.file });
+
+	if (e instanceof NoChannel) return ul("error.channel.notFound", { channel: "" });
+
+	if (e instanceof BotError) return ul("error.generic.e", { e });
+
+	if (e instanceof Djs.DiscordAPIError) {
+		if (e.method === "DELETE") {
+			logger.warn("Error while deleting message", e);
+			return "";
+		}
+		if (e.code === 50001) return ul("error.missingPermission");
+		if (e.code === 50013) return ul("error.botMissingPermission");
+		logger.error(e);
+		return ul("error.discord", { code: e.code, stack: e.stack });
+	}
+	if (e.message.includes(":warning:")) return ul("error.generic.e", { e });
+
+	return ul("error.generic.withWarning", { e });
+}
+
+/** Localizes dice, formula and template validation errors; undefined for any other error. */
+export function lDiceError(
+	e: Error,
+	ul: TFunction<"translation", undefined>
+): string | undefined {
 	if (e instanceof DiceTypeError) {
 		if (e.cause !== "noBulkRoll") return diceTypeError(ul, e);
 		return ul("error.noBulkRoll");
@@ -51,42 +82,16 @@ export function lError(
 	}
 	if (e instanceof FormulaError)
 		return ul("error.invalidFormula", { formula: e.formula });
-
 	if (e.message.includes("Max_Greater")) {
 		const max = e.message.split(";")[2];
 		const min = e.message.split(";")[1];
 		return ul("error.mustBeGreater", { max: max, value: min });
 	}
-
 	if (e instanceof EmptyObjectError) return ul("error.damage.empty");
-
 	if (e.message.includes("TooManyDice")) return ul("error.tooMuchDice");
-
 	if (e instanceof NoStatisticsError) return ul("error.stats.empty");
-
 	if (e.message.includes("TooManyStats")) return ul("error.stats.tooMuch");
-
-	if (e instanceof NoEmbed) return ul("error.embed.notFound");
-
-	if (e instanceof InvalidCsvContent) return ul("error.csvContent", { fichier: e.file });
-
-	if (e instanceof NoChannel) return ul("error.channel.notFound", { channel: "" });
-
-	if (e instanceof BotError) return ul("error.generic.e", { e });
-
-	if (e instanceof Djs.DiscordAPIError) {
-		if (e.method === "DELETE") {
-			logger.warn("Error while deleting message", e);
-			return "";
-		}
-		if (e.code === 50001) return ul("error.missingPermission");
-		if (e.code === 50013) return ul("error.botMissingPermission");
-		logger.error(e);
-		return ul("error.discord", { code: e.code, stack: e.stack });
-	}
-	if (e.message.includes(":warning:")) return ul("error.generic.e", { e });
-
-	return ul("error.generic.withWarning", { e });
+	return undefined;
 }
 
 export function cmdLn(key: string) {

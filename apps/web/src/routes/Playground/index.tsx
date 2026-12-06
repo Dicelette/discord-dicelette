@@ -46,10 +46,12 @@ import {
 	SIGN_OPTIONS,
 	ThemeToggleButton,
 	TransWithLink,
+	toDiscordLocale,
 	useI18n,
 	useLocalStorageState,
 } from "@shared";
 import { useCallback, useMemo, useState } from "react";
+import { errorMessage } from "../../features/edit-template/errorsTranslation";
 import { AttributeRow } from "../../features/user-config";
 import {
 	DEFAULT_OPTIONS,
@@ -77,7 +79,6 @@ import {
 	buildStats,
 	newCustomCritical,
 	parseNumber,
-	toDiscordLocale,
 	withStat,
 } from "./utils";
 
@@ -274,7 +275,7 @@ export default function Playground() {
 		} catch (e) {
 			return {
 				kind: "error" as const,
-				message: e instanceof Error ? e.message : String(e),
+				message: errorMessage(e, locale) ?? String(e),
 			};
 		}
 	}, [rollInput, locale, t]);
@@ -332,9 +333,10 @@ export default function Playground() {
 				: formatter.onMessageSend(contextArg, FAKE_AUTHOR_ID).trimStart();
 			return { output: message, error: !!formatter.error };
 		} catch (e) {
-			return { output: e instanceof Error ? e.message : String(e), error: true };
+			return { output: errorMessage(e, locale) ?? String(e), error: true };
 		}
 	}, [
+		locale,
 		rolled,
 		criticalSuccess,
 		criticalFailure,
