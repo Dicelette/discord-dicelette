@@ -52,6 +52,7 @@ import {
 } from "@shared";
 import { useCallback, useMemo, useState } from "react";
 import { errorMessage } from "../../features/edit-template/errorsTranslation";
+import RollDisplayFields from "../../features/guild-config/ui/RollDisplayFields";
 import { AttributeRow } from "../../features/user-config";
 import {
 	DEFAULT_OPTIONS,
@@ -105,6 +106,7 @@ export default function Playground() {
 		showSaveLink,
 		statistics,
 		customCriticals,
+		rollDisplay,
 		open,
 	} = options;
 
@@ -303,7 +305,7 @@ export default function Playground() {
 			const customCritical = Object.keys(merged).length ? merged : undefined;
 			const data: Server = {
 				lang: rolled.lang,
-				config: { timestamp },
+				config: { timestamp, rollDisplay },
 				dice: rolled.content,
 			};
 			const formatter = new ResultAsText(
@@ -346,6 +348,7 @@ export default function Playground() {
 		timestamp,
 		showContext,
 		showSaveLink,
+		rollDisplay,
 		t,
 	]);
 
@@ -770,49 +773,60 @@ export default function Playground() {
 						</AccordionSummary>
 						<AccordionDetails>
 							<Stack spacing={1}>
-								<FormControlLabel
-									control={
-										<Switch
-											checked={timestamp}
-											onChange={(e) => update("timestamp", e.target.checked)}
-										/>
-									}
-									label={t("playground.options.timestamp")}
+								<Box>
+									<FormControlLabel
+										control={
+											<Switch
+												checked={timestamp}
+												onChange={(e) => update("timestamp", e.target.checked)}
+											/>
+										}
+										label={t("playground.options.timestamp")}
+									/>
+								</Box>
+								<RollDisplayFields
+									compact
+									value={rollDisplay}
+									onChange={(value) => update("rollDisplay", value)}
 								/>
 								<Divider />
 								<Typography variant="subtitle2" sx={{ pt: 0.5, color: "text.secondary" }}>
 									{t("playground.sections.contextLinks")}
 								</Typography>
-								<FormControlLabel
-									control={
-										<Switch
-											checked={showContext}
-											onChange={(e) =>
-												setOptions((o) => ({
-													...o,
-													showContext: e.target.checked,
-													showSaveLink: e.target.checked ? false : o.showSaveLink,
-												}))
-											}
-										/>
-									}
-									label={t("playground.options.context")}
-								/>
-								<FormControlLabel
-									control={
-										<Switch
-											checked={showSaveLink}
-											onChange={(e) =>
-												setOptions((o) => ({
-													...o,
-													showSaveLink: e.target.checked,
-													showContext: e.target.checked ? false : o.showContext,
-												}))
-											}
-										/>
-									}
-									label={t("playground.options.saveLink")}
-								/>
+								<Box>
+									<FormControlLabel
+										control={
+											<Switch
+												checked={showContext}
+												onChange={(e) =>
+													setOptions((o) => ({
+														...o,
+														showContext: e.target.checked,
+														showSaveLink: e.target.checked ? false : o.showSaveLink,
+													}))
+												}
+											/>
+										}
+										label={t("playground.options.context")}
+									/>
+								</Box>
+								<Box>
+									<FormControlLabel
+										control={
+											<Switch
+												checked={showSaveLink}
+												onChange={(e) =>
+													setOptions((o) => ({
+														...o,
+														showSaveLink: e.target.checked,
+														showContext: e.target.checked ? false : o.showContext,
+													}))
+												}
+											/>
+										}
+										label={t("playground.options.saveLink")}
+									/>
+								</Box>
 							</Stack>
 						</AccordionDetails>
 					</Accordion>

@@ -1,4 +1,5 @@
 import type { SortOrder } from "@dicelette/core";
+import type { RollDisplay } from "@dicelette/types";
 import type { ComparisonSign } from "@shared";
 
 /** A custom critical row, mirroring the template editor (name + sign + formula). */
@@ -34,5 +35,6 @@ export type PlaygroundOptions = {
 	// attributes: a name → value record (value kept as text to allow formulas).
 	statistics: Record<string, string>;
 	customCriticals: CustomCriticalEntry[];
+	rollDisplay: RollDisplay;
 	open: Record<SectionKey, boolean>;
 };

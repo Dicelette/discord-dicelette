@@ -27,6 +27,7 @@ export const DEFAULT_OPTIONS: PlaygroundOptions = {
 	showSaveLink: false,
 	statistics: {},
 	customCriticals: [],
+	rollDisplay: {},
 	open: {
 		general: false,
 		character: false,
