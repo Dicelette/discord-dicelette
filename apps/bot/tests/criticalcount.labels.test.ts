@@ -17,8 +17,19 @@ describe("criticalcount verdicts", () => {
 	it("counts the guild's custom labels, wherever they are on the line", () => {
 		const count = getTypeFroMessage(
 			message("**__Aria__** (*<@1>*)\n `[17]` — **Réussi !**\n **Raté**"),
-			{ success: "Réussi !", failure: "Raté" }
+			{ labels: { success: "Réussi !", failure: "Raté" } }
 		);
 		expect(count).toMatchObject({ success: 1, failure: 1, criticalSuccess: 0 });
+	});
+
+	it("finds the verdict from the message template", () => {
+		const count = getTypeFroMessage(
+			message("<@1> : Réussi ! (17)\n<@1> : Échec critique (2)"),
+			{
+				labels: { success: "Réussi !" },
+				template: "{{player}} : {{verdict}} ({{total}})",
+			}
+		);
+		expect(count).toMatchObject({ success: 1, failure: 1, criticalFailure: 1 });
 	});
 });

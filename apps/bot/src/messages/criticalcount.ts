@@ -1,5 +1,6 @@
 import type { EClient } from "@dicelette/client";
 import { findln } from "@dicelette/localization";
+import { messageTemplate, templateLinePattern } from "@dicelette/parse_result";
 import {
 	type Count,
 	type CriticalCount,
@@ -29,11 +30,11 @@ function verdictOf(word: string, labels?: RollDisplay["labels"]) {
 	return custom ? VERDICTS[custom] : findln(lower);
 }
 
-/** Counts critical/regular successes and failures from a Discord message's content: one verdict per line,
- * the first bold word matching one, wherever the display template puts it. */
+/** Counts critical/regular successes and failures from a Discord message's content, one verdict per line:
+ * where the server's message template puts it, else the first bold word matching one. */
 export function getTypeFroMessage(
 	message: Djs.Message | Djs.PartialMessage,
-	labels?: RollDisplay["labels"]
+	display?: RollDisplay
 ): Count {
 	const count: Count = {
 		criticalFailure: 0,
@@ -43,9 +44,14 @@ export function getTypeFroMessage(
 	};
 	if (!message.content) return count;
 	if (message.content.includes(IGNORE_COUNT_KEY.emoji)) return count;
+	const template = messageTemplate(display);
+	const pattern = template && templateLinePattern(template, "verdict");
 	for (const line of message.content.split("\n")) {
-		const find = [...line.matchAll(/\*{2}(.*?)\*{2}/g)]
-			.map((m) => verdictOf(m[1], labels))
+		const words = pattern
+			? [pattern.exec(line.replace(/^\s*[※◈✓✕]\s*/, ""))?.groups?.value ?? ""]
+			: [...line.matchAll(/\*{2}(.*?)\*{2}/g)].map((m) => m[1]);
+		const find = words
+			.map((word) => verdictOf(word.replace(/[*_~]/g, ""), display?.labels))
 			.find((key) => COUNTED.has(key));
 		switch (find) {
 			case "roll.critical.success":
@@ -186,10 +192,7 @@ export function saveCount(
 	client: EClient,
 	type: "add" | "remove" = "add"
 ) {
-	const count = getTypeFroMessage(
-		message,
-		client.settings.get(guildId, "rollDisplay")?.labels
-	);
+	const count = getTypeFroMessage(message, client.settings.get(guildId, "rollDisplay"));
 	let userId = getAuthor(message);
 	if (!userId) return;
 

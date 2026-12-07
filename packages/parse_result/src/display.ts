@@ -1,9 +1,31 @@
-import { TEMPLATE_PLACEHOLDER } from "@dicelette/core";
+import type { RollValues } from "@dicelette/core";
 import type { RollDisplay } from "@dicelette/types";
 
-/** Line template of the presenter for a server's display settings; undefined keeps the default. */
+export const LINE_KEYS = ["verdict", "notation", "details", "total"] as const;
+export const HEADER_KEYS = [
+	"name",
+	"character",
+	"player",
+	"compare",
+	"time",
+	"stat",
+	"comment",
+] as const;
+const LINE_PLACEHOLDER = /\{\{\s*(?:verdict|notation|details|total)\s*\}\}/;
+/** A placeholder with the markdown and brackets around it, all removed when its value is empty. */
+const PLACEHOLDER = /[[(*_~|`]*\{\{\s*(\w+)\s*\}\}[*_~|`\])]*/g;
+const EMPTY = "\u0000";
+const SEPARATOR = "[—–•|:,]";
+/** Block markdown and shared roll symbols a line can start with. */
+const LINE_START = "(?:[ \\t]*(?:>{1,3}|-#|#{1,3}|[※◈✓✕])[ \\t]+)*";
+
+/** Message template of the server, the advanced mode; undefined uses the simple options. */
+export function messageTemplate(display?: RollDisplay): string | undefined {
+	return display?.template?.trim() ? display.template.replaceAll("\\n", "\n") : undefined;
+}
+
+/** Line template of the presenter for the simple options; undefined keeps the default. */
 export function rollFormat(display?: RollDisplay): string | undefined {
-	if (display?.template?.trim()) return display.template;
 	if (!display?.hideNotation && !display?.hideDetails) return undefined;
 	const parts = [
 		display.hideNotation ? undefined : "{{notation}}",
@@ -14,35 +36,142 @@ export function rollFormat(display?: RollDisplay): string | undefined {
 	return `{{verdict}} — ${parts ? `${parts} = ` : ""}{{total}}`;
 }
 
-/** Header template for a server's display settings; undefined keeps the default header. */
+/** Header template for the simple options; undefined keeps the default header. */
 export function headerFormat(display?: RollDisplay): string | undefined {
-	if (display?.headerTemplate?.trim()) return display.headerTemplate;
 	if (!display?.player && !display?.commentPosition) return undefined;
 	return display.commentPosition === "inline"
 		? "{{name}} {{compare}} • {{time}} — {{comment}}\n{{stat}}"
 		: "{{name}} {{compare}} • {{time}}\n{{stat}} {{comment}}";
 }
 
-const DANGLING = /^[\s—–•|:,]+|[\s—–•|:,-]+$/g;
+const BLOCK_PREFIX = /^(?:>{1,3}|-#|#{1,3})[ \t]+/;
 
-/** Renders a header template line by line: separators left dangling by empty values and empty lines are dropped. */
+/** Puts the result lines after the block markdown (`> `, `-# `…) starting the template's roll lines. */
+export function withBlockPrefix(block: string, line: string) {
+	const prefix = BLOCK_PREFIX.exec(block)?.[0];
+	return prefix ? `${prefix}${line.replace(prefix, "")}` : line;
+}
+
+/** Splits a message template around its roll lines, the block repeated for each result. */
+export function splitTemplate(template: string) {
+	const lines = template.split("\n");
+	const first = lines.findIndex((line) => LINE_PLACEHOLDER.test(line));
+	if (first < 0) return { before: template, block: undefined, after: "" };
+	const last = lines.findLastIndex((line) => LINE_PLACEHOLDER.test(line));
+	return {
+		before: lines.slice(0, first).join("\n"),
+		block: lines.slice(first, last + 1).join("\n"),
+		after: lines.slice(last + 1).join("\n"),
+	};
+}
+
+/** Raw roll values, without the markdown of the default display. */
+export function rawValues(values: RollValues): RollValues {
+	const raw = (text?: string) => text?.replaceAll("`", "").replaceAll("**", "").trim();
+	return {
+		verdict: raw(values.verdict),
+		notation: raw(values.notation),
+		details: raw(values.details),
+		total: raw(values.total),
+	};
+}
+
+/** Fills the placeholders found in `values`, leaving the others; an empty one is marked for {@link renderHeader}. */
+export function fillTemplate(text: string, values: Record<string, string | undefined>) {
+	return text.replace(PLACEHOLDER, (match, key: string) => {
+		if (!(key in values)) return match;
+		const value = values[key];
+		return value ? match.replace(/\{\{\s*\w+\s*\}\}/, () => value) : EMPTY;
+	});
+}
+
+/** Renders a template line by line: an empty value drops its markdown, the separator before it
+ * when nothing follows up to the next one (the one after it at the start of a line), and lines left empty. */
 export function renderHeader(
 	template: string,
 	values: Record<string, string | undefined>
 ) {
-	return template
-		.replaceAll("\\n", "\n")
+	return fillTemplate(template.replaceAll("\\n", "\n"), values)
 		.split("\n")
 		.map((line) =>
 			line
-				.split(TEMPLATE_PLACEHOLDER)
-				.map((token, i) => (i % 2 ? (values[token.replace(/[{}\s]/g, "")] ?? "") : token))
-				.join("")
-				.replace(/\(\s*\)/g, "")
-				.replace(/\s[—–•|:,](?=\s+[—–•|:,](?:\s|$))/g, "")
-				.replace(/ {2,}/g, " ")
-				.replace(DANGLING, "")
+				.replace(
+					new RegExp(
+						`[ \\t]*${SEPARATOR}[ \\t]*${EMPTY}(?=[ \\t]*(?:${SEPARATOR}|${EMPTY}|$))`,
+						"g"
+					),
+					""
+				)
+				.replace(
+					new RegExp(
+						`^(${LINE_START})(?:[ \\t]*${EMPTY})+[ \\t]*(?:${SEPARATOR}[ \\t]*)?`
+					),
+					"$1"
+				)
+				.replaceAll(EMPTY, "")
+				.replace(/(\S) {2,}/g, "$1 ")
+				.trimEnd()
 		)
 		.filter((line) => !/^(?:-#|#{1,3}|>{1,3})?\s*$/.test(line))
 		.join("\n");
+}
+
+/** Matches a rendered line of `template` holding `key`, capturing its value as the `value` group. */
+export function templateLinePattern(
+	template: string,
+	key: string,
+	strict?: boolean
+): RegExp | undefined {
+	const placeholder = new RegExp(`\\{\\{\\s*${key}\\s*\\}\\}`);
+	const line = template.split("\n").find((l) => placeholder.test(l));
+	if (!line) return undefined;
+	if (strict && !line.replace(/\{\{\s*\w+\s*\}\}/g, "").trim()) return undefined;
+	const pattern = line
+		.split(/(\{\{\s*\w+\s*\}\})/)
+		.map((token, i) => {
+			if (i % 2 === 0)
+				return token
+					.trim()
+					.split(/\s+/)
+					.map((word) => RegExp.escape(word))
+					.join("\\s*");
+			return token.replace(/[{}\s]/g, "") === key ? "(?<value>.+?)" : ".*?";
+		})
+		.join("\\s*");
+	return new RegExp(`${pattern}$`, "d");
+}
+
+/** Message template reproducing the simple options, a start for the advanced mode. */
+export function defaultTemplate(display: RollDisplay = {}): string {
+	const compare = display.hideHeaderCompare ? "" : " (`{{compare}}`)";
+	const player = `{{name}}${compare} • {{time}}`;
+	const inline = display.commentPosition === "inline";
+	const details = [
+		display.hideNotation ? undefined : "`{{notation}}`",
+		display.hideDetails ? undefined : "`{{details}}`",
+	]
+		.filter(Boolean)
+		.join(" ⟶ ");
+	return [
+		inline ? `${player} — *{{comment}}*` : player,
+		inline ? "[__{{stat}}__]" : "[__{{stat}}__] *{{comment}}*",
+		`**{{verdict}}** — ${details ? `${details} = ` : ""}\`{{total}}\``,
+	].join("\n");
+}
+
+export const HELP_GROUPS = [
+	{ group: "headerGroup", keys: HEADER_KEYS },
+	{ group: "rollGroup", keys: LINE_KEYS },
+] as const;
+
+/** Problems of a message template: `author`/`roll` block saving, `verdict` only stops the critical counts. */
+export function templateIssues(template?: string) {
+	if (!template?.trim()) return {};
+	const has = (keys: readonly string[]) =>
+		new RegExp(`\\{\\{\\s*(?:${keys.join("|")})\\s*\\}\\}`).test(template);
+	return {
+		author: !has(["name", "player", "character"]),
+		roll: !has(LINE_KEYS),
+		verdict: !has(["verdict"]),
+	};
 }

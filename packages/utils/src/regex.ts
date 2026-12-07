@@ -110,9 +110,9 @@ export const PARSE_RESULT_PATTERNS = {
 export const CHARACTER_DETECTION = / @([\p{L}\p{M}._-]+)/u;
 export const MENTION_ID_DETECTION = /<[@#]&?(\d+)>>?/;
 export const COMPILED_COMMENTS = /^(_ _|\s+)?(?<comment>\*.*?\*)$/gm;
-/** The roll author in a rendered roll-result message: the `*<@id>*` mention, or the profile link on the character name. */
+/** The roll author in a rendered roll-result message: the first mention, or the profile link on the character name. */
 export const ROLL_MENTION_PATTERN =
-	/(?:\*<?@|\]\(<?https:\/\/discord\.com\/users\/)(?<id>\d+)/;
+	/(?:<@!?|\]\(<?https:\/\/discord\.com\/users\/)(?<id>\d+)/;
 /** A Discord message link, as produced by `createUrl()` (`https://discord.com/channels/g/c/m`). */
 export const MESSAGE_LINK_PATTERN =
 	/https:\/\/discord\.com\/channels\/(?<guildId>\d+)\/(?<channelId>\d+)\/(?<messageId>\d+)/;

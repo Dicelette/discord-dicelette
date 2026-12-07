@@ -29,10 +29,6 @@ describe("rollFormat", () => {
 			"{{verdict}} — {{total}}"
 		);
 	});
-
-	it("prefers the advanced template", () => {
-		expect(rollFormat({ hideNotation: true, template: "{{total}}" })).toBe("{{total}}");
-	});
 });
 
 describe("ResultAsText with display settings", () => {
@@ -45,9 +41,24 @@ describe("ResultAsText with display settings", () => {
 		expect(render("1d20>=10", { labels: { failure: "Raté" } })).toContain("**Raté** —");
 	});
 
-	it("applies an advanced template", () => {
-		const text = render("1d20+0", { template: "{{total}} ← {{notation}}" });
-		expect(text).toBe("*<@42>*\n ` [4] ` ← `1d20+0`");
+	it("renders the whole message from the advanced template, with raw values", () => {
+		const text = render("1d20>=10", {
+			template: "{{player}} : **{{verdict}}** `{{total}}` ({{notation}})",
+			labels: { failure: "Raté" },
+		});
+		expect(text).toBe("<@42> : **Raté** `[4] ⩽ 10` (1d20)");
+	});
+
+	it("repeats the roll lines for each result and drops empty values", () => {
+		const res = rollUntil("1d20;&+2", (r) => r.total === 4);
+		const text = new ResultAsText(res, {
+			lang: Djs.Locale.EnglishUS,
+			config: { rollDisplay: { template: "-# {{player}} *{{comment}}*\n> {{total}}" } },
+		}).onMessageSend(undefined, "42");
+		const lines = text.split("\n");
+		expect(lines[0]).toBe("-# <@42>");
+		expect(lines.slice(1).every((l) => l.startsWith("> "))).toBe(true);
+		expect(lines).toHaveLength(3);
 	});
 });
 
@@ -65,11 +76,13 @@ function header(rollDisplay: RollDisplay, comment?: string, charName = "aria") {
 describe("roll header", () => {
 	it("drops dangling separators and empty lines", () => {
 		expect(
-			renderHeader("-# {{time}}\n{{name}} • {{time}} — {{comment}}", {
+			renderHeader("-# {{time}}\n{{name}} • {{time}} — {{comment}}\n[__{{stat}}__] ok", {
 				name: "A",
+				time: "",
 				comment: "",
+				stat: "",
 			})
-		).toBe("A");
+		).toBe("A\nok");
 	});
 
 	it("names the player as configured", () => {
@@ -90,11 +103,24 @@ describe("roll header", () => {
 		);
 	});
 
-	it("follows the header template, keeping the author findable", () => {
-		expect(header({ headerTemplate: "{{comment}}\n{{character}}" }, "hit")).toContain(
-			"[**__Aria__**](https://discord.com/users/42)"
+	it("keeps the author findable in the template", () => {
+		expect(header({ template: "{{comment}}\n{{character}} {{total}}" }, "hit")).toEqual([
+			"hit",
+			expect.stringMatching(/^\[Aria\]\(https:\/\/discord\.com\/users\/42\) \[\d+\]$/),
+		]);
+		expect(header({ template: "{{character}}: {{total}}" }, undefined, "")[0]).toMatch(
+			/^<@42>: \[\d+\]$/
 		);
-		expect(header({ headerTemplate: "{{character}}" }, undefined, "")[0]).toBe("*<@42>*");
+	});
+
+	it("edits the comment where the template puts it", () => {
+		const display: RollDisplay = { template: "{{player}} — {{total}} — _{{comment}}_" };
+		const text = header(display, "hit").join("\n");
+		expect(text).toMatch(/ — _hit_$/);
+		expect(replaceRollComment(text, "new", display)).toMatch(/ — _new_$/);
+		const bare = header(display).join("\n");
+		expect(bare).not.toContain("—  ");
+		expect(replaceRollComment(bare, "new", display)?.split("\n")[1]).toBe("_new_");
 	});
 
 	it("lets comment edits find the comment wherever it is", () => {

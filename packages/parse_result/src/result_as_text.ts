@@ -20,7 +20,16 @@ import {
 	type VerdictLabel,
 } from "@dicelette/types";
 import { evaluate } from "mathjs";
-import { headerFormat, renderHeader, rollFormat } from "./display";
+import {
+	fillTemplate,
+	headerFormat,
+	messageTemplate,
+	rawValues,
+	renderHeader,
+	rollFormat,
+	splitTemplate,
+	withBlockPrefix,
+} from "./display";
 import type { Server } from "./interfaces";
 import { asciiSign, createUrl, timestamp } from "./utils";
 import "uniformize";
@@ -108,34 +117,60 @@ export class ResultAsText {
 		);
 	}
 
-	/** Message laid out by the server's header settings; undefined keeps the default layout. */
+	/** Message laid out by the server's display settings; undefined keeps the default layout. */
 	private custom(authorId?: string, time?: boolean) {
+		if (!this.resultat) return undefined;
+		const template = messageTemplate(this.data.config?.rollDisplay);
+		if (template) {
+			const { before, block, after } = splitTemplate(template);
+			const lines = block ? this.lines.map((line) => withBlockPrefix(block, line)) : [];
+			const body = [before, lines.join("\n"), after];
+			return this.header(body.join("\n"), authorId, time, true);
+		}
 		const format = headerFormat(this.data.config?.rollDisplay);
-		if (!format || !this.resultat) return undefined;
-		const header = this.header(format, authorId, time);
-		return `${header}\n ${this.lines.join("\n ")}`;
+		if (!format) return undefined;
+		return `${this.header(format, authorId, time)}\n ${this.lines.join("\n ")}`;
 	}
 
-	private header(format: string, authorId?: string, time?: boolean) {
-		const player = authorId ? `*<@${authorId}>*` : "";
-		const bold = this.charName ? `**__${this.charName.capitalize()}__**` : "";
-		const values = (character: string) => ({
-			character,
-			player,
-			name: this.headerName(character, player),
-			compare: `${this.compareHint()} ${this.ignoreCount}`.trim(),
+	private header(format: string, authorId?: string, time?: boolean, raw?: boolean) {
+		const mention = authorId ? `*<@${authorId}>*` : "";
+		const name = this.charName?.capitalize() ?? "";
+		const bold = name ? `**__${name}__**` : "";
+		const stat = this.globalInfoRoll();
+		const values = (character: string, shown: string) => ({
+			character: raw
+				? character.replaceAll("**__", "").replaceAll("__**", "")
+				: character,
+			player: raw ? mention.replaceAll("*", "") : mention,
+			name: this.headerName(shown, mention),
+			compare: raw
+				? this.rawCompare()
+				: `${this.compareHint()} ${this.ignoreCount}`.trim(),
 			time: time ? timestamp(this.data.config?.timestamp).replace(/^\s*•\s*/, "") : "",
-			stat: this.globalInfoRoll(),
-			comment: this.commentMark,
+			stat: raw && stat ? this.infoRoll?.name.capitalize() : stat,
+			comment: raw
+				? this.commentMark.replace(/(^|\s)\*(.*)\*$/, "$1$2")
+				: this.commentMark,
 		});
-		const header = renderHeader(format, values(bold));
+		const header = renderHeader(format, values(bold, bold));
 		if (!authorId || header.includes(authorId)) return header;
-		const linked = bold ? `[${bold}](https://discord.com/users/${authorId})` : player;
-		return renderHeader(format, values(linked));
+		const link = (text: string) => `[${text}](https://discord.com/users/${authorId})`;
+		return renderHeader(
+			format,
+			values(
+				name ? link(raw ? name : bold) : raw ? `<@${authorId}>` : mention,
+				bold ? link(bold) : mention
+			)
+		);
+	}
+
+	private rawCompare() {
+		return `${this.compareHint().replace(/[`()]/g, "")} ${this.ignoreCount}`.trim();
 	}
 
 	private headerName(character: string, player: string) {
-		const shown = this.data.config?.rollDisplay?.player ?? "both";
+		const display = this.data.config?.rollDisplay;
+		const shown = messageTemplate(display) ? "both" : (display?.player ?? "both");
 		if (!character || shown === "mention") return player;
 		if (shown === "character" || !player) return character;
 		return `${character} (${player})`;
@@ -166,8 +201,11 @@ export class ResultAsText {
 		return `**${label || this.ul(VERDICT_KEYS[key])}**`;
 	}
 
-	private get format() {
-		return rollFormat(this.data.config?.rollDisplay);
+	private get format(): DiscordPresenterOptions["format"] {
+		const template = messageTemplate(this.data.config?.rollDisplay);
+		if (!template) return rollFormat(this.data.config?.rollDisplay);
+		const { block = "" } = splitTemplate(template);
+		return (values) => fillTemplate(block, rawValues(values));
 	}
 
 	private compareHint() {

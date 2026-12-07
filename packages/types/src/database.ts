@@ -66,16 +66,15 @@ export interface RollDisplay {
 	hideHeaderCompare?: boolean;
 	/** Replaces the verdict words. */
 	labels?: Partial<Record<VerdictLabel, string>>;
-	/** Advanced line template, overriding `hideNotation`/`hideDetails`.
-	 * Placeholders: `{{verdict}}`, `{{notation}}`, `{{details}}`, `{{total}}`. */
+	/** Advanced template of the whole message, with raw values (markdown is written in the template),
+	 * overriding every option but `labels`. Lines with roll placeholders (`{{verdict}}`, `{{notation}}`,
+	 * `{{details}}`, `{{total}}`) repeat for each result; header placeholders: `{{name}}`, `{{character}}`,
+	 * `{{player}}`, `{{compare}}`, `{{time}}`, `{{stat}}`, `{{comment}}`. */
 	template?: string;
 	/** Who is named in the header: character and mention (default), character only, or mention only. */
 	player?: "both" | "character" | "mention";
 	/** Comment on its own line under the player (default) or on the same line. */
 	commentPosition?: "line" | "inline";
-	/** Advanced header template, overriding `player`/`commentPosition`.
-	 * Placeholders: `{{name}}`, `{{character}}`, `{{player}}`, `{{compare}}`, `{{time}}`, `{{stat}}`, `{{comment}}`. */
-	headerTemplate?: string;
 }
 
 export interface TemplateResult {

@@ -145,9 +145,10 @@ const VERDICT_LABELS: VerdictLabel[] = [
 	"criticalFailure",
 ];
 const MAX_LABEL = 64;
-const MAX_TEMPLATE = 300;
+const MAX_TEMPLATE = 600;
 /** The header must name the author, so comment edits and critical counts can find them. */
 const AUTHOR_PLACEHOLDER = /\{\{\s*(?:name|player|character)\s*\}\}/;
+const ROLL_PLACEHOLDER = /\{\{\s*(?:verdict|notation|details|total)\s*\}\}/;
 /** Allowed values, the default first (not stored). */
 const CHOICES = {
 	player: ["both", "character", "mention"],
@@ -165,14 +166,15 @@ function cleanRollDisplay(value: unknown): RollDisplay | undefined | false {
 		if (typeof input[key] !== "boolean") return false;
 		if (input[key]) clean[key] = true;
 	}
-	for (const key of ["template", "headerTemplate"] as const) {
-		const template = input[key];
-		if (template === undefined) continue;
+	if (input.template !== undefined) {
+		const { template } = input;
 		if (typeof template !== "string" || template.length > MAX_TEMPLATE) return false;
-		if (template.trim()) clean[key] = template;
+		if (template.trim()) {
+			if (!AUTHOR_PLACEHOLDER.test(template) || !ROLL_PLACEHOLDER.test(template))
+				return false;
+			clean.template = template;
+		}
 	}
-	if (clean.headerTemplate && !AUTHOR_PLACEHOLDER.test(clean.headerTemplate))
-		return false;
 	for (const [key, values] of Object.entries(CHOICES) as [
 		keyof typeof CHOICES,
 		string[],
