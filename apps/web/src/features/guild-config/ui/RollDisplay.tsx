@@ -28,6 +28,7 @@ function RollDisplay({ control }: Props) {
 	const { t, locale } = useI18n();
 	const rollDisplay = useWatch({ control, name: "rollDisplay" });
 	const disableCompare = useWatch({ control, name: "disableCompare" });
+	const timestamp = useWatch({ control, name: "timestamp" });
 	const [seed, setSeed] = useState(0);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `seed` re-rolls the preview
@@ -46,19 +47,36 @@ function RollDisplay({ control }: Props) {
 						result && i === 0
 							? { ...result, comment: t("config.rollDisplay.previewComment") }
 							: result,
-						{ lang: toDiscordLocale(locale), config: { rollDisplay } },
+						{ lang: toDiscordLocale(locale), config: { rollDisplay, timestamp } },
 						{ failure: 1, success: 20 },
 						i === 0 ? t("config.rollDisplay.previewCharacter") : undefined
 					).onMessageSend(undefined, PREVIEW_USER)
 				)
 				.join("\n\n"),
-		[rolls, rollDisplay, locale, t]
+		[rolls, rollDisplay, timestamp, locale, t]
 	);
 
 	return (
 		<>
 			<SectionTitle>{t("config.sections.rollDisplay")}</SectionTitle>
 			<Stack spacing={2}>
+				<Box>
+					<Controller
+						name="timestamp"
+						control={control}
+						render={({ field }) => (
+							<FormControlLabel
+								control={
+									<Switch
+										checked={!!field.value}
+										onChange={(e) => field.onChange(e.target.checked)}
+									/>
+								}
+								label={t("config.fields.timestamp")}
+							/>
+						)}
+					/>
+				</Box>
 				<Box>
 					<Controller
 						name="disableCompare"

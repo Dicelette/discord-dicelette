@@ -55,12 +55,12 @@
 			"dashboardAccessHelper": "Seuls les utilisateurs possédant l'un de ces rôles pourront accéder au panneau d'administration du dashboard. Les administrateurs ont toujours accès.",
 			"dashboardAccessWarning": "Attention : lorsque cette option est active, les utilisateurs ayant la permission « Gérer le serveur » n'auront plus accès au dashboard par défaut. N'oubliez pas de leur assigner l'un des rôles sélectionnés.",
 			"defaultChannel": "Channel par défaut (fiches)",
-			"deleteAfter": "Suppression automatique (s)",
-			"deleteAfterHelper": "Suppression après {duration}.",
-			"deleteAfterDisabled": "Suppression automatique désactivée (0 = jamais).",
+			"deleteAfter": "Suppression automatique",
+			"deleteAfterHelper": "Des résultats de jet, après {duration}.",
+			"deleteAfterDisabled": "Des résultats de jet : désactivée (0 = jamais).",
 			"disableCompare": "Désactiver la comparaison succès/échec",
 			"disableThread": "Désactiver les fils de résultats",
-			"keepInput": "Garder le message du joueur et y répondre (sans mention, comme Rollem)",
+			"keepInput": "Conserver la commande",
 			"hiddenRollDm": "Envoyer en MP (sinon : channel spécifique)",
 			"hiddenRollEnable": "Activer les jets cachés",
 			"lang": "Langue",
@@ -106,12 +106,12 @@
 			"hideDetails": "Masquer le détail des dés ([4]+3)",
 			"hideHeaderCompare": "Masquer la comparaison à côté du joueur",
 			"labels": {
-				"success": "Mot pour un succès",
-				"failure": "Mot pour un échec",
-				"criticalSuccess": "Mot pour un succès critique",
-				"criticalFailure": "Mot pour un échec critique"
+				"success": "Succès",
+				"failure": "Échec",
+				"criticalSuccess": "Succès critique",
+				"criticalFailure": "Échec critique"
 			},
-			"advanced": "Mode avancé (modèle du message entier)",
+			"advanced": "Mode avancé",
 			"template": "Modèle du message",
 			"templateHelper": "Valeurs brutes, markdown libre. Bouton ? pour la liste des variables.",
 			"header": "En-tête du jet",
@@ -191,8 +191,8 @@
 			"templateNoVerdict": "Sans {{verdict}}, les succès et échecs ne seront plus comptés dans les statistiques de critiques.",
 			"templateNoAuthor": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
 			"templateNoRoll": "Le modèle doit contenir au moins une variable de jet ({{total}}, {{verdict}}…).",
-			"hideReplyMention": "Masquer la mention du joueur quand le bot lui répond directement (message d'entrée gardé ou commande)",
-			"resetTemplate": "Rétablir le modèle de base"
+			"hideReplyMention": "Masquer la mention du joueur",
+			"resetTemplate": "Réinitialiser"
 		}
 	},
 	"dashboard": {
@@ -217,7 +217,8 @@
 			"serverCharacters": "Serveur",
 			"template": "Modèle",
 			"templateView": "Modèle",
-			"user": "Personnel"
+			"user": "Personnel",
+			"display": "Jets"
 		},
 		"title": "Configuration du serveur",
 		"userOnlyNotice": "Vous n'avez pas les permissions d'administration sur ce serveur. Vous pouvez tout de même gérer vos paramètres personnels ci-dessous."

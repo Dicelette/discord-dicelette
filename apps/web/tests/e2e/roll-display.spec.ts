@@ -32,6 +32,7 @@ test("l'aperçu de l'affichage des jets suit les options", async ({ page }) => {
 		config: { lang: "fr" } as ApiGuildData,
 	});
 	await page.goto(`/dashboard/${MOCK_GUILD.id}`);
+	await page.getByText(fr.dashboard.tabs.display, { exact: true }).first().click();
 
 	const preview = page.getByText(fr.config.rollDisplay.preview).locator("../..");
 	await expect(preview).toContainText("1d20+3");

@@ -19,7 +19,12 @@ import {
 const paperSx = { p: 3 } as const;
 const linksPaperSx = { p: 0 } as const;
 
-export default function GuildConfigForm() {
+/** `server`: server settings; `display`: roll results (threads, display, pity, hidden rolls). */
+export default function GuildConfigForm({
+	page = "server",
+}: {
+	page?: "server" | "display";
+}) {
 	const { t } = useI18n();
 	const {
 		config,
@@ -59,60 +64,65 @@ export default function GuildConfigForm() {
 		<Stack spacing={2}>
 			<Box component="form" onSubmit={handleSubmit(handleSaveAndReset)}>
 				<Stack spacing={2}>
-					<Paper sx={paperSx}>
-						<DashboardAccess
-							control={control}
-							roles={roles}
-							isStrictAdmin={isStrictAdmin}
-						/>
-					</Paper>
-					<Paper sx={{ p: 3 }} title={t("config.sections.general")}>
-						<General control={control} />
-					</Paper>
+					{page === "display" ? (
+						<>
+							<Paper sx={paperSx}>
+								<Results
+									control={control}
+									textChannels={textChannels}
+									allChannels={channels}
+								/>
+							</Paper>
+							<Paper sx={paperSx}>
+								<RollDisplay control={control} />
+							</Paper>
+							<Paper sx={paperSx}>
+								<DiceBehaviour control={control} />
+							</Paper>
+							<Paper sx={paperSx}>
+								<HiddenRolls
+									control={control}
+									textChannels={textChannels}
+									allChannels={channels}
+								/>
+							</Paper>
+							<Paper sx={linksPaperSx}>
+								<Links isTemplate={true} state={templateState} />
+							</Paper>
+						</>
+					) : (
+						<>
+							<Paper sx={paperSx}>
+								<DashboardAccess
+									control={control}
+									roles={roles}
+									isStrictAdmin={isStrictAdmin}
+								/>
+							</Paper>
+							<Paper sx={paperSx}>
+								<General control={control} />
+							</Paper>
+							<Paper sx={paperSx}>
+								<Channels
+									control={control}
+									textChannels={textChannels}
+									allChannels={channels}
+								/>
+							</Paper>
 
-					<Paper sx={paperSx}>
-						<Channels
-							control={control}
-							textChannels={textChannels}
-							allChannels={channels}
-						/>
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<Results
-							control={control}
-							textChannels={textChannels}
-							allChannels={channels}
-						/>
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<DiceBehaviour control={control} />
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<RollDisplay control={control} />
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<StripOOC control={control} channels={channels} textChannels={textChannels} />
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<HiddenRolls
-							control={control}
-							textChannels={textChannels}
-							allChannels={channels}
-						/>
-					</Paper>
-
-					<Paper sx={linksPaperSx}>
-						<Links isTemplate={true} state={templateState} />
-					</Paper>
+							<Paper sx={paperSx}>
+								<StripOOC
+									control={control}
+									channels={channels}
+									textChannels={textChannels}
+								/>
+							</Paper>
+						</>
+					)}
 				</Stack>
 
 				<ConfigFormFooter
-					isDirty={isDirty || isTemplateDirty}
+					isDirty={isDirty || (page === "display" && isTemplateDirty)}
 					saving={saving}
 					onReset={() => {
 						reset();

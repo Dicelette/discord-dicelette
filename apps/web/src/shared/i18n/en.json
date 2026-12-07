@@ -55,12 +55,12 @@
 			"dashboardAccessHelper": "Only users with one of these roles will be able to access the dashboard admin panel. Administrators always have access.",
 			"dashboardAccessWarning": "Warning: when this option is active, users with the \"Manage Server\" permission will no longer have dashboard access by default. Make sure to assign one of the selected roles to them.",
 			"defaultChannel": "Default channel (sheets)",
-			"deleteAfter": "Auto-delete (s)",
-			"deleteAfterHelper": "Deletion after {duration}.",
-			"deleteAfterDisabled": "Auto-deletion disabled (0 = never).",
+			"deleteAfter": "Auto-deletion",
+			"deleteAfterHelper": "Of roll results, after {duration}.",
+			"deleteAfterDisabled": "Of roll results: disabled (0 = never).",
 			"disableCompare": "Disable success/fail comparison",
 			"disableThread": "Disable result threads",
-			"keepInput": "Keep the player's message and reply to it (without mention, like Rollem)",
+			"keepInput": "Keep the command",
 			"hiddenRollDm": "Send via DM (otherwise: specific channel)",
 			"hiddenRollEnable": "Enable hidden rolls",
 			"lang": "Language",
@@ -106,12 +106,12 @@
 			"hideDetails": "Hide the dice details ([4]+3)",
 			"hideHeaderCompare": "Hide the comparison next to the player",
 			"labels": {
-				"success": "Word for a success",
-				"failure": "Word for a failure",
-				"criticalSuccess": "Word for a critical success",
-				"criticalFailure": "Word for a critical failure"
+				"success": "Success",
+				"failure": "Failure",
+				"criticalSuccess": "Critical success",
+				"criticalFailure": "Critical failure"
 			},
-			"advanced": "Advanced mode (whole message template)",
+			"advanced": "Advanced mode",
 			"template": "Message template",
 			"templateHelper": "Raw values, free markdown. ? button for the list of variables.",
 			"header": "Roll header",
@@ -191,8 +191,8 @@
 			"templateNoVerdict": "Without {{verdict}}, successes and failures will no longer be counted in the critical statistics.",
 			"templateNoAuthor": "The template must contain {{name}}, {{player}} or {{character}}.",
 			"templateNoRoll": "The template must contain at least one roll variable ({{total}}, {{verdict}}…).",
-			"hideReplyMention": "Hide the player mention when the bot replies to them directly (input message kept, or command)",
-			"resetTemplate": "Restore the default template"
+			"hideReplyMention": "Hide the player mention",
+			"resetTemplate": "Reset"
 		}
 	},
 	"dashboard": {
@@ -217,7 +217,8 @@
 			"serverCharacters": "Server",
 			"template": "Model",
 			"templateView": "Model",
-			"user": "Personal"
+			"user": "Personal",
+			"display": "Rolls"
 		},
 		"title": "Server configuration",
 		"userOnlyNotice": "You don't have admin permissions on this server. You can still manage your personal settings below."

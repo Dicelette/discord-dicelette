@@ -17,6 +17,7 @@ import {
 	Groups,
 	Leaderboard,
 	Menu as MenuIcon,
+	Palette,
 	Person,
 	Settings,
 } from "@mui/icons-material";
@@ -127,6 +128,7 @@ export default function Dashboard() {
 	const refreshTabData = (value: ActiveTab) => {
 		switch (value) {
 			case "admin":
+			case "display":
 			case "template":
 				void refetchConfig();
 				break;
@@ -175,6 +177,11 @@ export default function Dashboard() {
 			value: "admin",
 			label: t("dashboard.tabs.admin"),
 			icon: <Dns sx={navIconSx} />,
+		});
+		configurationItems.push({
+			value: "display",
+			label: t("dashboard.tabs.display"),
+			icon: <Palette sx={navIconSx} />,
 		});
 		configurationItems.push({
 			value: "template",
@@ -347,21 +354,23 @@ export default function Dashboard() {
 					<DashboardNav groups={navGroups} current={tab} onSelect={selectTab} />
 				</Drawer>
 				<Box sx={contentBoxSx}>
-					{isAdmin && config && (
-						<TabPanel value="admin" current={tab} mounted={mountedTabs}>
-							<GuildConfigProvider
-								config={config}
-								channels={channels}
-								roles={roles}
-								isStrictAdmin={isStrictAdmin}
-								saving={saving}
-								saveSuccess={saveSuccess}
-								onSave={handleSave}
-							>
-								<GuildConfigForm />
-							</GuildConfigProvider>
-						</TabPanel>
-					)}
+					{isAdmin &&
+						config &&
+						(["admin", "display"] as const).map((page) => (
+							<TabPanel key={page} value={page} current={tab} mounted={mountedTabs}>
+								<GuildConfigProvider
+									config={config}
+									channels={channels}
+									roles={roles}
+									isStrictAdmin={isStrictAdmin}
+									saving={saving}
+									saveSuccess={saveSuccess}
+									onSave={handleSave}
+								>
+									<GuildConfigForm page={page === "admin" ? "server" : "display"} />
+								</GuildConfigProvider>
+							</TabPanel>
+						))}
 					{isAdmin && config && (
 						<TabPanel value="template" current={tab} mounted={mountedTabs}>
 							<Suspense fallback={<CircularProgress />}>
