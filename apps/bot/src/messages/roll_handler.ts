@@ -239,7 +239,10 @@ export async function handleRollResult(
 		linkToLogs
 			? (async () => {
 					const idMessage = msgToEdit.url;
-					const contentWithUrl = resultAsText.onMessageSend(idMessage, author.id);
+					const contentWithUrl = resultAsText.onMessageSend(
+						idMessage,
+						shownAuthor(source, author.id, deleteInput, client.settings)
+					);
 					if (source instanceof Djs.CommandInteraction) {
 						await source.editReply({
 							allowedMentions: { repliedUser: true },
@@ -262,6 +265,20 @@ export async function handleRollResult(
 	return reply;
 }
 
+/** Author mentioned in a direct reply: left out when the server allows it and the reply already shows them. */
+function shownAuthor(
+	source: Djs.Message | Djs.CommandInteraction,
+	authorId: string,
+	deleteInput: boolean,
+	settings?: Settings
+) {
+	const hide =
+		source.guild && settings?.get(source.guild.id, "rollDisplay")?.hideReplyMention;
+	const replied =
+		source instanceof Djs.Message ? !deleteInput && source.author.id : source.user.id;
+	return hide && replied === authorId ? undefined : authorId;
+}
+
 /** Sends the rendered roll result to the source (Message or CommandInteraction): components-v2 for 2-4k chars,
  * a file attachment + summary line above 4k, ephemeral if `hideResult`, or a new message if `deleteInput`. */
 async function replyToSource(
@@ -282,7 +299,10 @@ async function replyToSource(
 			settings
 		);
 	}
-	const content: string | undefined = resultAsText.onMessageSend(idMessage, authorId);
+	const content: string | undefined = resultAsText.onMessageSend(
+		idMessage,
+		shownAuthor(source, authorId, deleteInput, settings)
+	);
 	const replyOptions: Djs.MessageCreateOptions = {
 		allowedMentions: { repliedUser: true },
 		content,

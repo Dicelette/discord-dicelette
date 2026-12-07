@@ -1,6 +1,6 @@
 import type * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
-import { getTypeFroMessage } from "../src/messages";
+import { getAuthor, getTypeFroMessage } from "../src/messages";
 
 const message = (content: string) => ({ content }) as Djs.Message;
 
@@ -31,5 +31,14 @@ describe("criticalcount verdicts", () => {
 			}
 		);
 		expect(count).toMatchObject({ success: 1, failure: 1, criticalFailure: 1 });
+	});
+
+	it("finds the author of a reply without mention", () => {
+		const reply = {
+			content: "**Succès** — `[17]`",
+			mentions: { repliedUser: { id: "7" } },
+		} as unknown as Djs.Message;
+		expect(getAuthor(reply)).toBe("7");
+		expect(getAuthor(message("*<@1>*\n**Succès**"))).toBe("1");
 	});
 });

@@ -64,6 +64,8 @@ export interface RollDisplay {
 	hideDetails?: boolean;
 	/** Hides the comparison next to the user (`(⩾ 10)`). */
 	hideHeaderCompare?: boolean;
+	/** Leaves the player mention out when the bot replies to the roller (input kept, or slash command). */
+	hideReplyMention?: boolean;
 	/** Replaces the verdict words. */
 	labels?: Partial<Record<VerdictLabel, string>>;
 	/** Advanced template of the whole message, with raw values (markdown is written in the template),

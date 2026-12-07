@@ -74,12 +74,17 @@ export function getTypeFroMessage(
 	return count;
 }
 
-/** Extracts the author's user ID from a Discord message, if present. */
-export function getAuthor(message: Djs.Message | Djs.PartialMessage): string | undefined {
-	if (message.interactionMetadata?.user && !message.content)
-		return message.interactionMetadata.user.id;
-	if (!message.content) return undefined;
-	return ROLL_MENTION_PATTERN.exec(message.content)?.groups?.id;
+/** Author of a roll message: its mention, else the replied user or the command user (mention hidden on replies). */
+export function getAuthor(
+	message: Djs.Message | Djs.PartialMessage,
+	text = message.content
+): string | undefined {
+	const mentioned = text ? ROLL_MENTION_PATTERN.exec(text)?.groups?.id : undefined;
+	return (
+		mentioned ??
+		message.mentions?.repliedUser?.id ??
+		message.interactionMetadata?.user?.id
+	);
 }
 
 /** Adds a message's counts to a user's cumulative guild counts, updating consecutive/longest streaks (unless `isTrivial`). */

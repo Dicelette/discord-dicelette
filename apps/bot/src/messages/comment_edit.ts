@@ -2,13 +2,9 @@ import type { EClient } from "@dicelette/client";
 import { replaceRollComment } from "@dicelette/parse_result";
 import type { DiscordTextChannel, Translation } from "@dicelette/types";
 import { COMMENT_EDIT_PREFIX } from "@dicelette/types";
-import {
-	createRegexFromText,
-	MESSAGE_LINK_PATTERN,
-	ROLL_MENTION_PATTERN,
-	regexTest,
-} from "@dicelette/utils";
+import { createRegexFromText, MESSAGE_LINK_PATTERN, regexTest } from "@dicelette/utils";
 import * as Djs from "discord.js";
+import { getAuthor } from "./criticalcount";
 import { embedError } from "./embeds";
 
 const COPY_WARNING_COOLDOWN_MS = 90 * 24 * 60 * 60 * 1000;
@@ -156,7 +152,7 @@ export async function handleCommentEditReply(
 	const originalText = getRollMessageText(original);
 	if (!originalText) return false;
 
-	const rollAuthorId = ROLL_MENTION_PATTERN.exec(originalText)?.groups?.id;
+	const rollAuthorId = getAuthor(original, originalText);
 	if (!rollAuthorId) return false;
 
 	if (rollAuthorId !== message.author.id) {

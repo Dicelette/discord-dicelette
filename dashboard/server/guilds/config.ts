@@ -161,7 +161,12 @@ function cleanRollDisplay(value: unknown): RollDisplay | undefined | false {
 	if (typeof value !== "object" || Array.isArray(value)) return false;
 	const input = value as Record<string, unknown>;
 	const clean: RollDisplay = {};
-	for (const key of ["hideNotation", "hideDetails", "hideHeaderCompare"] as const) {
+	for (const key of [
+		"hideNotation",
+		"hideDetails",
+		"hideHeaderCompare",
+		"hideReplyMention",
+	] as const) {
 		if (input[key] === undefined) continue;
 		if (typeof input[key] !== "boolean") return false;
 		if (input[key]) clean[key] = true;
