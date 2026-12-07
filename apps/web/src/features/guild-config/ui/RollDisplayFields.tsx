@@ -108,6 +108,18 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 				<FormControlLabel
 					control={
 						<Switch
+							checked={!!value.hideReplyMention}
+							onChange={(e) => set("hideReplyMention", e.target.checked)}
+						/>
+					}
+					label={t("config.rollDisplay.hideReplyMention")}
+				/>
+			</Box>
+
+			<Box>
+				<FormControlLabel
+					control={
+						<Switch
 							checked={advanced}
 							onChange={(e) => {
 								setAdvanced(e.target.checked);
