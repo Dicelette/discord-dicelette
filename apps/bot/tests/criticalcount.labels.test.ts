@@ -34,6 +34,19 @@ describe("criticalcount verdicts", () => {
 		expect(count).toMatchObject({ success: 1, failure: 1, criticalFailure: 1 });
 	});
 
+	it("finds the verdict when the text before it was dropped", () => {
+		const display = {
+			advanced: true,
+			template:
+				"{{player}} {{stat}} {{comment}} | {{verdict}} ` {{total}} ` ⟵ **{{dice}}**",
+		};
+		const count = getTypeFroMessage(
+			message("Échec ` [4] ⩽ 10 ` ⟵ **[4]**\nattaque | Succès ` [12] ⩾ 10 ` ⟵ **[12]**"),
+			display
+		);
+		expect(count).toMatchObject({ success: 1, failure: 1 });
+	});
+
 	it("finds the author of a reply without mention", () => {
 		const reply = {
 			content: "**Succès** — `[17]`",

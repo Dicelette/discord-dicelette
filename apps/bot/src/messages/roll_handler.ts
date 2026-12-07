@@ -279,10 +279,7 @@ function shownAuthor(
 	settings?: Settings
 ) {
 	const guildId = source.guild?.id;
-	const hide =
-		guildId &&
-		(settings?.get(guildId, "rollDisplay")?.hideReplyMention ||
-			(source instanceof Djs.Message && settings?.get(guildId, "keepInput")));
+	const hide = guildId && settings?.get(guildId, "rollDisplay")?.hideReplyMention;
 	const replied =
 		source instanceof Djs.Message ? !deleteInput && source.author.id : source.user.id;
 	return hide && replied === authorId ? undefined : authorId;

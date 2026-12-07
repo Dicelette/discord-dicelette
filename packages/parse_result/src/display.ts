@@ -125,19 +125,23 @@ export function templateLinePattern(
 	const line = template.split("\n").find((l) => placeholder.test(l));
 	if (!line) return undefined;
 	if (strict && !line.replace(/\{\{\s*\w+\s*\}\}/g, "").trim()) return undefined;
-	const pattern = line
-		.split(/(\{\{\s*\w+\s*\}\})/)
-		.map((token, i) => {
-			if (i % 2 === 0)
-				return token
-					.trim()
-					.split(/\s+/)
-					.map((word) => RegExp.escape(word))
-					.join("\\s*");
-			return token.replace(/[{}\s]/g, "") === key ? "(?<value>.+?)" : ".*?";
-		})
-		.join("\\s*");
-	return new RegExp(`${pattern}$`, "d");
+	const tokens = line.split(/(\{\{\s*\w+\s*\}\})/);
+	const at = tokens.findIndex((token) => placeholder.test(token));
+	const toPattern = (part: string[], offset: number) =>
+		part
+			.map((token, i) => {
+				if ((i + offset) % 2 === 0)
+					return token
+						.trim()
+						.split(/\s+/)
+						.map((word) => RegExp.escape(word))
+						.join("\\s*");
+				return placeholder.test(token) ? "(?<value>.+?)" : ".*?";
+			})
+			.join("\\s*");
+	// Everything before the value can vanish with its separator when empty (`{{player}} | {{verdict}}` → `Succès`).
+	const before = toPattern(tokens.slice(0, at), 0);
+	return new RegExp(`(?:${before}|\\s*)\\s*${toPattern(tokens.slice(at), at)}$`, "d");
 }
 
 /** Message template reproducing the simple options, a start for the advanced mode. */
