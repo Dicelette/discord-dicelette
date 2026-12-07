@@ -140,7 +140,7 @@
 				"example": "Example",
 				"line": {
 					"title": "Result line variables",
-					"rules": "An empty variable (e.g. {{notation}} when hidden) also removes the separator after it.",
+					"rules": "An empty variable (e.g. {{notation}} when hidden) also removes the separator after it. Without {{verdict}}, successes and failures are no longer counted in the critical statistics (karma).",
 					"verdict": {
 						"description": "The verdict (success, failure, critical), with your custom words",
 						"example": "**Success**"
@@ -190,7 +190,8 @@
 						"example": "*Attack*"
 					}
 				}
-			}
+			},
+			"templateNoVerdict": "Without {{verdict}}, successes and failures will no longer be counted in the critical statistics."
 		}
 	},
 	"dashboard": {

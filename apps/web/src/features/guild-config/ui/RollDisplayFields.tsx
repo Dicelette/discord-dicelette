@@ -25,7 +25,10 @@ const CHOICES = {
 	player: { key: "playerChoices", values: ["both", "character", "mention"] },
 	commentPosition: { key: "commentChoices", values: ["line", "inline"] },
 } as const;
+const VERDICT_PLACEHOLDER = /\{\{\s*verdict\s*\}\}/;
 const AUTHOR_PLACEHOLDER = /\{\{\s*(?:name|player|character)\s*\}\}/;
+
+const warningSx = { "& .MuiFormHelperText-root": { color: "warning.main" } } as const;
 
 export const missingAuthor = (template?: string) =>
 	!!template?.trim() && !AUTHOR_PLACEHOLDER.test(template);
@@ -46,6 +49,7 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 		onChange({ ...value, [key]: v });
 	const grid = (cols: string) => `grid grid-cols-1 ${compact ? "" : cols} gap-2`;
 	const headerError = missingAuthor(value.headerTemplate);
+	const noVerdict = !!value.template?.trim() && !VERDICT_PLACEHOLDER.test(value.template);
 
 	return (
 		<>
@@ -97,7 +101,12 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 						fullWidth
 						size="small"
 						label={t("config.rollDisplay.template")}
-						helperText={t("config.rollDisplay.templateHelper")}
+						helperText={t(
+							noVerdict
+								? "config.rollDisplay.templateNoVerdict"
+								: "config.rollDisplay.templateHelper"
+						)}
+						sx={noVerdict ? warningSx : undefined}
 						value={value.template ?? ""}
 						slotProps={{
 							htmlInput: { maxLength: 300 },

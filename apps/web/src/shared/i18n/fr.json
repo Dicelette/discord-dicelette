@@ -140,7 +140,7 @@
 				"example": "Exemple",
 				"line": {
 					"title": "Variables d'une ligne de résultat",
-					"rules": "Une variable vide (par exemple {{notation}} quand elle est masquée) retire aussi le séparateur qui la suit.",
+					"rules": "Une variable vide (par exemple {{notation}} quand elle est masquée) retire aussi le séparateur qui la suit. Sans {{verdict}}, les succès et échecs ne sont plus comptés dans les statistiques de critiques (karma).",
 					"verdict": {
 						"description": "Le verdict (succès, échec, critique), avec vos mots personnalisés",
 						"example": "**Succès**"
@@ -190,7 +190,8 @@
 						"example": "*Attaque*"
 					}
 				}
-			}
+			},
+			"templateNoVerdict": "Sans {{verdict}}, les succès et échecs ne seront plus comptés dans les statistiques de critiques."
 		}
 	},
 	"dashboard": {
