@@ -53,22 +53,6 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 
 	return (
 		<>
-			<div className={grid("md:grid-cols-3")}>
-				{TOGGLES.map((key) => (
-					<FormControlLabel
-						key={key}
-						control={
-							<Switch
-								checked={!!value[key]}
-								disabled={advanced}
-								onChange={(e) => set(key, e.target.checked)}
-							/>
-						}
-						label={t(`config.rollDisplay.${key}`)}
-					/>
-				))}
-			</div>
-
 			<div className={grid("md:grid-cols-2 gap-4")}>
 				{(Object.keys(LABELS) as VerdictLabel[]).map((key) => (
 					<TextField
@@ -83,27 +67,43 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 				))}
 			</div>
 
-			<Typography variant="subtitle2">{t("config.rollDisplay.header")}</Typography>
-			<div className={grid("md:grid-cols-2 gap-4")}>
-				{(Object.keys(CHOICES) as (keyof typeof CHOICES)[]).map((key) => (
-					<TextField
-						key={key}
-						select
-						size="small"
-						label={t(`config.rollDisplay.${key}`)}
-						disabled={advanced}
-						value={value[key] ?? CHOICES[key].values[0]}
-						onChange={(e) => set(key, e.target.value as never)}
-					>
-						{CHOICES[key].values.map((choice) => (
-							<MenuItem key={choice} value={choice}>
-								{t(`config.rollDisplay.${CHOICES[key].key}.${choice}`)}
-							</MenuItem>
+			{!advanced && (
+				<>
+					<div className={grid("md:grid-cols-3")}>
+						{TOGGLES.map((key) => (
+							<FormControlLabel
+								key={key}
+								control={
+									<Switch
+										checked={!!value[key]}
+										onChange={(e) => set(key, e.target.checked)}
+									/>
+								}
+								label={t(`config.rollDisplay.${key}`)}
+							/>
 						))}
-					</TextField>
-				))}
-			</div>
-
+					</div>
+					<Typography variant="subtitle2">{t("config.rollDisplay.header")}</Typography>
+					<div className={grid("md:grid-cols-2 gap-4")}>
+						{(Object.keys(CHOICES) as (keyof typeof CHOICES)[]).map((key) => (
+							<TextField
+								key={key}
+								select
+								size="small"
+								label={t(`config.rollDisplay.${key}`)}
+								value={value[key] ?? CHOICES[key].values[0]}
+								onChange={(e) => set(key, e.target.value as never)}
+							>
+								{CHOICES[key].values.map((choice) => (
+									<MenuItem key={choice} value={choice}>
+										{t(`config.rollDisplay.${CHOICES[key].key}.${choice}`)}
+									</MenuItem>
+								))}
+							</TextField>
+						))}
+					</div>
+				</>
+			)}
 			<Box>
 				<FormControlLabel
 					control={
