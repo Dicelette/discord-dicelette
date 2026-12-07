@@ -85,6 +85,16 @@ describe("roll header", () => {
 		).toBe("A\nok");
 	});
 
+	it("treats # as a separator, but not as markdown", () => {
+		expect(
+			renderHeader("-# {{time}}\n# {{name}} # {{time}}\n{{name}} # {{comment}}", {
+				name: "A",
+				time: "",
+				comment: "c",
+			})
+		).toBe("# A\nA # c");
+	});
+
 	it("names the player as configured", () => {
 		expect(header({ player: "both" })[0]).toBe("**__Aria__** (*<@42>*)");
 		expect(header({ player: "mention" })[0]).toBe("*<@42>*");

@@ -15,7 +15,8 @@ const LINE_PLACEHOLDER = /\{\{\s*(?:verdict|notation|details|total)\s*\}\}/;
 /** A placeholder with the markdown and brackets around it, all removed when its value is empty. */
 const PLACEHOLDER = /[[(*_~|`]*\{\{\s*(\w+)\s*\}\}[*_~|`\])]*/g;
 const EMPTY = "\u0000";
-const SEPARATOR = "[—–•|:,]";
+/** `#` counts only after a word, not as a heading or `-#`. */
+const SEPARATOR = "(?:[—–•|:,]|(?<=\\S[ \\t]+)#)";
 /** Block markdown and shared roll symbols a line can start with. */
 const LINE_START = "(?:[ \\t]*(?:>{1,3}|-#|#{1,3}|[※◈✓✕])[ \\t]+)*";
 
