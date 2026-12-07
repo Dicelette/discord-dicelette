@@ -67,16 +67,6 @@ export default function GuildConfigForm({
 					{page === "display" ? (
 						<>
 							<Paper sx={paperSx}>
-								<Results
-									control={control}
-									textChannels={textChannels}
-									allChannels={channels}
-								/>
-							</Paper>
-							<Paper sx={paperSx}>
-								<RollDisplay control={control} />
-							</Paper>
-							<Paper sx={paperSx}>
 								<DiceBehaviour control={control} />
 							</Paper>
 							<Paper sx={paperSx}>
@@ -85,6 +75,16 @@ export default function GuildConfigForm({
 									textChannels={textChannels}
 									allChannels={channels}
 								/>
+							</Paper>
+							<Paper sx={paperSx}>
+								<Results
+									control={control}
+									textChannels={textChannels}
+									allChannels={channels}
+								/>
+							</Paper>
+							<Paper sx={paperSx}>
+								<RollDisplay control={control} />
 							</Paper>
 							<Paper sx={linksPaperSx}>
 								<Links isTemplate={true} state={templateState} />
