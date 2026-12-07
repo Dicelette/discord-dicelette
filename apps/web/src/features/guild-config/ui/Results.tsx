@@ -63,6 +63,22 @@ function Results({ control, textChannels, allChannels }: Props) {
 				/>
 
 				<Controller
+					name="keepInput"
+					control={control}
+					render={({ field }) => (
+						<FormControlLabel
+							control={
+								<Switch
+									checked={!!field.value}
+									onChange={(e) => field.onChange(e.target.checked)}
+								/>
+							}
+							label={t("config.fields.keepInput")}
+						/>
+					)}
+				/>
+
+				<Controller
 					name="context"
 					control={control}
 					render={({ field }) => (

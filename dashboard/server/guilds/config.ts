@@ -39,6 +39,7 @@ export function createConfigRouter(deps: DashboardDeps) {
 			"logs",
 			"rollChannel",
 			"disableThread",
+			"keepInput",
 			"hiddenRoll",
 			"managerId",
 			"deleteAfter",

@@ -13,6 +13,8 @@ export interface GuildData {
 	rollChannel?: string;
 	/** Disables thread creation for rolls (also disables the roll channel and auto-deletion). */
 	disableThread?: boolean;
+	/** Keeps the message of a lone roll and replies to it, instead of deleting it (Rollem-like); the mention is left out. */
+	keepInput?: boolean;
 	/** `true` hides gmroll results (sent by DM instead); a string sends them to that channel/thread ID instead. */
 	hiddenRoll?: boolean | string;
 	/** Default channel for character sheets. */

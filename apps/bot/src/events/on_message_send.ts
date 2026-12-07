@@ -113,7 +113,7 @@ export default (client: EClient): void => {
 			if (!isRoll || allValuesUndefined(isRoll))
 				return await stripOOC(message, client, ul);
 			const { result, detectRoll, infoRoll, statsPerSegment } = isRoll;
-			const deleteInput = !detectRoll;
+			const deleteInput = !detectRoll && !guildSettings?.keepInput;
 			if (!result) return;
 			// Same order as the slash commands (getExpression → resolve stats → apply the
 			// custom formula): the formula's {cs:...}/{cf:...} can only be pruned to the

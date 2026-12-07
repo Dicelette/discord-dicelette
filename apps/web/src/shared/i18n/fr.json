@@ -60,6 +60,7 @@
 			"deleteAfterDisabled": "Suppression automatique désactivée (0 = jamais).",
 			"disableCompare": "Désactiver la comparaison succès/échec",
 			"disableThread": "Désactiver les fils de résultats",
+			"keepInput": "Garder le message du joueur et y répondre (sans mention, comme Rollem)",
 			"hiddenRollDm": "Envoyer en MP (sinon : channel spécifique)",
 			"hiddenRollEnable": "Activer les jets cachés",
 			"lang": "Langue",

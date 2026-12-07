@@ -60,6 +60,7 @@
 			"deleteAfterDisabled": "Auto-deletion disabled (0 = never).",
 			"disableCompare": "Disable success/fail comparison",
 			"disableThread": "Disable result threads",
+			"keepInput": "Keep the player's message and reply to it (without mention, like Rollem)",
 			"hiddenRollDm": "Send via DM (otherwise: specific channel)",
 			"hiddenRollEnable": "Enable hidden rolls",
 			"lang": "Language",
