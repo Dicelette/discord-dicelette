@@ -57,7 +57,7 @@ function Results({ control, textChannels, allChannels }: Props) {
 							channels={textChannels}
 							allChannels={allChannels}
 							disabled={!!disableThread}
-							onChange={(v) => field.onChange(v || undefined)}
+							onChange={(v) => field.onChange(v ?? "")}
 						/>
 					)}
 				/>

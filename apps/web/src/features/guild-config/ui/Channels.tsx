@@ -25,7 +25,7 @@ function Channels({ control, textChannels, allChannels }: Props) {
 							value={field.value}
 							channels={textChannels}
 							allChannels={allChannels}
-							onChange={(v) => field.onChange(v || undefined)}
+							onChange={(v) => field.onChange(v ?? "")}
 						/>
 					)}
 				/>

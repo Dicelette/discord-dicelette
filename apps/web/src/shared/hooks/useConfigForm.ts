@@ -31,7 +31,7 @@ export function useConfigForm(config: ApiGuildData, channels: Channel[]) {
 			return;
 		}
 		if (disableThread) {
-			setValue("rollChannel", undefined);
+			setValue("rollChannel", "", { shouldDirty: true });
 		}
 	}, [disableThread, setValue]);
 

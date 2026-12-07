@@ -120,7 +120,7 @@ export function createConfigRouter(deps: DashboardDeps) {
 			) {
 				delete merged[key];
 			} else {
-				(merged as Record<keyof GuildData, unknown>)[key] = value;
+				(merged as Record<keyof GuildData, unknown>)[key] = withoutEmptyStrings(value);
 			}
 		}
 
@@ -154,6 +154,12 @@ const CHOICES = {
 	player: ["both", "character", "mention"],
 	commentPosition: ["line", "inline"],
 } satisfies Partial<Record<keyof RollDisplay, string[]>>;
+
+/** Drops the `""` fields of a settings object, sent by cleared selects. */
+function withoutEmptyStrings(value: unknown) {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+	return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== ""));
+}
 
 /** Keeps the known roll display fields; `false` when one is malformed, undefined when empty. */
 function cleanRollDisplay(value: unknown): RollDisplay | undefined | false {
