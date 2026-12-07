@@ -1,12 +1,40 @@
 import type { EClient } from "@dicelette/client";
 import { findln } from "@dicelette/localization";
-import { type Count, type CriticalCount, IGNORE_COUNT_KEY } from "@dicelette/types";
+import {
+	type Count,
+	type CriticalCount,
+	IGNORE_COUNT_KEY,
+	type RollDisplay,
+	type VerdictLabel,
+} from "@dicelette/types";
 import { ROLL_MENTION_PATTERN } from "@dicelette/utils";
 import type * as Djs from "discord.js";
 import { clearCacheKey, createCacheKey } from "../commands";
 
-/** Counts critical/regular successes and failures from a Discord message's content. */
-function getTypeFroMessage(message: Djs.Message | Djs.PartialMessage): Count {
+const VERDICTS: Record<VerdictLabel, string> = {
+	success: "roll.success",
+	failure: "roll.failure",
+	criticalSuccess: "roll.critical.success",
+	criticalFailure: "roll.critical.failure",
+};
+
+const COUNTED = new Set<string>([...Object.values(VERDICTS), "common.failure"]);
+
+/** Translation key of a bold word: a guild's custom verdict label, or a bot translation. */
+function verdictOf(word: string, labels?: RollDisplay["labels"]) {
+	const lower = word.trim().toLowerCase();
+	const custom = (Object.keys(VERDICTS) as VerdictLabel[]).find(
+		(key) => labels?.[key]?.trim().toLowerCase() === lower
+	);
+	return custom ? VERDICTS[custom] : findln(lower);
+}
+
+/** Counts critical/regular successes and failures from a Discord message's content: one verdict per line,
+ * the first bold word matching one, wherever the display template puts it. */
+export function getTypeFroMessage(
+	message: Djs.Message | Djs.PartialMessage,
+	labels?: RollDisplay["labels"]
+): Count {
 	const count: Count = {
 		criticalFailure: 0,
 		criticalSuccess: 0,
@@ -15,32 +43,26 @@ function getTypeFroMessage(message: Djs.Message | Djs.PartialMessage): Count {
 	};
 	if (!message.content) return count;
 	if (message.content.includes(IGNORE_COUNT_KEY.emoji)) return count;
-	const msgs = message.content.split("\n");
-
-	if (!msgs.length) return count;
-	for (const msg of msgs) {
-		const word = msg.trim();
-		const firstWord = /^\s*(?:_ _\s*|\s{2,})?\*{2}(.*?)\*{2}/.exec(word)?.[1];
-		if (!firstWord) continue;
-		const find = findln(firstWord.toLowerCase());
-		if (find) {
-			switch (find) {
-				case "roll.critical.success":
-					count.criticalSuccess++;
-					count.success++;
-					break;
-				case "roll.success":
-					count.success++;
-					break;
-				case "roll.critical.failure":
-					count.criticalFailure++;
-					count.failure++;
-					break;
-				case "common.failure":
-				case "roll.failure":
-					count.failure++;
-					break;
-			}
+	for (const line of message.content.split("\n")) {
+		const find = [...line.matchAll(/\*{2}(.*?)\*{2}/g)]
+			.map((m) => verdictOf(m[1], labels))
+			.find((key) => COUNTED.has(key));
+		switch (find) {
+			case "roll.critical.success":
+				count.criticalSuccess++;
+				count.success++;
+				break;
+			case "roll.success":
+				count.success++;
+				break;
+			case "roll.critical.failure":
+				count.criticalFailure++;
+				count.failure++;
+				break;
+			case "common.failure":
+			case "roll.failure":
+				count.failure++;
+				break;
 		}
 	}
 	return count;
@@ -164,7 +186,10 @@ export function saveCount(
 	client: EClient,
 	type: "add" | "remove" = "add"
 ) {
-	const count = getTypeFroMessage(message);
+	const count = getTypeFroMessage(
+		message,
+		client.settings.get(guildId, "rollDisplay")?.labels
+	);
 	let userId = getAuthor(message);
 	if (!userId) return;
 

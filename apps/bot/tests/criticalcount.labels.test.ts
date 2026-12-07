@@ -1,0 +1,24 @@
+import type * as Djs from "discord.js";
+import { describe, expect, it } from "vitest";
+import { getTypeFroMessage } from "../src/messages";
+
+const message = (content: string) => ({ content }) as Djs.Message;
+
+describe("criticalcount verdicts", () => {
+	it("counts the translated verdicts", () => {
+		const count = getTypeFroMessage(
+			message(
+				"*<@1>*\n **Succès critique** — `1d20` ⟶ `[20]` = `[20] ⩾ 10`\n **Échec** — `1d20`"
+			)
+		);
+		expect(count).toMatchObject({ criticalSuccess: 1, success: 1, failure: 1 });
+	});
+
+	it("counts the guild's custom labels, wherever they are on the line", () => {
+		const count = getTypeFroMessage(
+			message("**__Aria__** (*<@1>*)\n `[17]` — **Réussi !**\n **Raté**"),
+			{ success: "Réussi !", failure: "Raté" }
+		);
+		expect(count).toMatchObject({ success: 1, failure: 1, criticalSuccess: 0 });
+	});
+});
