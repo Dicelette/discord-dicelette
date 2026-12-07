@@ -27,6 +27,7 @@ describe("criticalcount verdicts", () => {
 			message("<@1> : Réussi ! (17)\n<@1> : Échec critique (2)"),
 			{
 				labels: { success: "Réussi !" },
+				advanced: true,
 				template: "{{player}} : {{verdict}} ({{total}})",
 			}
 		);

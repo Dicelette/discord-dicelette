@@ -172,6 +172,7 @@ function cleanRollDisplay(value: unknown): RollDisplay | undefined | false {
 		"hideDetails",
 		"hideHeaderCompare",
 		"hideReplyMention",
+		"advanced",
 	] as const) {
 		if (input[key] === undefined) continue;
 		if (typeof input[key] !== "boolean") return false;
@@ -180,12 +181,14 @@ function cleanRollDisplay(value: unknown): RollDisplay | undefined | false {
 	if (input.template !== undefined) {
 		const { template } = input;
 		if (typeof template !== "string" || template.length > MAX_TEMPLATE) return false;
-		if (template.trim()) {
-			if (!AUTHOR_PLACEHOLDER.test(template) || !ROLL_PLACEHOLDER.test(template))
-				return false;
-			clean.template = template;
-		}
+		if (template.trim()) clean.template = template;
 	}
+	const { advanced, template } = clean;
+	if (
+		advanced &&
+		!(template && AUTHOR_PLACEHOLDER.test(template) && ROLL_PLACEHOLDER.test(template))
+	)
+		return false;
 	for (const [key, values] of Object.entries(CHOICES) as [
 		keyof typeof CHOICES,
 		string[],

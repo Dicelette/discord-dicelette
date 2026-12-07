@@ -189,7 +189,8 @@
 			"templateNoVerdict": "Without {{verdict}}, successes and failures will no longer be counted in the critical statistics.",
 			"templateNoAuthor": "The template must contain {{name}}, {{player}} or {{character}}.",
 			"templateNoRoll": "The template must contain at least one roll variable ({{total}}, {{verdict}}…).",
-			"hideReplyMention": "Hide the player mention when the bot replies to them directly (input message kept, or command)"
+			"hideReplyMention": "Hide the player mention when the bot replies to them directly (input message kept, or command)",
+			"resetTemplate": "Restore the default template"
 		}
 	},
 	"dashboard": {

@@ -1,7 +1,9 @@
 import { defaultTemplate, templateIssues } from "@dicelette/parse_result";
 import type { RollDisplay, VerdictLabel } from "@dicelette/types";
+import { RestartAlt } from "@mui/icons-material";
 import {
 	Box,
+	Button,
 	FormControlLabel,
 	MenuItem,
 	Switch,
@@ -9,7 +11,6 @@ import {
 	Typography,
 } from "@mui/material";
 import { useI18n } from "@shared";
-import { useState } from "react";
 import TemplateVariablesHelp from "./TemplateVariablesHelp";
 
 const TOGGLES = ["hideNotation", "hideDetails", "hideHeaderCompare"] as const;
@@ -44,11 +45,11 @@ interface Props {
 /** Roll display settings shared by the dashboard and the playground. */
 export default function RollDisplayFields({ value = {}, onChange, compact }: Props) {
 	const { t } = useI18n();
-	const [advanced, setAdvanced] = useState(!!value.template);
+	const advanced = !!value.advanced;
 	const set = <K extends keyof RollDisplay>(key: K, v: RollDisplay[K]) =>
 		onChange({ ...value, [key]: v });
 	const grid = (cols: string) => `grid grid-cols-1 ${compact ? "" : cols} gap-2`;
-	const error = templateError(value.template);
+	const error = advanced ? templateError(value.template) : undefined;
 	const noVerdict = !error && templateIssues(value.template).verdict;
 
 	return (
@@ -121,10 +122,15 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 					control={
 						<Switch
 							checked={advanced}
-							onChange={(e) => {
-								setAdvanced(e.target.checked);
-								set("template", e.target.checked ? defaultTemplate(value) : "");
-							}}
+							onChange={(e) =>
+								onChange({
+									...value,
+									advanced: e.target.checked,
+									template: value.template?.trim()
+										? value.template
+										: defaultTemplate(value),
+								})
+							}
 						/>
 					}
 					label={t("config.rollDisplay.advanced")}
@@ -151,6 +157,15 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 						}}
 						onChange={(e) => set("template", e.target.value)}
 					/>
+				)}
+				{advanced && (
+					<Button
+						size="small"
+						startIcon={<RestartAlt />}
+						onClick={() => set("template", defaultTemplate(value))}
+					>
+						{t("config.rollDisplay.resetTemplate")}
+					</Button>
 				)}
 			</Box>
 		</>

@@ -43,17 +43,28 @@ describe("ResultAsText with display settings", () => {
 
 	it("renders the whole message from the advanced template, with raw values", () => {
 		const text = render("1d20>=10", {
+			advanced: true,
 			template: "{{player}} : **{{verdict}}** `{{total}}` ({{notation}})",
 			labels: { failure: "Raté" },
 		});
 		expect(text).toBe("<@42> : **Raté** `[4] ⩽ 10` (1d20)");
 	});
 
+	it("keeps the simple display while the advanced mode is off", () => {
+		const text = render("1d20>=10", { template: "{{player}} : {{total}}" });
+		expect(text).toBe("*<@42>* (`⩾ 10`)\n **Failure** — `1d20` ⟶ `[4]` = `[4] ⩽ 10`");
+	});
+
 	it("repeats the roll lines for each result and drops empty values", () => {
 		const res = rollUntil("1d20;&+2", (r) => r.total === 4);
 		const text = new ResultAsText(res, {
 			lang: Djs.Locale.EnglishUS,
-			config: { rollDisplay: { template: "-# {{player}} *{{comment}}*\n> {{total}}" } },
+			config: {
+				rollDisplay: {
+					advanced: true,
+					template: "-# {{player}} *{{comment}}*\n> {{total}}",
+				},
+			},
 		}).onMessageSend(undefined, "42");
 		const lines = text.split("\n");
 		expect(lines[0]).toBe("-# <@42>");
@@ -114,17 +125,22 @@ describe("roll header", () => {
 	});
 
 	it("keeps the author findable in the template", () => {
-		expect(header({ template: "{{comment}}\n{{character}} {{total}}" }, "hit")).toEqual([
+		expect(
+			header({ advanced: true, template: "{{comment}}\n{{character}} {{total}}" }, "hit")
+		).toEqual([
 			"hit",
 			expect.stringMatching(/^\[Aria\]\(https:\/\/discord\.com\/users\/42\) \[\d+\]$/),
 		]);
-		expect(header({ template: "{{character}}: {{total}}" }, undefined, "")[0]).toMatch(
-			/^<@42>: \[\d+\]$/
-		);
+		expect(
+			header({ advanced: true, template: "{{character}}: {{total}}" }, undefined, "")[0]
+		).toMatch(/^<@42>: \[\d+\]$/);
 	});
 
 	it("edits the comment where the template puts it", () => {
-		const display: RollDisplay = { template: "{{player}} — {{total}} — _{{comment}}_" };
+		const display: RollDisplay = {
+			advanced: true,
+			template: "{{player}} — {{total}} — _{{comment}}_",
+		};
 		const text = header(display, "hit").join("\n");
 		expect(text).toMatch(/ — _hit_$/);
 		expect(replaceRollComment(text, "new", display)).toMatch(/ — _new_$/);

@@ -68,6 +68,8 @@ export interface RollDisplay {
 	hideReplyMention?: boolean;
 	/** Replaces the verdict words. */
 	labels?: Partial<Record<VerdictLabel, string>>;
+	/** Uses `template` instead of the simple options; the template is kept when turned off. */
+	advanced?: boolean;
 	/** Advanced template of the whole message, with raw values (markdown is written in the template),
 	 * overriding every option but `labels`. Lines with roll placeholders (`{{verdict}}`, `{{notation}}`,
 	 * `{{details}}`, `{{total}}`) repeat for each result; header placeholders: `{{name}}`, `{{character}}`,

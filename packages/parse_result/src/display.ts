@@ -22,7 +22,8 @@ const LINE_START = "(?:[ \\t]*(?:>{1,3}|-#|#{1,3}|[※◈✓✕])[ \\t]+)*";
 
 /** Message template of the server, the advanced mode; undefined uses the simple options. */
 export function messageTemplate(display?: RollDisplay): string | undefined {
-	return display?.template?.trim() ? display.template.replaceAll("\\n", "\n") : undefined;
+	if (!display?.advanced || !display.template?.trim()) return undefined;
+	return display.template.replaceAll("\\n", "\n");
 }
 
 /** Line template of the presenter for the simple options; undefined keeps the default. */

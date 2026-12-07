@@ -81,7 +81,7 @@ function RollDisplay({ control }: Props) {
 					control={control}
 					rules={{
 						validate: (value) => {
-							const error = templateError(value?.template);
+							const error = value?.advanced && templateError(value.template);
 							return !error || t(error);
 						},
 					}}
