@@ -1,6 +1,6 @@
 import { fetchChannel } from "@dicelette/helpers";
 import { createUrl, type ResultAsText } from "@dicelette/parse_result";
-import type { Settings, Translation } from "@dicelette/types";
+import { DEFAULT_DELETE_AFTER, type Settings, type Translation } from "@dicelette/types";
 import { logger } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import { embedError, findMessageBefore, threadToSend } from "messages";
@@ -171,7 +171,7 @@ export async function sendResult(
 		});
 		const anchor = settings.get(interaction.guild!.id, "context");
 		const dbTime = settings.get(interaction.guild!.id, "deleteAfter");
-		const timer = dbTime ? dbTime : 180000;
+		const timer = dbTime ?? DEFAULT_DELETE_AFTER;
 		let messageId: string | undefined;
 		if (anchor && !channel.isDMBased()) {
 			messageId = replyInteraction.id;

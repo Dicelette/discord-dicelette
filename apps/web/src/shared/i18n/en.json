@@ -57,6 +57,7 @@
 			"defaultChannel": "Default channel (sheets)",
 			"deleteAfter": "Auto-delete (s)",
 			"deleteAfterHelper": "Deletion after {duration}.",
+			"deleteAfterDisabled": "Auto-deletion disabled (0 = never).",
 			"disableCompare": "Disable success/fail comparison",
 			"disableThread": "Disable result threads",
 			"hiddenRollDm": "Send via DM (otherwise: specific channel)",

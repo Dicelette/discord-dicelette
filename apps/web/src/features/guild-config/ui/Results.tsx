@@ -1,4 +1,4 @@
-import type { ApiGuildData } from "@dicelette/types";
+import { type ApiGuildData, DEFAULT_DELETE_AFTER } from "@dicelette/types";
 import { Box, FormControlLabel, Switch } from "@mui/material";
 import {
 	type Channel,
@@ -102,7 +102,9 @@ function Results({ control, textChannels, allChannels }: Props) {
 					name="deleteAfter"
 					control={control}
 					render={({ field }) => {
-						const secondsValue = millisecondsToSeconds(field.value);
+						const secondsValue = millisecondsToSeconds(
+							field.value ?? DEFAULT_DELETE_AFTER
+						);
 
 						return (
 							<NumberField
@@ -112,9 +114,13 @@ function Results({ control, textChannels, allChannels }: Props) {
 								min={0}
 								max={3600}
 								disabled={!savingActive}
-								helperText={t("config.fields.deleteAfterHelper", {
-									duration: formatDuration(secondsValue),
-								})}
+								helperText={
+									secondsValue
+										? t("config.fields.deleteAfterHelper", {
+												duration: formatDuration(secondsValue),
+											})
+										: t("config.fields.deleteAfterDisabled")
+								}
 								onValueChange={(value) => {
 									field.onChange(secondsToMilliseconds(value));
 								}}

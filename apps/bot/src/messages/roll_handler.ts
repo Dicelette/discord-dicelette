@@ -1,7 +1,12 @@
 import type { EClient } from "@dicelette/client";
 import type { ComparedValue, Critical, CustomCritical, Resultat } from "@dicelette/core";
 import { ResultAsText } from "@dicelette/parse_result";
-import type { DiscordTextChannel, Settings, Translation } from "@dicelette/types";
+import {
+	DEFAULT_DELETE_AFTER,
+	type DiscordTextChannel,
+	type Settings,
+	type Translation,
+} from "@dicelette/types";
 import { COMPILED_COMMENTS, logger } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import { deleteAfter, findMessageBefore, sendLogs, threadToSend } from "messages";
@@ -211,7 +216,8 @@ export async function handleRollResult(
 
 	const msgWithContext = resultAsText.onMessageSend(context, author.id);
 	const linkToLogs = client.settings.get(guild.id, "linkToLogs");
-	const deleteTimer = client.settings.get(guild.id, "deleteAfter") ?? 180000;
+	const deleteTimer =
+		client.settings.get(guild.id, "deleteAfter") ?? DEFAULT_DELETE_AFTER;
 
 	// Reply to user first, then find thread in background
 	const reply = await replyToSource(

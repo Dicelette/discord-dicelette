@@ -2,6 +2,9 @@ import type { Critical, CustomCritical, SortOrder } from "@dicelette/core";
 import type * as Djs from "discord.js";
 import type { UserOptionValues } from "./userOptions";
 
+/** Delay before roll results are deleted when `deleteAfter` is unset (ms); `0` keeps them. */
+export const DEFAULT_DELETE_AFTER = 180000;
+
 export interface GuildData {
 	lang?: Djs.Locale;
 	/** Channel ID for sheet-edit logs. */
