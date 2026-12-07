@@ -16,6 +16,7 @@ import {
 import { DiscordMarkdown, SectionTitle, toDiscordLocale, useI18n } from "@shared";
 import { memo, useMemo, useState } from "react";
 import { type Control, Controller, useWatch } from "react-hook-form";
+import TemplateVariablesHelp from "./TemplateVariablesHelp";
 
 const PREVIEW_DICE = ["1d20+3>=10", "2d6+1"];
 const PREVIEW_USER = "0".repeat(18);
@@ -161,7 +162,10 @@ function RollDisplay({ control }: Props) {
 									label={t("config.rollDisplay.template")}
 									helperText={t("config.rollDisplay.templateHelper")}
 									value={field.value ?? ""}
-									slotProps={{ htmlInput: { maxLength: 300 } }}
+									slotProps={{
+										htmlInput: { maxLength: 300 },
+										input: { endAdornment: <TemplateVariablesHelp kind="line" /> },
+									}}
 									onChange={(e) => field.onChange(e.target.value)}
 								/>
 							)}
@@ -237,7 +241,10 @@ function RollDisplay({ control }: Props) {
 											: "config.rollDisplay.headerTemplateHelper"
 									)}
 									value={field.value ?? ""}
-									slotProps={{ htmlInput: { maxLength: 300 } }}
+									slotProps={{
+										htmlInput: { maxLength: 300 },
+										input: { endAdornment: <TemplateVariablesHelp kind="header" /> },
+									}}
 									onChange={(e) => field.onChange(e.target.value)}
 								/>
 							)}

@@ -111,7 +111,7 @@
 			},
 			"advanced": "Advanced mode (template)",
 			"template": "Result line template",
-			"templateHelper": "Variables: {{verdict}}, {{notation}}, {{details}}, {{total}}. An empty variable also removes the separator after it.",
+			"templateHelper": "Variables: {{verdict}}, {{notation}}, {{details}}, {{total}}.",
 			"header": "Roll header",
 			"player": "Displayed name",
 			"playerChoices": {
@@ -126,12 +126,71 @@
 			},
 			"advancedHeader": "Advanced header template",
 			"headerTemplate": "Header template",
-			"headerTemplateHelper": "Variables: {{name}} (follows “Displayed name”), {{character}}, {{player}}, {{compare}}, {{time}}, {{stat}}, {{comment}}. Each line of the field is a line of the message; empty lines and dangling separators are removed.",
+			"headerTemplateHelper": "Variables: {{name}}, {{character}}, {{player}}, {{compare}}, {{time}}, {{stat}}, {{comment}}.",
 			"headerTemplateError": "The template must contain {{name}}, {{player}} or {{character}}.",
 			"previewComment": "Attack",
 			"previewCharacter": "Aria",
 			"preview": "Preview",
-			"reroll": "Reroll"
+			"reroll": "Reroll",
+			"help": {
+				"button": "Variables help",
+				"close": "Close",
+				"variable": "Variable",
+				"description": "Description",
+				"example": "Example",
+				"line": {
+					"title": "Result line variables",
+					"rules": "An empty variable (e.g. {{notation}} when hidden) also removes the separator after it.",
+					"verdict": {
+						"description": "The verdict (success, failure, critical), with your custom words",
+						"example": "**Success**"
+					},
+					"notation": {
+						"description": "The rolled dice, with the statistics values",
+						"example": "`1d20+3`"
+					},
+					"details": {
+						"description": "The details of the rolled dice",
+						"example": "`[14]+3`"
+					},
+					"total": {
+						"description": "The final result, with the comparison if any",
+						"example": "`[17] ⩾ 10`"
+					}
+				},
+				"header": {
+					"title": "Header variables",
+					"rules": "Each line of the field becomes a line of the message; “-#” writes small text. Empty lines and dangling separators (—, •, |) are removed. The template must contain {{name}}, {{player}} or {{character}} so the bot can find who rolled.",
+					"name": {
+						"description": "The name following the “Displayed name” setting",
+						"example": "**__Aria__** (*@Player*)"
+					},
+					"character": {
+						"description": "The character name, if any",
+						"example": "**__Aria__**"
+					},
+					"player": {
+						"description": "The player mention",
+						"example": "*@Player*"
+					},
+					"compare": {
+						"description": "The roll comparison",
+						"example": "(`⩾ 10`)"
+					},
+					"time": {
+						"description": "The date and time, when timestamps are enabled",
+						"example": "12/07/2026 08:57"
+					},
+					"stat": {
+						"description": "The statistic used",
+						"example": "[__Strength__]"
+					},
+					"comment": {
+						"description": "The roll comment",
+						"example": "*Attack*"
+					}
+				}
+			}
 		}
 	},
 	"dashboard": {

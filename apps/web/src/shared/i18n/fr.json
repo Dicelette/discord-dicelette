@@ -111,7 +111,7 @@
 			},
 			"advanced": "Mode avancé (modèle)",
 			"template": "Modèle d'une ligne de résultat",
-			"templateHelper": "Variables : {{verdict}}, {{notation}}, {{details}}, {{total}}. Une variable vide retire aussi le séparateur qui la suit.",
+			"templateHelper": "Variables : {{verdict}}, {{notation}}, {{details}}, {{total}}.",
 			"header": "En-tête du jet",
 			"player": "Nom affiché",
 			"playerChoices": {
@@ -126,12 +126,71 @@
 			},
 			"advancedHeader": "Modèle d'en-tête avancé",
 			"headerTemplate": "Modèle de l'en-tête",
-			"headerTemplateHelper": "Variables : {{name}} (selon « Nom affiché »), {{character}}, {{player}}, {{compare}}, {{time}}, {{stat}}, {{comment}}. Chaque ligne du champ est une ligne du message ; les lignes vides et séparateurs orphelins sont retirés.",
+			"headerTemplateHelper": "Variables : {{name}}, {{character}}, {{player}}, {{compare}}, {{time}}, {{stat}}, {{comment}}.",
 			"headerTemplateError": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
 			"previewComment": "Attaque",
 			"previewCharacter": "Aria",
 			"preview": "Aperçu",
-			"reroll": "Relancer"
+			"reroll": "Relancer",
+			"help": {
+				"button": "Aide sur les variables",
+				"close": "Fermer",
+				"variable": "Variable",
+				"description": "Description",
+				"example": "Exemple",
+				"line": {
+					"title": "Variables d'une ligne de résultat",
+					"rules": "Une variable vide (par exemple {{notation}} quand elle est masquée) retire aussi le séparateur qui la suit.",
+					"verdict": {
+						"description": "Le verdict (succès, échec, critique), avec vos mots personnalisés",
+						"example": "**Succès**"
+					},
+					"notation": {
+						"description": "Le dé lancé, avec les valeurs des statistiques",
+						"example": "`1d20+3`"
+					},
+					"details": {
+						"description": "Le détail des dés obtenus",
+						"example": "`[14]+3`"
+					},
+					"total": {
+						"description": "Le résultat final, avec la comparaison s'il y en a une",
+						"example": "`[17] ⩾ 10`"
+					}
+				},
+				"header": {
+					"title": "Variables de l'en-tête",
+					"rules": "Chaque ligne du champ devient une ligne du message ; « -# » écrit en petit. Les lignes vides et les séparateurs orphelins (—, •, |) sont retirés. Le modèle doit contenir {{name}}, {{player}} ou {{character}} pour que le bot retrouve l'auteur du jet.",
+					"name": {
+						"description": "Le nom selon le réglage « Nom affiché »",
+						"example": "**__Aria__** (*@Joueur*)"
+					},
+					"character": {
+						"description": "Le nom du personnage, s'il y en a un",
+						"example": "**__Aria__**"
+					},
+					"player": {
+						"description": "La mention du joueur",
+						"example": "*@Joueur*"
+					},
+					"compare": {
+						"description": "La comparaison du jet",
+						"example": "(`⩾ 10`)"
+					},
+					"time": {
+						"description": "La date et l'heure, si l'horodatage est activé",
+						"example": "07/12/2026 08:57"
+					},
+					"stat": {
+						"description": "La statistique utilisée",
+						"example": "[__Force__]"
+					},
+					"comment": {
+						"description": "Le commentaire du jet",
+						"example": "*Attaque*"
+					}
+				}
+			}
 		}
 	},
 	"dashboard": {
