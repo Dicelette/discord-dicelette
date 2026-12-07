@@ -1,3 +1,4 @@
+import { HELP_GROUPS } from "@dicelette/parse_result";
 import { HelpOutlined } from "@mui/icons-material";
 import {
 	Button,
@@ -15,27 +16,20 @@ import {
 	Typography,
 } from "@mui/material";
 import { DiscordMarkdown, useI18n } from "@shared";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
-const VARIABLES = {
-	line: ["verdict", "notation", "details", "total"],
-	header: ["name", "character", "player", "compare", "time", "stat", "comment"],
-} as const;
+const groupSx = { fontWeight: 600, bgcolor: "action.hover" } as const;
 
-export default function TemplateVariablesHelp({
-	kind,
-}: {
-	kind: keyof typeof VARIABLES;
-}) {
+export default function TemplateVariablesHelp() {
 	const { t } = useI18n();
 	const [open, setOpen] = useState(false);
-	const base = `config.rollDisplay.help.${kind}`;
+	const base = "config.rollDisplay.help";
 	return (
 		<>
-			<Tooltip title={t("config.rollDisplay.help.button")}>
+			<Tooltip title={t(`${base}.button`)}>
 				<IconButton
 					size="small"
-					aria-label={t("config.rollDisplay.help.button")}
+					aria-label={t(`${base}.button`)}
 					onClick={() => setOpen(true)}
 				>
 					<HelpOutlined fontSize="small" />
@@ -44,25 +38,37 @@ export default function TemplateVariablesHelp({
 			<Dialog open={open} onClose={() => setOpen(false)} maxWidth="md" fullWidth>
 				<DialogTitle>{t(`${base}.title`)}</DialogTitle>
 				<DialogContent>
+					<Typography variant="body2" sx={{ mb: 2 }}>
+						<DiscordMarkdown content={t(`${base}.intro`)} />
+					</Typography>
 					<Table size="small">
 						<TableHead>
 							<TableRow>
-								<TableCell>{t("config.rollDisplay.help.variable")}</TableCell>
-								<TableCell>{t("config.rollDisplay.help.description")}</TableCell>
-								<TableCell>{t("config.rollDisplay.help.example")}</TableCell>
+								<TableCell>{t(`${base}.variable`)}</TableCell>
+								<TableCell>{t(`${base}.description`)}</TableCell>
+								<TableCell>{t(`${base}.example`)}</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
-							{VARIABLES[kind].map((key) => (
-								<TableRow key={key}>
-									<TableCell>
-										<code>{`{{${key}}}`}</code>
-									</TableCell>
-									<TableCell>{t(`${base}.${key}.description`)}</TableCell>
-									<TableCell>
-										<DiscordMarkdown content={t(`${base}.${key}.example`)} />
-									</TableCell>
-								</TableRow>
+							{HELP_GROUPS.map(({ group, keys }) => (
+								<Fragment key={group}>
+									<TableRow>
+										<TableCell colSpan={3} sx={groupSx}>
+											{t(`${base}.${group}`)}
+										</TableCell>
+									</TableRow>
+									{keys.map((key) => (
+										<TableRow key={key}>
+											<TableCell>
+												<code>{`{{${key}}}`}</code>
+											</TableCell>
+											<TableCell>{t(`${base}.keys.${key}.description`)}</TableCell>
+											<TableCell>
+												<DiscordMarkdown content={t(`${base}.keys.${key}.example`)} />
+											</TableCell>
+										</TableRow>
+									))}
+								</Fragment>
 							))}
 						</TableBody>
 					</Table>
@@ -71,9 +77,7 @@ export default function TemplateVariablesHelp({
 					</Typography>
 				</DialogContent>
 				<DialogActions>
-					<Button onClick={() => setOpen(false)}>
-						{t("config.rollDisplay.help.close")}
-					</Button>
+					<Button onClick={() => setOpen(false)}>{t(`${base}.close`)}</Button>
 				</DialogActions>
 			</Dialog>
 		</>

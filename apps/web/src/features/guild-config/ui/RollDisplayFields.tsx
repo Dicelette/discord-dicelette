@@ -1,5 +1,4 @@
-import { ROLL_FORMAT } from "@dicelette/core";
-import { headerFormat } from "@dicelette/parse_result";
+import { defaultTemplate, templateIssues } from "@dicelette/parse_result";
 import type { RollDisplay, VerdictLabel } from "@dicelette/types";
 import {
 	Box,
@@ -25,13 +24,15 @@ const CHOICES = {
 	player: { key: "playerChoices", values: ["both", "character", "mention"] },
 	commentPosition: { key: "commentChoices", values: ["line", "inline"] },
 } as const;
-const VERDICT_PLACEHOLDER = /\{\{\s*verdict\s*\}\}/;
-const AUTHOR_PLACEHOLDER = /\{\{\s*(?:name|player|character)\s*\}\}/;
-
 const warningSx = { "& .MuiFormHelperText-root": { color: "warning.main" } } as const;
 
-export const missingAuthor = (template?: string) =>
-	!!template?.trim() && !AUTHOR_PLACEHOLDER.test(template);
+/** Error key of a message template that can't be saved. */
+export function templateError(template?: string) {
+	const issues = templateIssues(template);
+	if (issues.author) return "config.rollDisplay.templateNoAuthor";
+	if (issues.roll) return "config.rollDisplay.templateNoRoll";
+	return undefined;
+}
 
 interface Props {
 	value?: RollDisplay;
@@ -44,12 +45,11 @@ interface Props {
 export default function RollDisplayFields({ value = {}, onChange, compact }: Props) {
 	const { t } = useI18n();
 	const [advanced, setAdvanced] = useState(!!value.template);
-	const [advancedHeader, setAdvancedHeader] = useState(!!value.headerTemplate);
 	const set = <K extends keyof RollDisplay>(key: K, v: RollDisplay[K]) =>
 		onChange({ ...value, [key]: v });
 	const grid = (cols: string) => `grid grid-cols-1 ${compact ? "" : cols} gap-2`;
-	const headerError = missingAuthor(value.headerTemplate);
-	const noVerdict = !!value.template?.trim() && !VERDICT_PLACEHOLDER.test(value.template);
+	const error = templateError(value.template);
+	const noVerdict = !error && templateIssues(value.template).verdict;
 
 	return (
 		<>
@@ -60,7 +60,7 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 						control={
 							<Switch
 								checked={!!value[key]}
-								disabled={advanced && key !== "hideHeaderCompare"}
+								disabled={advanced}
 								onChange={(e) => set(key, e.target.checked)}
 							/>
 						}
@@ -83,40 +83,6 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 				))}
 			</div>
 
-			<Box>
-				<FormControlLabel
-					control={
-						<Switch
-							checked={advanced}
-							onChange={(e) => {
-								setAdvanced(e.target.checked);
-								set("template", e.target.checked ? ROLL_FORMAT : "");
-							}}
-						/>
-					}
-					label={t("config.rollDisplay.advanced")}
-				/>
-				{advanced && (
-					<TextField
-						fullWidth
-						size="small"
-						label={t("config.rollDisplay.template")}
-						helperText={t(
-							noVerdict
-								? "config.rollDisplay.templateNoVerdict"
-								: "config.rollDisplay.templateHelper"
-						)}
-						sx={noVerdict ? warningSx : undefined}
-						value={value.template ?? ""}
-						slotProps={{
-							htmlInput: { maxLength: 300 },
-							input: { endAdornment: <TemplateVariablesHelp kind="line" /> },
-						}}
-						onChange={(e) => set("template", e.target.value)}
-					/>
-				)}
-			</Box>
-
 			<Typography variant="subtitle2">{t("config.rollDisplay.header")}</Typography>
 			<div className={grid("md:grid-cols-2 gap-4")}>
 				{(Object.keys(CHOICES) as (keyof typeof CHOICES)[]).map((key) => (
@@ -125,7 +91,7 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 						select
 						size="small"
 						label={t(`config.rollDisplay.${key}`)}
-						disabled={advancedHeader && key === "commentPosition"}
+						disabled={advanced}
 						value={value[key] ?? CHOICES[key].values[0]}
 						onChange={(e) => set(key, e.target.value as never)}
 					>
@@ -142,39 +108,36 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 				<FormControlLabel
 					control={
 						<Switch
-							checked={advancedHeader}
+							checked={advanced}
 							onChange={(e) => {
-								setAdvancedHeader(e.target.checked);
-								set(
-									"headerTemplate",
-									e.target.checked
-										? headerFormat({ commentPosition: value.commentPosition ?? "line" })
-										: ""
-								);
+								setAdvanced(e.target.checked);
+								set("template", e.target.checked ? defaultTemplate(value) : "");
 							}}
 						/>
 					}
-					label={t("config.rollDisplay.advancedHeader")}
+					label={t("config.rollDisplay.advanced")}
 				/>
-				{advancedHeader && (
+				{advanced && (
 					<TextField
 						fullWidth
 						multiline
-						minRows={2}
+						minRows={4}
 						size="small"
-						label={t("config.rollDisplay.headerTemplate")}
-						error={headerError}
+						label={t("config.rollDisplay.template")}
+						error={!!error}
+						sx={noVerdict ? warningSx : undefined}
 						helperText={t(
-							headerError
-								? "config.rollDisplay.headerTemplateError"
-								: "config.rollDisplay.headerTemplateHelper"
+							error ??
+								(noVerdict
+									? "config.rollDisplay.templateNoVerdict"
+									: "config.rollDisplay.templateHelper")
 						)}
-						value={value.headerTemplate ?? ""}
+						value={value.template ?? ""}
 						slotProps={{
-							htmlInput: { maxLength: 300 },
-							input: { endAdornment: <TemplateVariablesHelp kind="header" /> },
+							htmlInput: { maxLength: 600 },
+							input: { endAdornment: <TemplateVariablesHelp /> },
 						}}
-						onChange={(e) => set("headerTemplate", e.target.value)}
+						onChange={(e) => set("template", e.target.value)}
 					/>
 				)}
 			</Box>

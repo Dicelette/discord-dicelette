@@ -109,9 +109,9 @@
 				"criticalSuccess": "Mot pour un succès critique",
 				"criticalFailure": "Mot pour un échec critique"
 			},
-			"advanced": "Mode avancé (modèle)",
-			"template": "Modèle d'une ligne de résultat",
-			"templateHelper": "Variables : {{verdict}}, {{notation}}, {{details}}, {{total}}.",
+			"advanced": "Mode avancé (modèle du message entier)",
+			"template": "Modèle du message",
+			"templateHelper": "Valeurs brutes, markdown libre. Bouton ? pour la liste des variables.",
 			"header": "En-tête du jet",
 			"player": "Nom affiché",
 			"playerChoices": {
@@ -124,10 +124,6 @@
 				"line": "Sur sa propre ligne",
 				"inline": "À côté du joueur"
 			},
-			"advancedHeader": "Modèle d'en-tête avancé",
-			"headerTemplate": "Modèle de l'en-tête",
-			"headerTemplateHelper": "Variables : {{name}}, {{character}}, {{player}}, {{compare}}, {{time}}, {{stat}}, {{comment}}.",
-			"headerTemplateError": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
 			"previewComment": "Attaque",
 			"previewCharacter": "Aria",
 			"preview": "Aperçu",
@@ -138,44 +134,27 @@
 				"variable": "Variable",
 				"description": "Description",
 				"example": "Exemple",
-				"line": {
-					"title": "Variables d'une ligne de résultat",
-					"rules": "Une variable vide (par exemple {{notation}} quand elle est masquée) retire aussi le séparateur qui la suit. Sans {{verdict}}, les succès et échecs ne sont plus comptés dans les statistiques de critiques (karma).",
-					"verdict": {
-						"description": "Le verdict (succès, échec, critique), avec vos mots personnalisés",
-						"example": "**Succès**"
-					},
-					"notation": {
-						"description": "Le dé lancé, avec les valeurs des statistiques",
-						"example": "`1d20+3`"
-					},
-					"details": {
-						"description": "Le détail des dés obtenus",
-						"example": "`[14]+3`"
-					},
-					"total": {
-						"description": "Le résultat final, avec la comparaison s'il y en a une",
-						"example": "`[17] ⩾ 10`"
-					}
-				},
-				"header": {
-					"title": "Variables de l'en-tête",
-					"rules": "Chaque ligne du champ devient une ligne du message ; « -# » écrit en petit. Les lignes vides et les séparateurs orphelins (—, •, |) sont retirés. Le modèle doit contenir {{name}}, {{player}} ou {{character}} pour que le bot retrouve l'auteur du jet.",
+				"title": "Variables du modèle",
+				"intro": "Le modèle décrit tout le message. Les valeurs sont brutes : écrivez vous-même le markdown autour (**gras**, *italique*, `code`, > citation, -# petit texte…).",
+				"headerGroup": "Message (une fois)",
+				"rollGroup": "Lignes du jet (répétées pour chaque résultat)",
+				"rules": "Les lignes contenant une variable de jet sont répétées pour chaque résultat (jets partagés). Une variable vide retire le markdown qui l'entoure, le séparateur (—, •, |, :) qui la précède, et la ligne si elle devient vide. Le modèle doit contenir {{name}}, {{player}} ou {{character}} pour que le bot retrouve l'auteur, et au moins une variable de jet. Sans {{verdict}}, les succès et échecs ne sont plus comptés dans les statistiques de critiques (karma).",
+				"keys": {
 					"name": {
-						"description": "Le nom selon le réglage « Nom affiché »",
+						"description": "Le personnage et la mention, comme le bot les affiche",
 						"example": "**__Aria__** (*@Joueur*)"
 					},
 					"character": {
 						"description": "Le nom du personnage, s'il y en a un",
-						"example": "**__Aria__**"
+						"example": "Aria"
 					},
 					"player": {
 						"description": "La mention du joueur",
-						"example": "*@Joueur*"
+						"example": "@Joueur"
 					},
 					"compare": {
 						"description": "La comparaison du jet",
-						"example": "(`⩾ 10`)"
+						"example": "⩾ 10"
 					},
 					"time": {
 						"description": "La date et l'heure, si l'horodatage est activé",
@@ -183,15 +162,33 @@
 					},
 					"stat": {
 						"description": "La statistique utilisée",
-						"example": "[__Force__]"
+						"example": "Force"
 					},
 					"comment": {
 						"description": "Le commentaire du jet",
-						"example": "*Attaque*"
+						"example": "Attaque"
+					},
+					"verdict": {
+						"description": "Le verdict (succès, échec, critique), avec vos mots personnalisés",
+						"example": "Succès"
+					},
+					"notation": {
+						"description": "Le dé lancé, avec les valeurs des statistiques",
+						"example": "1d20+3"
+					},
+					"details": {
+						"description": "Le détail des dés obtenus",
+						"example": "[14]+3"
+					},
+					"total": {
+						"description": "Le résultat, avec la comparaison s'il y en a une",
+						"example": "[17] ⩾ 10"
 					}
 				}
 			},
-			"templateNoVerdict": "Sans {{verdict}}, les succès et échecs ne seront plus comptés dans les statistiques de critiques."
+			"templateNoVerdict": "Sans {{verdict}}, les succès et échecs ne seront plus comptés dans les statistiques de critiques.",
+			"templateNoAuthor": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
+			"templateNoRoll": "Le modèle doit contenir au moins une variable de jet ({{total}}, {{verdict}}…)."
 		}
 	},
 	"dashboard": {

@@ -109,9 +109,9 @@
 				"criticalSuccess": "Word for a critical success",
 				"criticalFailure": "Word for a critical failure"
 			},
-			"advanced": "Advanced mode (template)",
-			"template": "Result line template",
-			"templateHelper": "Variables: {{verdict}}, {{notation}}, {{details}}, {{total}}.",
+			"advanced": "Advanced mode (whole message template)",
+			"template": "Message template",
+			"templateHelper": "Raw values, free markdown. ? button for the list of variables.",
 			"header": "Roll header",
 			"player": "Displayed name",
 			"playerChoices": {
@@ -124,10 +124,6 @@
 				"line": "On its own line",
 				"inline": "Next to the player"
 			},
-			"advancedHeader": "Advanced header template",
-			"headerTemplate": "Header template",
-			"headerTemplateHelper": "Variables: {{name}}, {{character}}, {{player}}, {{compare}}, {{time}}, {{stat}}, {{comment}}.",
-			"headerTemplateError": "The template must contain {{name}}, {{player}} or {{character}}.",
 			"previewComment": "Attack",
 			"previewCharacter": "Aria",
 			"preview": "Preview",
@@ -138,44 +134,27 @@
 				"variable": "Variable",
 				"description": "Description",
 				"example": "Example",
-				"line": {
-					"title": "Result line variables",
-					"rules": "An empty variable (e.g. {{notation}} when hidden) also removes the separator after it. Without {{verdict}}, successes and failures are no longer counted in the critical statistics (karma).",
-					"verdict": {
-						"description": "The verdict (success, failure, critical), with your custom words",
-						"example": "**Success**"
-					},
-					"notation": {
-						"description": "The rolled dice, with the statistics values",
-						"example": "`1d20+3`"
-					},
-					"details": {
-						"description": "The details of the rolled dice",
-						"example": "`[14]+3`"
-					},
-					"total": {
-						"description": "The final result, with the comparison if any",
-						"example": "`[17] ⩾ 10`"
-					}
-				},
-				"header": {
-					"title": "Header variables",
-					"rules": "Each line of the field becomes a line of the message; “-#” writes small text. Empty lines and dangling separators (—, •, |) are removed. The template must contain {{name}}, {{player}} or {{character}} so the bot can find who rolled.",
+				"title": "Template variables",
+				"intro": "The template describes the whole message. Values are raw: write the markdown around them yourself (**bold**, *italic*, `code`, > quote, -# small text…).",
+				"headerGroup": "Message (once)",
+				"rollGroup": "Roll lines (repeated for each result)",
+				"rules": "Lines containing a roll variable are repeated for each result (shared rolls). An empty variable removes the markdown around it, the separator (—, •, |, :) before it, and the line if it becomes empty. The template must contain {{name}}, {{player}} or {{character}} so the bot can find who rolled, and at least one roll variable. Without {{verdict}}, successes and failures are no longer counted in the critical statistics (karma).",
+				"keys": {
 					"name": {
-						"description": "The name following the “Displayed name” setting",
+						"description": "The character and the mention, as the bot shows them",
 						"example": "**__Aria__** (*@Player*)"
 					},
 					"character": {
 						"description": "The character name, if any",
-						"example": "**__Aria__**"
+						"example": "Aria"
 					},
 					"player": {
 						"description": "The player mention",
-						"example": "*@Player*"
+						"example": "@Player"
 					},
 					"compare": {
 						"description": "The roll comparison",
-						"example": "(`⩾ 10`)"
+						"example": "⩾ 10"
 					},
 					"time": {
 						"description": "The date and time, when timestamps are enabled",
@@ -183,15 +162,33 @@
 					},
 					"stat": {
 						"description": "The statistic used",
-						"example": "[__Strength__]"
+						"example": "Strength"
 					},
 					"comment": {
 						"description": "The roll comment",
-						"example": "*Attack*"
+						"example": "Attack"
+					},
+					"verdict": {
+						"description": "The verdict (success, failure, critical), with your custom words",
+						"example": "Success"
+					},
+					"notation": {
+						"description": "The rolled dice, with the statistics values",
+						"example": "1d20+3"
+					},
+					"details": {
+						"description": "The details of the rolled dice",
+						"example": "[14]+3"
+					},
+					"total": {
+						"description": "The result, with the comparison if any",
+						"example": "[17] ⩾ 10"
 					}
 				}
 			},
-			"templateNoVerdict": "Without {{verdict}}, successes and failures will no longer be counted in the critical statistics."
+			"templateNoVerdict": "Without {{verdict}}, successes and failures will no longer be counted in the critical statistics.",
+			"templateNoAuthor": "The template must contain {{name}}, {{player}} or {{character}}.",
+			"templateNoRoll": "The template must contain at least one roll variable ({{total}}, {{verdict}}…)."
 		}
 	},
 	"dashboard": {

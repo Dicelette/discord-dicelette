@@ -13,7 +13,7 @@ import {
 import { DiscordMarkdown, SectionTitle, toDiscordLocale, useI18n } from "@shared";
 import { memo, useMemo, useState } from "react";
 import { type Control, Controller, useWatch } from "react-hook-form";
-import RollDisplayFields, { missingAuthor } from "./RollDisplayFields";
+import RollDisplayFields, { templateError } from "./RollDisplayFields";
 
 const PREVIEW_DICE = ["1d20+3>=10", "2d6+1"];
 const PREVIEW_USER = "0".repeat(18);
@@ -80,9 +80,10 @@ function RollDisplay({ control }: Props) {
 					name="rollDisplay"
 					control={control}
 					rules={{
-						validate: (value) =>
-							!missingAuthor(value?.headerTemplate) ||
-							t("config.rollDisplay.headerTemplateError"),
+						validate: (value) => {
+							const error = templateError(value?.template);
+							return !error || t(error);
+						},
 					}}
 					render={({ field }) => (
 						<RollDisplayFields value={field.value} onChange={field.onChange} />
