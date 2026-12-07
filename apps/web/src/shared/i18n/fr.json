@@ -182,6 +182,10 @@
 						"description": "Le détail des dés obtenus",
 						"example": "[14]+3"
 					},
+					"dice": {
+						"description": "Les dés obtenus seuls, sans les modificateurs",
+						"example": "[14]"
+					},
 					"total": {
 						"description": "Le résultat, avec la comparaison s'il y en a une",
 						"example": "[17] ⩾ 10"

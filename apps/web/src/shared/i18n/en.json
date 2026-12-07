@@ -182,6 +182,10 @@
 						"description": "The details of the rolled dice",
 						"example": "[14]+3"
 					},
+					"dice": {
+						"description": "The rolled dice alone, without modifiers",
+						"example": "[14]"
+					},
 					"total": {
 						"description": "The result, with the comparison if any",
 						"example": "[17] ⩾ 10"

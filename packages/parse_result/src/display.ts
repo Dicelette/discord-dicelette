@@ -1,7 +1,7 @@
 import type { RollValues } from "@dicelette/core";
 import type { RollDisplay } from "@dicelette/types";
 
-export const LINE_KEYS = ["verdict", "notation", "details", "total"] as const;
+export const LINE_KEYS = ["verdict", "notation", "details", "dice", "total"] as const;
 export const HEADER_KEYS = [
 	"name",
 	"character",
@@ -11,7 +11,7 @@ export const HEADER_KEYS = [
 	"stat",
 	"comment",
 ] as const;
-const LINE_PLACEHOLDER = /\{\{\s*(?:verdict|notation|details|total)\s*\}\}/;
+const LINE_PLACEHOLDER = new RegExp(`\\{\\{\\s*(?:${LINE_KEYS.join("|")})\\s*\\}\\}`);
 /** A placeholder with the markdown and brackets around it, all removed when its value is empty. */
 const PLACEHOLDER = /[[(*_~|`]*\{\{\s*(\w+)\s*\}\}[*_~|`\])]*/g;
 const EMPTY = "\u0000";
@@ -70,12 +70,9 @@ export function splitTemplate(template: string) {
 /** Raw roll values, without the markdown of the default display. */
 export function rawValues(values: RollValues): RollValues {
 	const raw = (text?: string) => text?.replaceAll("`", "").replaceAll("**", "").trim();
-	return {
-		verdict: raw(values.verdict),
-		notation: raw(values.notation),
-		details: raw(values.details),
-		total: raw(values.total),
-	};
+	return Object.fromEntries(
+		LINE_KEYS.map((key) => [key, raw(values[key])])
+	) as RollValues;
 }
 
 /** Fills the placeholders found in `values`, leaving the others; an empty one is marked for {@link renderHeader}. */

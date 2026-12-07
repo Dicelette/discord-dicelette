@@ -2,6 +2,7 @@
 
 import type { SortOrder } from "@dicelette/core";
 import {
+	COMPARE_POINT_MODIFIER,
 	DISPLAY_SIGN,
 	FAILED_SIGN,
 	FORMULA_BLOCK,
@@ -204,6 +205,8 @@ export function extractOpposition(
 	if (!match?.groups) return undefined;
 	const { first, second } = match.groups;
 	const start = match.index + match[0].length - second.length;
+	const beforeSign = [masked.slice(0, match.index), masked.slice(0, start)];
+	if (beforeSign.some((text) => COMPARE_POINT_MODIFIER.test(text))) return undefined;
 	return {
 		dice: `${dice.slice(0, start)}${dice.slice(start + second.length)}`.trim(),
 		first: dice.slice(match.index, match.index + first.length),
