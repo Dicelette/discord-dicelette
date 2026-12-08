@@ -1181,6 +1181,7 @@
 		"attributes": {
 			"create": {
 				"description": "Créer un nouvel attribut",
+				"invalid": "Attribut « {{- name}} » invalide (la valeur doit être un nombre ou une formule valide).",
 				"name": "Nom de l'attribut",
 				"success": "L'attribut {{- name}} a été créé avec succès.",
 				"value": {
