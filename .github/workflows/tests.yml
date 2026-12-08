@@ -24,7 +24,6 @@ jobs:
         with:
           node-version: "26.5.0"
           package-manager-cache: false
-      # pnpm-lock.yaml is gitignored
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm test
       - name: Bot tests
