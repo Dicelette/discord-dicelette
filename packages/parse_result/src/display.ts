@@ -85,7 +85,7 @@ export function fillTemplate(text: string, values: Record<string, string | undef
 }
 
 /** Renders a template line by line: an empty value drops its markdown, the separator before it
- * when nothing follows up to the next one (the one after it at the start of a line), and lines left empty. */
+ * when nothing follows up to the next one (else the one after it), and lines left empty. */
 export function renderHeader(
 	template: string,
 	values: Record<string, string | undefined>
@@ -94,6 +94,13 @@ export function renderHeader(
 		.split("\n")
 		.map((line) =>
 			line
+				.replace(
+					new RegExp(
+						`(?<=[^ \\t${EMPTY}])(?<!${SEPARATOR})(?:[ \\t]*${EMPTY})+[ \\t]*${SEPARATOR}(?![ \\t]*${EMPTY})`,
+						"g"
+					),
+					" "
+				)
 				.replace(
 					new RegExp(
 						`[ \\t]*${SEPARATOR}[ \\t]*${EMPTY}(?=[ \\t]*(?:${SEPARATOR}|${EMPTY}|$))`,

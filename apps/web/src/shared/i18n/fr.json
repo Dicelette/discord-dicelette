@@ -140,7 +140,7 @@
 				"intro": "Le modèle décrit tout le message. Les valeurs sont brutes : écrivez vous-même le markdown autour (**gras**, *italique*, `code`, > citation, -# petit texte…).",
 				"headerGroup": "Message (une fois)",
 				"rollGroup": "Lignes du jet (répétées pour chaque résultat)",
-				"rules": "Les lignes contenant une variable de jet sont répétées pour chaque résultat (jets partagés). Une variable vide retire le markdown qui l'entoure, le séparateur (—, •, |, :, #, ou une flèche comme ←, →, ⟵) qui la précède, et la ligne si elle devient vide. Le modèle doit contenir {{name}}, {{player}} ou {{character}} pour que le bot retrouve l'auteur, et au moins une variable de jet. Sans {{verdict}}, les succès et échecs ne sont plus comptés dans les statistiques de critiques (karma).",
+				"rules": "Les lignes contenant une variable de jet sont répétées pour chaque résultat (jets partagés). Une variable vide retire le markdown qui l'entoure, le séparateur (—, •, |, :, #, ou une flèche comme ←, →, ⟵) qui la précède (ou celui qui la suit s'il n'y en a pas avant), et la ligne si elle devient vide. Le modèle doit contenir {{name}}, {{player}} ou {{character}} pour que le bot retrouve l'auteur, et au moins une variable de jet. Sans {{verdict}}, les succès et échecs ne sont plus comptés dans les statistiques de critiques (karma).",
 				"keys": {
 					"name": {
 						"description": "Le personnage et la mention, comme le bot les affiche",
