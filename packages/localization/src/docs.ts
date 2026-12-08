@@ -4,7 +4,7 @@ import "@dicelette/localization";
 
 type DocTree = { [key: string]: string | DocTree };
 
-const DOCS: DocTree = {
+const DOCS = {
 	help: {
 		admin: { messageDB: "message_db", messageNoDB: "message_no_db" },
 		bug: { message: "bug_report" },
@@ -15,7 +15,10 @@ const DOCS: DocTree = {
 		messageDB: "cmd_db",
 		register: { message: "register" },
 	},
-};
+} as const satisfies DocTree;
+
+type DocStrings<T> = { [K in keyof T]: T[K] extends string ? string : DocStrings<T[K]> };
+export type DocsResources = DocStrings<typeof DOCS>;
 
 function readDocs(lng: string, tree: DocTree): DocTree {
 	return Object.fromEntries(

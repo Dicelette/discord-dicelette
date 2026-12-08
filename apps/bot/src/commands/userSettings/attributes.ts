@@ -125,7 +125,7 @@ export async function register(
 	const validated = validateAttributeEntry(statName, initialValue, existingAttributes);
 	if (!validated.ok) {
 		await interaction.botReply({
-			content: ul("userConfig.addInvalidAttr", { name: statName }),
+			content: ul("userSettings.attributes.create.invalid", { name: statName }),
 			flags: Djs.MessageFlags.Ephemeral,
 		});
 		return;

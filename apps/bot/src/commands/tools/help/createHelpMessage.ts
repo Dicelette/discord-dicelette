@@ -47,7 +47,7 @@ export async function helpAtInvit(guild: Djs.Guild): Promise<void> {
 	if (!ids) return;
 	const msg = dedent(`
 	${ul("help.invit.serv", { serv: guild.name })}
-	${ul(ul("help.dashboard.link"), { link: "https://dashboard.dicelette.app/" })}
+	${ul("help.dashboard.link", { link: "https://dashboard.dicelette.app/" })}
 	${ul("help.invit.change_language", { id: commandId, lang })}
 	
 	${ul("help.invit.copy", { id: commandId })}
