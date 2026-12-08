@@ -278,10 +278,36 @@
 		"subtitleGeneric": "Une erreur est survenue lors de l'authentification Discord. Veuillez réessayer."
 	},
 	"playground": {
+		"config": {
+			"collapse": "Masquer la configuration",
+			"expand": "Afficher la configuration",
+			"reset": "Réinitialiser",
+			"title": "Configuration"
+		},
+		"examples": {
+			"button": "Exemples",
+			"bulk": "Jets multiples",
+			"comment": "Commentaire",
+			"compare": "Comparaison",
+			"criticals": "Critiques personnalisés",
+			"keep": "Garder les meilleurs",
+			"opposition": "Opposition",
+			"shared": "Jets partagés",
+			"simple": "Jet simple"
+		},
 		"expression": {
 			"helper": "Comparateurs (>=, <=…), opposition (1d20>=10>20), critiques personnalisés {cs:>=15}{cf:<=2}, commentaires …",
 			"label": "Expression de dé",
 			"placeholder": "1d20+5>=15"
+		},
+		"history": {
+			"clear": "Effacer",
+			"count": "{count} jets",
+			"countOne": "1 jet",
+			"empty": "Vos jets apparaîtront ici.",
+			"reroll": "Relancer",
+			"restore": "Reprendre cette expression",
+			"title": "Historique"
 		},
 		"onNaturalDice": "S'applique uniquement sur les dés naturels",
 		"options": {
@@ -295,6 +321,7 @@
 			"statName": "Nom de la statistique",
 			"timestamp": "Afficher l'horodatage"
 		},
+		"quickDice": "Lancer {dice}",
 		"result": {
 			"copied": "Copié !",
 			"copy": "Copier",
@@ -302,6 +329,7 @@
 			"invalid": "Ceci n'est pas une expression de dé valide.",
 			"rendered": "Rendu"
 		},
+		"resultTitle": "Résultat",
 		"roll": "Lancer",
 		"sections": {
 			"character": "Personnage",
@@ -314,7 +342,21 @@
 		"statistics": {
 			"helper": "Définissez des statistiques, puis utilisez-les dans vos dés avec $nom (ex. 1d20+$force)."
 		},
+		"stats": {
+			"average": "Moyenne",
+			"averageHint": "Valeur attendue en moyenne",
+			"max": "Maximum",
+			"maxHint": "Plus haut résultat possible",
+			"min": "Minimum",
+			"minHint": "Plus bas résultat possible",
+			"total": "Total"
+		},
 		"subtitle": "Lancer un dé et voyez comment le résultat s'afficherait.",
+		"tabs": {
+			"data": "Données",
+			"markdown": "Markdown",
+			"preview": "Aperçu"
+		},
 		"title": "Bac à sable"
 	},
 	"servers": {
