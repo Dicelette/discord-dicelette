@@ -55,6 +55,14 @@ describe("ResultAsText with display settings", () => {
 		expect(text).toMatch(/^<@42> \[\d+\]$/);
 	});
 
+	it("drops an arrow separator before an empty value", () => {
+		const text = render("1d20", {
+			advanced: true,
+			template: "{{player}} ⟵ {{verdict}} → {{total}}",
+		});
+		expect(text).toMatch(/^<@42> → \[\d+\]$/);
+	});
+
 	it("keeps the simple display while the advanced mode is off", () => {
 		const text = render("1d20>=10", { template: "{{player}} : {{total}}" });
 		expect(text).toBe("*<@42>* (`⩾ 10`)\n **Failure** — `1d20` ⟶ `[4]` = `[4] ⩽ 10`");

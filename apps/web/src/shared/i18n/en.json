@@ -140,7 +140,7 @@
 				"intro": "The template describes the whole message. Values are raw: write the markdown around them yourself (**bold**, *italic*, `code`, > quote, -# small text…).",
 				"headerGroup": "Message (once)",
 				"rollGroup": "Roll lines (repeated for each result)",
-				"rules": "Lines containing a roll variable are repeated for each result (shared rolls). An empty variable removes the markdown around it, the separator (—, •, |, :, #) before it, and the line if it becomes empty. The template must contain {{name}}, {{player}} or {{character}} so the bot can find who rolled, and at least one roll variable. Without {{verdict}}, successes and failures are no longer counted in the critical statistics (karma).",
+				"rules": "Lines containing a roll variable are repeated for each result (shared rolls). An empty variable removes the markdown around it, the separator (—, •, |, :, #, or an arrow such as ←, →, ⟵) before it, and the line if it becomes empty. The template must contain {{name}}, {{player}} or {{character}} so the bot can find who rolled, and at least one roll variable. Without {{verdict}}, successes and failures are no longer counted in the critical statistics (karma).",
 				"keys": {
 					"name": {
 						"description": "The character and the mention, as the bot shows them",
