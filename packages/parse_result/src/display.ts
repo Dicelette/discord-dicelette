@@ -16,7 +16,7 @@ const LINE_PLACEHOLDER = new RegExp(`\\{\\{\\s*(?:${LINE_KEYS.join("|")})\\s*\\}
 const PLACEHOLDER = /[[(*_~|`]*\{\{\s*(\w+)\s*\}\}[*_~|`\])]*/g;
 const EMPTY = "\u0000";
 /** `#` counts only after a word, not as a heading or `-#`. */
-const SEPARATOR = "(?:[—–•|:,]|(?<=\\S[ \\t]+)#)";
+const SEPARATOR = "(?:[—–•|:,←→↔⇐⇒⟵⟶⟷⟸⟹↪↩➜➔➝➞]|(?<=\\S[ \\t]+)#)";
 /** Block markdown and shared roll symbols a line can start with. */
 const LINE_START = "(?:[ \\t]*(?:>{1,3}|-#|#{1,3}|[※◈✓✕])[ \\t]+)*";
 
