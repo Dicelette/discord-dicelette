@@ -100,36 +100,46 @@ export function renderHeader(
 	template: string,
 	values: Record<string, string | undefined>
 ) {
-	return fillTemplate(template.replaceAll("\\n", "\n"), values)
-		.split("\n")
-		.map((line) =>
-			line
-				.replace(
-					new RegExp(
-						`(?<=[^ \\t${EMPTY}])(?<!${SEPARATOR})(?:[ \\t]*${EMPTY})+[ \\t]*${SEPARATOR}(?![ \\t]*${EMPTY})`,
-						"g"
-					),
-					" "
-				)
-				.replace(
-					new RegExp(
-						`[ \\t]*${SEPARATOR}[ \\t]*${EMPTY}(?=[ \\t]*(?:${SEPARATOR}|${EMPTY}|$))`,
-						"g"
-					),
-					""
-				)
-				.replace(
-					new RegExp(
-						`^(${LINE_START})(?:[ \\t]*${EMPTY})+[ \\t]*(?:${SEPARATOR}[ \\t]*)?`
-					),
-					"$1"
-				)
-				.replaceAll(EMPTY, "")
-				.replace(/(\S) {2,}/g, "$1 ")
-				.trimEnd()
-		)
-		.filter((line) => !/^(?:-#|#{1,3}|>{1,3})?\s*$/.test(line))
-		.join("\n");
+	return (
+		fillTemplate(template.replaceAll("\\n", "\n"), values)
+			// A line left empty hands its start over to a next line starting with a separator.
+			.replace(
+				new RegExp(
+					`^(${LINE_START}(?:[ \\t]*${EMPTY})+)[ \\t]*\\n(?=[ \\t]*${SEPARATOR})`,
+					"gm"
+				),
+				"$1 "
+			)
+			.split("\n")
+			.map((line) =>
+				line
+					.replace(
+						new RegExp(
+							`(?<=[^ \\t${EMPTY}])(?<!${SEPARATOR})(?:[ \\t]*${EMPTY})+[ \\t]*${SEPARATOR}(?![ \\t]*${EMPTY})`,
+							"g"
+						),
+						" "
+					)
+					.replace(
+						new RegExp(
+							`[ \\t]*${SEPARATOR}[ \\t]*${EMPTY}(?=[ \\t]*(?:${SEPARATOR}|${EMPTY}|$))`,
+							"g"
+						),
+						""
+					)
+					.replace(
+						new RegExp(
+							`^(${LINE_START})(?:[ \\t]*${EMPTY})+[ \\t]*(?:${SEPARATOR}[ \\t]*)?`
+						),
+						"$1"
+					)
+					.replaceAll(EMPTY, "")
+					.replace(/(\S) {2,}/g, "$1 ")
+					.trimEnd()
+			)
+			.filter((line) => !/^(?:-#|#{1,3}|>{1,3})?\s*$/.test(line))
+			.join("\n")
+	);
 }
 
 /** Matches a rendered line of `template` holding `key`, capturing its value as the `value` group. */

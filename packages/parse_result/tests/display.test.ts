@@ -95,6 +95,12 @@ describe("ResultAsText with display settings", () => {
 		expect(text.split("\n")[1]).toMatch(/^◈ __caca__ ⟵ ` \d+ `$/);
 	});
 
+	it("drops the separator starting the line after an emptied line", () => {
+		const template =
+			"{{player}} {{comment}}\n**{{verdict}}** \n⟵ ` {{total}} ` ⟵ {{details}}";
+		expect(render("1d20", { advanced: true, template })).toBe("<@42>\n` [4] ` ⟵ [4]");
+	});
+
 	it("keeps the simple display while the advanced mode is off", () => {
 		const text = render("1d20>=10", { template: "{{player}} : {{total}}" });
 		expect(text).toBe("*<@42>* (`⩾ 10`)\n **Failure** — `1d20` ⟶ `[4]` = `[4] ⩽ 10`");
