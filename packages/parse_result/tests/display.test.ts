@@ -91,7 +91,7 @@ describe("ResultAsText with display settings", () => {
 			lang: Djs.Locale.EnglishUS,
 			config: { rollDisplay: { advanced: true, template } },
 		}).onMessageSend(undefined, "42");
-		expect(text).toMatch(/^※ <@42> machin __prout__ — \*\*/);
+		expect(text).toMatch(/^<@42> machin ※ __prout__ — \*\*/);
 		expect(text.split("\n")[1]).toMatch(/^◈ __caca__ ⟵ ` \d+ `$/);
 	});
 

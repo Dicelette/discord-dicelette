@@ -129,7 +129,10 @@ export class ResultAsText {
 			const noHeader = Object.fromEntries(HEADER_KEYS.map((key) => [key, ""]));
 			const lines = block
 				? this.lines.map((line, i) =>
-						withBlockPrefix(block, i ? fillTemplate(line, noHeader) : line)
+						withBlockPrefix(
+							block,
+							symbolAfterHeader(i ? fillTemplate(line, noHeader) : line)
+						)
 					)
 				: [];
 			const body = [before, lines.join("\n"), after];
@@ -642,4 +645,12 @@ export class ResultAsText {
 		}
 		return compare;
 	}
+}
+
+/** Moves the shared roll symbol after the header values starting a template line: `{{player}} ※ …`. */
+function symbolAfterHeader(line: string) {
+	const symbol = /^([※◈✓✕])\s*/.exec(line);
+	if (!symbol) return line;
+	const [head, body] = leadingHeader(line.slice(symbol[0].length));
+	return head ? `${head.trimEnd()} ${symbol[1]} ${body.trimStart()}` : line;
 }
