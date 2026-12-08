@@ -20,6 +20,16 @@ const SEPARATOR = "(?:[—–•|:,←→↔⇐⇒⟵⟶⟷⟸⟹↪↩➜➔➝
 /** Block markdown and shared roll symbols a line can start with. */
 const LINE_START = "(?:[ \\t]*(?:>{1,3}|-#|#{1,3}|[※◈✓✕])[ \\t]+)*";
 
+const LEADING_HEADER = new RegExp(
+	`^(?:[ \\t]*[[(*_~|\`]*\\{\\{\\s*(?:${HEADER_KEYS.join("|")})\\s*\\}\\}[*_~|\`\\])]*)*`
+);
+
+/** Splits the header placeholders a template line starts with (`{{player}} {{comment}}`) from the rest. */
+export function leadingHeader(line: string): [string, string] {
+	const head = LEADING_HEADER.exec(line)?.[0] ?? "";
+	return [head, line.slice(head.length)];
+}
+
 /** Message template of the server, the advanced mode; undefined uses the simple options. */
 export function messageTemplate(display?: RollDisplay): string | undefined {
 	if (!display?.advanced || !display.template?.trim()) return undefined;
@@ -85,7 +95,7 @@ export function fillTemplate(text: string, values: Record<string, string | undef
 }
 
 /** Renders a template line by line: an empty value drops its markdown, the separator before it
- * when nothing follows up to the next one (the one after it at the start of a line), and lines left empty. */
+ * when nothing follows up to the next one (else the one after it), and lines left empty. */
 export function renderHeader(
 	template: string,
 	values: Record<string, string | undefined>
@@ -94,6 +104,13 @@ export function renderHeader(
 		.split("\n")
 		.map((line) =>
 			line
+				.replace(
+					new RegExp(
+						`(?<=[^ \\t${EMPTY}])(?<!${SEPARATOR})(?:[ \\t]*${EMPTY})+[ \\t]*${SEPARATOR}(?![ \\t]*${EMPTY})`,
+						"g"
+					),
+					" "
+				)
 				.replace(
 					new RegExp(
 						`[ \\t]*${SEPARATOR}[ \\t]*${EMPTY}(?=[ \\t]*(?:${SEPARATOR}|${EMPTY}|$))`,

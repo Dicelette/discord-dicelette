@@ -22,7 +22,9 @@ import {
 import { evaluate } from "mathjs";
 import {
 	fillTemplate,
+	HEADER_KEYS,
 	headerFormat,
+	leadingHeader,
 	messageTemplate,
 	rawValues,
 	renderHeader,
@@ -123,7 +125,13 @@ export class ResultAsText {
 		const template = messageTemplate(this.data.config?.rollDisplay);
 		if (template) {
 			const { before, block, after } = splitTemplate(template);
-			const lines = block ? this.lines.map((line) => withBlockPrefix(block, line)) : [];
+			// The header values show once, on the first result of a repeated block.
+			const noHeader = Object.fromEntries(HEADER_KEYS.map((key) => [key, ""]));
+			const lines = block
+				? this.lines.map((line, i) =>
+						withBlockPrefix(block, i ? fillTemplate(line, noHeader) : line)
+					)
+				: [];
 			const body = [before, lines.join("\n"), after];
 			return this.header(body.join("\n"), authorId, time, true);
 		}
@@ -580,13 +588,20 @@ export class ResultAsText {
 		const comment = this.removeIgnore(commentSource);
 		if (commentSource) this.ignoreCount = this.setIgnoreCount(commentSource);
 		const symbol = /^[※◈]/.exec(line)?.[0] ?? (index === 0 ? "※" : "◈");
-		let rest = line.replace(/^[※◈]\s*/, "");
-		const parts: string[] = [];
-		if (statName && !rest.includes(`__${statName}__`)) parts.push(`__${statName}__`);
-		if (comment && !rest.includes(`__${comment}__`)) parts.push(`__${comment}__`);
+		// Labels the line may already start with (`__dégâts__ — `)
+		const labeled =
+			/^(?:__[^_]+__\s*—\s*)*/.exec(line.replace(/^[※◈]\s*/, ""))?.[0] ?? "";
+		const rest = line.replace(/^[※◈]\s*/, "").slice(labeled.length);
+		const parts = [...labeled.matchAll(/__[^_]+__/g)].map((m) => m[0]);
+		if (statName && !line.includes(`__${statName}__`)) parts.push(`__${statName}__`);
+		if (comment && !line.includes(`__${comment}__`)) parts.push(`__${comment}__`);
 		if (!parts.length) return line;
-		rest = rest.replace(/^—\s*/, "");
-		return `${symbol} ${parts.join(" — ")} — ${rest}`;
+		// In a template, the segment comes after the header values starting the line.
+		const [head, body] = messageTemplate(this.data.config?.rollDisplay)
+			? leadingHeader(rest)
+			: ["", rest];
+		const prefix = head ? `${head.trimEnd()} ` : "";
+		return `${symbol} ${prefix}${parts.join(" — ")} — ${body.replace(/^\s*—\s*/, "")}`;
 	}
 
 	onMessageSend(

@@ -1,6 +1,7 @@
 import type { RollDisplay } from "@dicelette/types";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
+import { isRolling } from "../src/dice_extractor";
 import { renderHeader, rollFormat } from "../src/display";
 import { replaceRollComment } from "../src/edit_comment";
 import { ResultAsText } from "../src/result_as_text";
@@ -61,6 +62,37 @@ describe("ResultAsText with display settings", () => {
 			template: "{{player}} ⟵ {{verdict}} → {{total}}",
 		});
 		expect(text).toMatch(/^<@42> → \[\d+\]$/);
+	});
+
+	it("drops the separator after an empty value with none before it", () => {
+		const template = "{{player}} {{comment}} **{{verdict}}**⟵` {{total}} ` ⟵ {{details}}";
+		const text = render("1d20+2", { advanced: true, template });
+		expect(text).toMatch(/^<@42> ` \[\d+\] ` ⟵ \[\d+\]\+2$/);
+	});
+
+	it("shows the header values once when the roll line repeats", () => {
+		const template = "{{player}} **{{verdict}}** ⟵ ` {{total}} ` ⟵ {{details}}";
+		for (const dice of ["4#d100<=5", "1d20;&+2"]) {
+			const lines = new ResultAsText(rollUntil(dice), {
+				lang: Djs.Locale.EnglishUS,
+				config: { rollDisplay: { advanced: true, template } },
+			})
+				.onMessageSend(undefined, "42")
+				.split("\n");
+			expect(lines[0]).toContain("<@42>");
+			expect(lines.slice(1).some((line) => line.includes("<@42>"))).toBe(false);
+		}
+	});
+
+	it("puts the segment comment after the header values", () => {
+		const template = "{{player}} {{comment}} **{{verdict}}** ⟵ ` {{total}} `";
+		const r = isRolling("d20+5>=15[prout];&+18[caca] # machin");
+		const text = new ResultAsText(r!.result, {
+			lang: Djs.Locale.EnglishUS,
+			config: { rollDisplay: { advanced: true, template } },
+		}).onMessageSend(undefined, "42");
+		expect(text).toMatch(/^※ <@42> machin __prout__ — \*\*/);
+		expect(text.split("\n")[1]).toMatch(/^◈ __caca__ ⟵ ` \d+ `$/);
 	});
 
 	it("keeps the simple display while the advanced mode is off", () => {
