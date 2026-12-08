@@ -12,8 +12,10 @@ export const HEADER_KEYS = [
 	"comment",
 ] as const;
 const LINE_PLACEHOLDER = new RegExp(`\\{\\{\\s*(?:${LINE_KEYS.join("|")})\\s*\\}\\}`);
-/** A placeholder with the markdown and brackets around it, all removed when its value is empty. */
-const PLACEHOLDER = /[[(*_~|`]*\{\{\s*(\w+)\s*\}\}[*_~|`\])]*/g;
+/** Markdown, brackets and quotes wrapping a placeholder, removed with its empty value. */
+const OPEN = "(?:[[(*_~|`'\"“‘]|«[ \u00a0\u202f]?)*";
+const CLOSE = "(?:[*_~|`\\])'\"”’]|[ \u00a0\u202f]?»)*";
+const PLACEHOLDER = new RegExp(`${OPEN}\\{\\{\\s*(\\w+)\\s*\\}\\}${CLOSE}`, "g");
 const EMPTY = "\u0000";
 /** `#` counts only after a word, not as a heading or `-#`. */
 const SEPARATOR = "(?:[—–•|:,←→↔⇐⇒⟵⟶⟷⟸⟹↪↩➜➔➝➞]|(?<=\\S[ \\t]+)#)";
@@ -21,7 +23,7 @@ const SEPARATOR = "(?:[—–•|:,←→↔⇐⇒⟵⟶⟷⟸⟹↪↩➜➔➝
 const LINE_START = "(?:[ \\t]*(?:>{1,3}|-#|#{1,3}|[※◈✓✕])[ \\t]+)*";
 
 const LEADING_HEADER = new RegExp(
-	`^(?:[ \\t]*[[(*_~|\`]*\\{\\{\\s*(?:${HEADER_KEYS.join("|")})\\s*\\}\\}[*_~|\`\\])]*)*`
+	`^(?:[ \\t]*${OPEN}\\{\\{\\s*(?:${HEADER_KEYS.join("|")})\\s*\\}\\}${CLOSE})*`
 );
 
 /** Splits the header placeholders a template line starts with (`{{player}} {{comment}}`) from the rest. */
