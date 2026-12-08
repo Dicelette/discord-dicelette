@@ -353,7 +353,6 @@
 		},
 		"subtitle": "Throw a dice and see how the result will be displayed.",
 		"tabs": {
-			"data": "Data",
 			"markdown": "Markdown",
 			"preview": "Preview"
 		},

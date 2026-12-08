@@ -6,23 +6,22 @@ import { useState } from "react";
 import { FAKE_SAVE_CHANNEL } from "./constants";
 import { boxBaseSx, codeBoxSx, panelHeaderSx, paperSx, statCellSx } from "./styles";
 
-type TabKey = "preview" | "markdown" | "data";
+type TabKey = "preview" | "markdown";
 
 interface Props {
 	output: string;
 	error: boolean;
-	data?: string;
 	summary?: Omit<RollSummary, "total"> & { total: string };
 	mentions: Record<string, string>;
 }
 
 const STATS = ["total", "min", "max", "average"] as const;
 
-export default function ResultPanel({ output, error, data, summary, mentions }: Props) {
+export default function ResultPanel({ output, error, summary, mentions }: Props) {
 	const { t } = useI18n();
 	const [tab, setTab] = useState<TabKey>("preview");
 	const [copied, setCopied] = useState(false);
-	const copyText = tab === "data" ? data : output;
+	const copyText = output;
 
 	const handleCopy = async () => {
 		if (!copyText) return;
@@ -64,7 +63,7 @@ export default function ResultPanel({ output, error, data, summary, mentions }: 
 				onChange={(_, v: TabKey) => setTab(v)}
 				sx={{ borderBottom: 1, borderColor: "divider", mb: 2, minHeight: 40 }}
 			>
-				{(["preview", "markdown", "data"] as const).map((key) => (
+				{(["preview", "markdown"] as const).map((key) => (
 					<Tab
 						key={key}
 						value={key}
@@ -89,11 +88,6 @@ export default function ResultPanel({ output, error, data, summary, mentions }: 
 			{tab === "markdown" && (
 				<Box component="pre" sx={codeBoxSx}>
 					{output || empty}
-				</Box>
-			)}
-			{tab === "data" && (
-				<Box component="pre" sx={{ ...codeBoxSx, maxHeight: 420 }}>
-					{data || empty}
 				</Box>
 			)}
 			<Box

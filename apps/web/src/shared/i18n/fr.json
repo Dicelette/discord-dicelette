@@ -353,7 +353,6 @@
 		},
 		"subtitle": "Lancer un dé et voyez comment le résultat s'afficherait.",
 		"tabs": {
-			"data": "Données",
 			"markdown": "Markdown",
 			"preview": "Aperçu"
 		},

@@ -238,21 +238,11 @@ export default function Playground() {
 	]);
 
 	const result = rolled.kind === "ok" ? rolled.isRoll.result : undefined;
-	const { summary, data } = useMemo(() => {
+	const summary = useMemo(() => {
 		const rolls = result?.rolls;
-		if (!rolls?.length) return {};
+		if (!rolls?.length) return undefined;
 		const summaries = rolls.map(rollSummary);
-		return {
-			summary: {
-				...summaries[0],
-				total: summaries.map((s) => s.total).join(" · "),
-			},
-			data: JSON.stringify(
-				rolls.map((r) => r.toJSON()),
-				null,
-				2
-			),
-		};
+		return { ...summaries[0], total: summaries.map((s) => s.total).join(" · ") };
 	}, [result]);
 
 	const lastNonce = useRef(rollInput.nonce);
@@ -362,7 +352,6 @@ export default function Playground() {
 							<ResultPanel
 								output={output}
 								error={error}
-								data={data}
 								summary={summary}
 								mentions={{ [FAKE_AUTHOR_ID]: pseudoName }}
 							/>
