@@ -69,6 +69,20 @@ describe("ResultAsText with display settings", () => {
 		expect(text).toMatch(/^<@42> ` \[\d+\] ` ⟵ \[\d+\]\+2$/);
 	});
 
+	it("shows the header values once when the roll line repeats", () => {
+		const template = "{{player}} **{{verdict}}** ⟵ ` {{total}} ` ⟵ {{details}}";
+		for (const dice of ["4#d100<=5", "1d20;&+2"]) {
+			const lines = new ResultAsText(rollUntil(dice), {
+				lang: Djs.Locale.EnglishUS,
+				config: { rollDisplay: { advanced: true, template } },
+			})
+				.onMessageSend(undefined, "42")
+				.split("\n");
+			expect(lines[0]).toContain("<@42>");
+			expect(lines.slice(1).some((line) => line.includes("<@42>"))).toBe(false);
+		}
+	});
+
 	it("keeps the simple display while the advanced mode is off", () => {
 		const text = render("1d20>=10", { template: "{{player}} : {{total}}" });
 		expect(text).toBe("*<@42>* (`⩾ 10`)\n **Failure** — `1d20` ⟶ `[4]` = `[4] ⩽ 10`");

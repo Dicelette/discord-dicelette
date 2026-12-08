@@ -22,6 +22,7 @@ import {
 import { evaluate } from "mathjs";
 import {
 	fillTemplate,
+	HEADER_KEYS,
 	headerFormat,
 	messageTemplate,
 	rawValues,
@@ -123,7 +124,13 @@ export class ResultAsText {
 		const template = messageTemplate(this.data.config?.rollDisplay);
 		if (template) {
 			const { before, block, after } = splitTemplate(template);
-			const lines = block ? this.lines.map((line) => withBlockPrefix(block, line)) : [];
+			// The header values show once, on the first result of a repeated block.
+			const noHeader = Object.fromEntries(HEADER_KEYS.map((key) => [key, ""]));
+			const lines = block
+				? this.lines.map((line, i) =>
+						withBlockPrefix(block, i ? fillTemplate(line, noHeader) : line)
+					)
+				: [];
 			const body = [before, lines.join("\n"), after];
 			return this.header(body.join("\n"), authorId, time, true);
 		}
