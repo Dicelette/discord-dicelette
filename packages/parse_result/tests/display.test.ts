@@ -1,4 +1,4 @@
-import type { RollDisplay } from "@dicelette/types";
+import type { RollDisplay, UserData } from "@dicelette/types";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { isRolling } from "../src/dice_extractor";
@@ -104,6 +104,22 @@ describe("ResultAsText with display settings", () => {
 	it("removes the quotes around an empty value", () => {
 		const template = "{{player}} '{{comment}}' « {{stat}} » ` {{total}} `";
 		expect(render("1d20", { advanced: true, template })).toBe("<@42> ` [4] `");
+	});
+
+	it("shows the stats of a message roll only through {{stat}}", () => {
+		const userData = { stats: { vitalité: 45, combat: 40 } } as unknown as UserData;
+		const text = (template: string) =>
+			new ResultAsText(
+				isRolling("1d100<=$vita+$comb", userData, ["vitalité", "combat"])!.result,
+				{
+					lang: Djs.Locale.EnglishUS,
+					config: { rollDisplay: { advanced: true, template } },
+				}
+			).onMessageSend(undefined, "42");
+		expect(text("{{player}} {{comment}}\n` {{total}} `")).not.toContain("Vitalité");
+		expect(text("{{player}} {{stat}}\n` {{total}} `")).toMatch(
+			/^<@42> Vitalité × Combat\n/
+		);
 	});
 
 	it("keeps the simple display while the advanced mode is off", () => {
