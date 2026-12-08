@@ -20,6 +20,16 @@ const SEPARATOR = "(?:[—–•|:,←→↔⇐⇒⟵⟶⟷⟸⟹↪↩➜➔➝
 /** Block markdown and shared roll symbols a line can start with. */
 const LINE_START = "(?:[ \\t]*(?:>{1,3}|-#|#{1,3}|[※◈✓✕])[ \\t]+)*";
 
+const LEADING_HEADER = new RegExp(
+	`^(?:[ \\t]*[[(*_~|\`]*\\{\\{\\s*(?:${HEADER_KEYS.join("|")})\\s*\\}\\}[*_~|\`\\])]*)*`
+);
+
+/** Splits the header placeholders a template line starts with (`{{player}} {{comment}}`) from the rest. */
+export function leadingHeader(line: string): [string, string] {
+	const head = LEADING_HEADER.exec(line)?.[0] ?? "";
+	return [head, line.slice(head.length)];
+}
+
 /** Message template of the server, the advanced mode; undefined uses the simple options. */
 export function messageTemplate(display?: RollDisplay): string | undefined {
 	if (!display?.advanced || !display.template?.trim()) return undefined;
