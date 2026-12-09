@@ -196,7 +196,14 @@
 			"templateNoAuthor": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
 			"templateNoRoll": "Le modèle doit contenir au moins une variable de jet ({{total}}, {{verdict}}…).",
 			"hideReplyMention": "Masquer la mention du joueur",
-			"resetTemplate": "Réinitialiser"
+			"resetTemplate": "Réinitialiser",
+			"modeSimple": "Simple",
+			"modeAdvanced": "Avancé (modèle)",
+			"groups": {
+				"line": "Ligne du jet",
+				"logs": "Logs",
+				"verdict": "Verdict"
+			}
 		}
 	},
 	"dashboard": {

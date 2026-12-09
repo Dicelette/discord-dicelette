@@ -176,9 +176,6 @@ export default function ConfigPanel({
 							/>
 						)}
 					/>
-					{switchRow(t("playground.options.disableCompare"), disableCompare, (v) =>
-						update("disableCompare", v)
-					)}
 				</>
 			)}
 
@@ -381,8 +378,15 @@ export default function ConfigPanel({
 						value={rollDisplay}
 						onChange={(value) => update("rollDisplay", value)}
 						hideLabels={disableCompare}
-						toggles={switchRow(t("playground.options.timestamp"), timestamp, (v) =>
-							update("timestamp", v)
+						compareToggle={switchRow(
+							t("playground.options.disableCompare"),
+							disableCompare,
+							(v) => update("disableCompare", v)
+						)}
+						timestampToggle={switchRow(
+							t("playground.options.timestamp"),
+							timestamp,
+							(v) => update("timestamp", v)
 						)}
 					/>
 					<Divider />

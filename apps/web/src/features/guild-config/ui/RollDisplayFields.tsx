@@ -6,8 +6,11 @@ import {
 	Button,
 	FormControlLabel,
 	MenuItem,
+	Stack,
 	Switch,
 	TextField,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from "@mui/material";
 import { useI18n } from "@shared";
@@ -36,6 +39,8 @@ export function templateError(template?: string) {
 	return undefined;
 }
 
+const groupTitleSx = { color: "text.secondary", fontWeight: 600, mt: 1 } as const;
+
 interface Props {
 	value?: RollDisplay;
 	onChange: (value: RollDisplay) => void;
@@ -43,17 +48,20 @@ interface Props {
 	compact?: boolean;
 	/** Verdict words are useless when the success/failure comparison is disabled. */
 	hideLabels?: boolean;
-	/** Extra switches shown first in the toggles group. */
-	toggles?: ReactNode;
+	/** Switch for the success/failure comparison, shown in the verdict group. */
+	compareToggle?: ReactNode;
+	/** Switch for the logs timestamp. */
+	timestampToggle?: ReactNode;
 }
 
-/** Roll display settings shared by the dashboard and the playground. */
+/** Roll display settings shared by the dashboard and the playground, grouped by message area. */
 export default function RollDisplayFields({
 	value = {},
 	onChange,
 	compact,
 	hideLabels,
-	toggles,
+	compareToggle,
+	timestampToggle,
 }: Props) {
 	const { t } = useI18n();
 	const advanced = !!value.advanced;
@@ -72,73 +80,38 @@ export default function RollDisplayFields({
 			label={t(`config.rollDisplay.${key}`)}
 		/>
 	);
+	const group = (title: string, children: ReactNode) => (
+		<Stack spacing={1}>
+			<Typography variant="subtitle2" sx={groupTitleSx}>
+				{title}
+			</Typography>
+			{children}
+		</Stack>
+	);
 
 	return (
 		<>
-			{!hideLabels && (
-				<div className={grid("md:grid-cols-2 gap-4")}>
-					{(Object.keys(LABELS) as VerdictLabel[]).map((key) => (
-						<TextField
-							key={key}
-							size="small"
-							label={t(`config.rollDisplay.labels.${key}`)}
-							placeholder={t(LABELS[key])}
-							value={value.labels?.[key] ?? ""}
-							slotProps={{ htmlInput: { maxLength: 64 } }}
-							onChange={(e) => set("labels", { ...value.labels, [key]: e.target.value })}
-						/>
-					))}
-				</div>
-			)}
+			<ToggleButtonGroup
+				exclusive
+				size="small"
+				color="primary"
+				value={advanced ? "advanced" : "simple"}
+				onChange={(_, mode) => {
+					if (!mode) return;
+					onChange({
+						...value,
+						advanced: mode === "advanced",
+						template: value.template?.trim() ? value.template : defaultTemplate(value),
+					});
+				}}
+			>
+				<ToggleButton value="simple">{t("config.rollDisplay.modeSimple")}</ToggleButton>
+				<ToggleButton value="advanced">
+					{t("config.rollDisplay.modeAdvanced")}
+				</ToggleButton>
+			</ToggleButtonGroup>
 
-			<div className={grid("md:grid-cols-2")}>
-				{toggles}
-				{!advanced && TOGGLES.map(toggle)}
-				{toggle("hideReplyMention")}
-				<FormControlLabel
-					control={
-						<Switch
-							checked={advanced}
-							onChange={(e) =>
-								onChange({
-									...value,
-									advanced: e.target.checked,
-									template: value.template?.trim()
-										? value.template
-										: defaultTemplate(value),
-								})
-							}
-						/>
-					}
-					label={t("config.rollDisplay.advanced")}
-				/>
-			</div>
-
-			{!advanced && (
-				<>
-					<Typography variant="subtitle2">{t("config.rollDisplay.header")}</Typography>
-					<div className={grid("md:grid-cols-2 gap-4")}>
-						{(Object.keys(CHOICES) as (keyof typeof CHOICES)[]).map((key) => (
-							<TextField
-								key={key}
-								select
-								size="small"
-								label={t(`config.rollDisplay.${key}`)}
-								value={value[key] ?? CHOICES[key].values[0]}
-								onChange={(e) => set(key, e.target.value as never)}
-							>
-								{CHOICES[key].values.map((choice) => (
-									<MenuItem key={choice} value={choice}>
-										{t(`config.rollDisplay.${CHOICES[key].key}.${choice}`)}
-									</MenuItem>
-								))}
-							</TextField>
-						))}
-					</div>
-				</>
-			)}
-
-			{advanced && (
+			{advanced ? (
 				<Box>
 					<TextField
 						fullWidth
@@ -168,8 +141,73 @@ export default function RollDisplayFields({
 					>
 						{t("config.rollDisplay.resetTemplate")}
 					</Button>
+					<Box>{toggle("hideReplyMention")}</Box>
 				</Box>
+			) : (
+				<>
+					{group(
+						t("config.rollDisplay.header"),
+						<>
+							<div className={grid("md:grid-cols-2 gap-4")}>
+								{(Object.keys(CHOICES) as (keyof typeof CHOICES)[]).map((key) => (
+									<TextField
+										key={key}
+										select
+										size="small"
+										label={t(`config.rollDisplay.${key}`)}
+										value={value[key] ?? CHOICES[key].values[0]}
+										onChange={(e) => set(key, e.target.value as never)}
+									>
+										{CHOICES[key].values.map((choice) => (
+											<MenuItem key={choice} value={choice}>
+												{t(`config.rollDisplay.${CHOICES[key].key}.${choice}`)}
+											</MenuItem>
+										))}
+									</TextField>
+								))}
+							</div>
+							<div className={grid("md:grid-cols-2")}>
+								{toggle("hideHeaderCompare")}
+								{toggle("hideReplyMention")}
+							</div>
+						</>
+					)}
+					{group(
+						t("config.rollDisplay.groups.line"),
+						<div className={grid("md:grid-cols-2")}>
+							{toggle("hideNotation")}
+							{toggle("hideDetails")}
+						</div>
+					)}
+				</>
 			)}
+
+			{group(
+				t("config.rollDisplay.groups.verdict"),
+				<>
+					<Box>{compareToggle}</Box>
+					{!hideLabels && (
+						<div className="grid grid-cols-2 gap-2">
+							{(Object.keys(LABELS) as VerdictLabel[]).map((key) => (
+								<TextField
+									key={key}
+									size="small"
+									label={t(`config.rollDisplay.labels.${key}`)}
+									placeholder={t(LABELS[key])}
+									value={value.labels?.[key] ?? ""}
+									slotProps={{ htmlInput: { maxLength: 64 } }}
+									onChange={(e) =>
+										set("labels", { ...value.labels, [key]: e.target.value })
+									}
+								/>
+							))}
+						</div>
+					)}
+				</>
+			)}
+
+			{timestampToggle &&
+				group(t("config.rollDisplay.groups.logs"), <Box>{timestampToggle}</Box>)}
 		</>
 	);
 }

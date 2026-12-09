@@ -196,7 +196,14 @@
 			"templateNoAuthor": "The template must contain {{name}}, {{player}} or {{character}}.",
 			"templateNoRoll": "The template must contain at least one roll variable ({{total}}, {{verdict}}…).",
 			"hideReplyMention": "Hide the player mention",
-			"resetTemplate": "Reset"
+			"resetTemplate": "Reset",
+			"modeSimple": "Simple",
+			"modeAdvanced": "Advanced (template)",
+			"groups": {
+				"line": "Roll line",
+				"logs": "Logs",
+				"verdict": "Verdict"
+			}
 		}
 	},
 	"dashboard": {

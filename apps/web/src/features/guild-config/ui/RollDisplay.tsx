@@ -66,6 +66,24 @@ function RollDisplay({ control }: Props) {
 		[rolls, rollDisplay, timestamp, locale, t]
 	);
 
+	const switchField = (name: "timestamp" | "disableCompare", label: string) => (
+		<Controller
+			name={name}
+			control={control}
+			render={({ field }) => (
+				<FormControlLabel
+					control={
+						<Switch
+							checked={!!field.value}
+							onChange={(e) => field.onChange(e.target.checked)}
+						/>
+					}
+					label={t(label)}
+				/>
+			)}
+		/>
+	);
+
 	return (
 		<>
 			<SectionTitle>{t("config.sections.rollDisplay")}</SectionTitle>
@@ -85,40 +103,11 @@ function RollDisplay({ control }: Props) {
 								value={field.value}
 								onChange={field.onChange}
 								hideLabels={!!disableCompare}
-								toggles={
-									<>
-										<Controller
-											name="timestamp"
-											control={control}
-											render={({ field }) => (
-												<FormControlLabel
-													control={
-														<Switch
-															checked={!!field.value}
-															onChange={(e) => field.onChange(e.target.checked)}
-														/>
-													}
-													label={t("config.fields.timestamp")}
-												/>
-											)}
-										/>
-										<Controller
-											name="disableCompare"
-											control={control}
-											render={({ field }) => (
-												<FormControlLabel
-													control={
-														<Switch
-															checked={!!field.value}
-															onChange={(e) => field.onChange(e.target.checked)}
-														/>
-													}
-													label={t("config.fields.disableCompare")}
-												/>
-											)}
-										/>
-									</>
-								}
+								compareToggle={switchField(
+									"disableCompare",
+									"config.fields.disableCompare"
+								)}
+								timestampToggle={switchField("timestamp", "config.fields.timestamp")}
 								compact={sideBySide}
 							/>
 						)}
