@@ -397,6 +397,10 @@
 		"charName": "Nom de personnage obligatoire",
 		"combination": "Combinaison",
 		"createModalTitle": "Créer un modèle",
+		"empty": {
+			"body": "Un modèle définit les statistiques, les dés et les champs des fiches de personnage. Il est nécessaire pour que les joueurs enregistrent leurs personnages.",
+			"title": "Aucun modèle pour ce serveur"
+		},
 		"critical": "Critiques",
 		"customCritical": "Critiques personnalisés",
 		"damage": "Dés de compétence",

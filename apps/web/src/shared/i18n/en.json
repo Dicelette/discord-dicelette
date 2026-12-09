@@ -397,6 +397,10 @@
 		"charName": "Character name required",
 		"combination": "Combination",
 		"createModalTitle": "Create a template",
+		"empty": {
+			"body": "A template defines the stats, dice and fields of character sheets. Players need one to register their characters.",
+			"title": "No template on this server"
+		},
 		"critical": "Criticals",
 		"customCritical": "Custom criticals",
 		"damage": "Skill dice",
