@@ -281,8 +281,7 @@
 		"config": {
 			"collapse": "Hide configuration",
 			"expand": "Show configuration",
-			"reset": "Reset",
-			"title": "Configuration"
+			"reset": "Reset"
 		},
 		"examples": {
 			"button": "Examples",

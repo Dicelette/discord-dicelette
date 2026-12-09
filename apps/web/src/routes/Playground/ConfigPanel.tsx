@@ -1,5 +1,5 @@
 import { SortOrder } from "@dicelette/core";
-import { Add, Casino, DeleteOutlined, ExpandMore, RestartAlt } from "@mui/icons-material";
+import { Add, Casino, DeleteOutlined, ExpandMore } from "@mui/icons-material";
 import {
 	Accordion,
 	AccordionDetails,
@@ -28,7 +28,7 @@ import {
 } from "react";
 import RollDisplayFields from "../../features/guild-config/ui/RollDisplayFields";
 import { AttributeRow } from "../../features/user-config";
-import { DEFAULT_OPTIONS, SORT_OPTIONS } from "./constants";
+import { SORT_OPTIONS } from "./constants";
 import { summarySx, summaryTitleSx } from "./styles";
 import type { CustomCriticalEntry, PlaygroundOptions, SectionKey } from "./types";
 import { newCustomCritical, withStat } from "./utils";
@@ -111,14 +111,6 @@ export default function ConfigPanel({
 		}));
 		setPendingStat({ name: "", value: "" });
 	};
-	const reset = () =>
-		setOptions((o) => ({
-			...DEFAULT_OPTIONS,
-			expression: o.expression,
-			open: o.open,
-			panelOpen: o.panelOpen,
-		}));
-
 	const sortOrders = useMemo(
 		() => SORT_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) })),
 		[t]
@@ -148,28 +140,6 @@ export default function ConfigPanel({
 
 	return (
 		<Stack spacing={1.5}>
-			<Box
-				sx={{
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					minHeight: 40,
-				}}
-			>
-				<Typography variant="subtitle1" sx={summaryTitleSx}>
-					{t("playground.config.title")}
-				</Typography>
-				<Button
-					size="small"
-					color="inherit"
-					startIcon={<RestartAlt fontSize="small" />}
-					onClick={reset}
-					sx={{ textTransform: "none" }}
-				>
-					{t("playground.config.reset")}
-				</Button>
-			</Box>
-
 			{section(
 				"general",
 				<>

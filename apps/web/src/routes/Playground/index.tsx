@@ -11,7 +11,7 @@ import {
 	rollCustomCriticalsFromDice,
 	type Server,
 } from "@dicelette/parse_result";
-import { Tune } from "@mui/icons-material";
+import { RestartAlt, Tune } from "@mui/icons-material";
 import { Box, Button, Stack, Typography } from "@mui/material";
 import {
 	AppTopBar,
@@ -301,7 +301,7 @@ export default function Playground() {
 				</Box>
 				<Stack spacing={2}>
 					<NotationBar expression={expression} onChange={setExpression} onRoll={doRoll} />
-					<Box>
+					<Box sx={{ display: "flex", gap: 1 }}>
 						<Button
 							size="small"
 							color="inherit"
@@ -312,6 +312,23 @@ export default function Playground() {
 						>
 							{t(panelOpen ? "playground.config.collapse" : "playground.config.expand")}
 						</Button>
+						{panelOpen && (
+							<Button
+								size="small"
+								color="inherit"
+								startIcon={<RestartAlt fontSize="small" />}
+								onClick={() =>
+									setOptions((o) => ({
+										...DEFAULT_OPTIONS,
+										expression: o.expression,
+										open: o.open,
+										panelOpen: o.panelOpen,
+									}))
+								}
+							>
+								{t("playground.config.reset")}
+							</Button>
+						)}
 					</Box>
 					<Box
 						sx={{
