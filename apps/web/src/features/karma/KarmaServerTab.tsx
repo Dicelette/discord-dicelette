@@ -1,7 +1,6 @@
 import type { ApiKarmaOverview } from "@dicelette/api";
 import { Alert, Box, CircularProgress } from "@mui/material";
 import KarmaLeaderboard from "./ui/KarmaLeaderboard";
-import KarmaSearchList from "./ui/KarmaSearchList";
 import KarmaServerStats from "./ui/KarmaServerStats";
 
 interface Props {
@@ -37,12 +36,6 @@ export default function KarmaServerTab({
 			</Box>
 
 			<KarmaLeaderboard guildId={guildId} users={overview.users} />
-
-			<KarmaSearchList
-				guildId={guildId}
-				users={overview.users}
-				excludeUserId={currentUserId}
-			/>
 		</Box>
 	);
 }

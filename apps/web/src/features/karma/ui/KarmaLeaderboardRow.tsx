@@ -1,11 +1,9 @@
 import type { ApiKarmaEntry } from "@dicelette/api";
 import type { KarmaOption, KarmaSortMode } from "@dicelette/utils";
-import { Share } from "@mui/icons-material";
+import { ExpandMore } from "@mui/icons-material";
 import PersonIcon from "@mui/icons-material/Person";
-import { Avatar, Box, IconButton, Tooltip, Typography } from "@mui/material";
+import { Avatar, Box, ButtonBase, Typography } from "@mui/material";
 import { useI18n } from "@shared";
-import { Link as RouterLink } from "react-router-dom";
-import { buildKarmaShareHref } from "../shareLink";
 
 const rowSx = {
 	display: "flex",
@@ -13,8 +11,12 @@ const rowSx = {
 	gap: 1.5,
 	py: 1,
 	px: 1.5,
+	width: "100%",
+	textAlign: "left",
 	borderRadius: 1.5,
-	"&:not(:last-of-type)": { borderBottom: "1px solid", borderColor: "divider" },
+	borderBottom: "1px solid",
+	borderColor: "divider",
+	"&:hover": { bgcolor: "action.hover" },
 } as const;
 const rankSx = {
 	width: 28,
@@ -39,7 +41,8 @@ interface Props {
 	entry: ApiKarmaEntry;
 	option: KarmaOption;
 	sortMode: KarmaSortMode;
-	guildId: string;
+	expanded: boolean;
+	onToggle: () => void;
 }
 
 export default function KarmaLeaderboardRow({
@@ -47,7 +50,8 @@ export default function KarmaLeaderboardRow({
 	entry,
 	option,
 	sortMode,
-	guildId,
+	expanded,
+	onToggle,
 }: Props) {
 	const { t } = useI18n();
 	const name = entry.displayName ?? t("karma.unnamed");
@@ -64,7 +68,7 @@ export default function KarmaLeaderboardRow({
 				: `${pct(value, total)}%`;
 
 	return (
-		<Box sx={rowSx}>
+		<ButtonBase sx={rowSx} onClick={onToggle} aria-expanded={expanded}>
 			<Typography sx={{ ...rankSx, color: rankColors[rank] }}>#{rank}</Typography>
 			<Avatar
 				src={entry.avatar ?? undefined}
@@ -100,16 +104,14 @@ export default function KarmaLeaderboardRow({
 					</Typography>
 				)}
 			</Box>
-			<Tooltip title={t("karma.share")}>
-				<IconButton
-					component={RouterLink}
-					to={buildKarmaShareHref(guildId, entry.userId)}
-					size="small"
-					aria-label={t("karma.share")}
-				>
-					<Share fontSize="small" />
-				</IconButton>
-			</Tooltip>
-		</Box>
+			<ExpandMore
+				fontSize="small"
+				sx={{
+					color: "text.secondary",
+					transition: "transform 150ms",
+					transform: expanded ? "rotate(180deg)" : undefined,
+				}}
+			/>
+		</ButtonBase>
 	);
 }
