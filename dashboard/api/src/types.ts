@@ -4,11 +4,12 @@ import type {
 	ApiKarmaEntry,
 	ApiKarmaLeaderboard,
 	ApiKarmaOverview,
+	ApiKarmaPublicEntry,
 	UserSettingsData,
 } from "@dicelette/types";
 import type { ApiChannel, ApiRole } from "./channel-types";
 
-export type { ApiKarmaEntry, ApiKarmaLeaderboard, ApiKarmaOverview };
+export type { ApiKarmaEntry, ApiKarmaLeaderboard, ApiKarmaOverview, ApiKarmaPublicEntry };
 
 export interface DiscordUser {
 	id: string;
