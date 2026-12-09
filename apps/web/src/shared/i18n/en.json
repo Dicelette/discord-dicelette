@@ -224,7 +224,7 @@
 				"karma": "Karma"
 			},
 			"karmaMe": "Bilan",
-			"karmaServer": "Server",
+			"karmaServer": "Leaderboard",
 			"serverCharacters": "Server",
 			"template": "Model",
 			"templateView": "Model",
