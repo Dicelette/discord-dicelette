@@ -1,13 +1,7 @@
-import { SortOrder, validateCustomFormula } from "@dicelette/core";
+import { SortOrder } from "@dicelette/core";
 import type { ApiGuildData } from "@dicelette/types";
 import { Autocomplete, TextField } from "@mui/material";
-import {
-	type Channel,
-	ChannelSelect,
-	SectionTitle,
-	TransWithLink,
-	useI18n,
-} from "@shared";
+import { type Channel, ChannelSelect, SectionTitle, useI18n } from "@shared";
 import { memo, useMemo } from "react";
 import { type Control, Controller } from "react-hook-form";
 
@@ -111,46 +105,6 @@ function General({ control, textChannels, allChannels }: Props) {
 							channels={textChannels}
 							allChannels={allChannels}
 							onChange={(v) => field.onChange(v ?? "")}
-						/>
-					)}
-				/>
-			</div>
-			<div className="mt-4">
-				<Controller
-					name="customFormula"
-					control={control}
-					rules={{
-						validate: (value) => {
-							if (!value?.trim()) return true;
-							const result = validateCustomFormula(value);
-							return (
-								result.ok ||
-								t("config.fields.customFormulaInvalid", { error: result.error })
-							);
-						},
-					}}
-					render={({ field, fieldState }) => (
-						<TextField
-							fullWidth
-							size="small"
-							label={t("config.fields.customFormula")}
-							value={field.value ?? ""}
-							onChange={(e) => field.onChange(e.target.value)}
-							error={!!fieldState.error}
-							helperText={
-								fieldState.error ? (
-									fieldState.error.message
-								) : (
-									<TransWithLink
-										i18nKey="config.fields.customFormulaHelper"
-										href="https://mathjs.org"
-										linkText="Mathjs"
-									/>
-								)
-							}
-							slotProps={{
-								input: { sx: { fontFamily: "var(--code-font-family)" } },
-							}}
 						/>
 					)}
 				/>
