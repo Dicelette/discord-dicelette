@@ -12,6 +12,7 @@ import {
 	LoginError,
 	Playground,
 	Servers,
+	UserDisplayPage,
 } from "./routes";
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
 			<Route path="/" element={user ? <AppLayout /> : <Navigate to="/login" />}>
 				<Route index element={<Servers />} />
 				<Route path="dashboard/:guildId" element={<Dashboard />} />
+				<Route path="display" element={<UserDisplayPage />} />
 			</Route>
 		</Routes>
 	);

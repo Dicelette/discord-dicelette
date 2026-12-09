@@ -5,6 +5,7 @@ import { Router } from "express";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "./express";
 import { refreshRateLimit } from "./rateLimit";
+import { cleanRollDisplay } from "./rollDisplay";
 import {
 	type DashboardDeps,
 	type DiscordGuild,
@@ -244,6 +245,26 @@ export function createAuthRouter(
 		}
 		userPreferences.set(userId, favoris as string[], "favoris");
 		res.json({ ok: true });
+	});
+
+	/** Roll display used outside servers with the bot (account install, DMs). */
+	router.get("/display", requireAuth, (req: Request, res: Response) => {
+		res.json({ rollDisplay: userPreferences.get(req.auth!.userId)?.rollDisplay ?? {} });
+	});
+
+	router.put("/display", requireAuth, (req: Request, res: Response) => {
+		const userId = req.auth!.userId;
+		const rollDisplay = cleanRollDisplay(
+			(req.body as { rollDisplay?: unknown }).rollDisplay
+		);
+		if (rollDisplay === false) {
+			res.status(400).json({ error: "Invalid rollDisplay" });
+			return;
+		}
+		if (!userPreferences.has(userId)) userPreferences.set(userId, {});
+		if (rollDisplay) userPreferences.set(userId, rollDisplay, "rollDisplay");
+		else userPreferences.delete(userId, "rollDisplay");
+		res.json({ rollDisplay: rollDisplay ?? {} });
 	});
 
 	router.get("/guild-events", (req: Request, res: Response) => {

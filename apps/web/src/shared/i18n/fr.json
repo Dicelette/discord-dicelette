@@ -199,6 +199,12 @@
 			"resetTemplate": "Réinitialiser"
 		}
 	},
+	"userDisplay": {
+		"menu": "Mon affichage",
+		"title": "Mon affichage des jets",
+		"description": "Utilisé quand vous lancez des dés avec le bot ajouté à votre compte : en messages privés, en groupe ou sur un serveur où le bot n'est pas installé. Sur un serveur qui a le bot, c'est toujours l'affichage du serveur qui s'applique.",
+		"loadError": "Impossible de charger votre affichage."
+	},
 	"dashboard": {
 		"loadError": "Impossible de charger la configuration.",
 		"openNav": "Ouvrir le menu de navigation",

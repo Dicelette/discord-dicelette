@@ -4,6 +4,7 @@ import type {
 	ApiKarmaEntry,
 	ApiKarmaLeaderboard,
 	ApiKarmaOverview,
+	RollDisplay,
 	UserSettingsData,
 } from "@dicelette/types";
 import type { ApiChannel, ApiRole } from "./channel-types";
@@ -46,6 +47,10 @@ export interface ApiValidationResult {
 
 export interface ApiFavorites {
 	favoris: string[];
+}
+
+export interface ApiUserDisplay {
+	rollDisplay: RollDisplay;
 }
 
 export interface ApiCharacterField {

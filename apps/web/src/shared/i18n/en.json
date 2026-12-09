@@ -199,6 +199,12 @@
 			"resetTemplate": "Reset"
 		}
 	},
+	"userDisplay": {
+		"menu": "My display",
+		"title": "My roll display",
+		"description": "Used when you roll with the bot added to your account: in direct messages, group chats or on a server without the bot. On a server with the bot, the server's display always applies.",
+		"loadError": "Could not load your display."
+	},
 	"dashboard": {
 		"loadError": "Could not load configuration.",
 		"openNav": "Open navigation menu",

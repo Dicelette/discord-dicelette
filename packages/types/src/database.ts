@@ -194,4 +194,6 @@ export type UserSettingsData = {
 
 export type UserPreferences = {
 	favoris?: string[];
+	/** Roll display outside servers with the bot (account install, DMs). */
+	rollDisplay?: RollDisplay;
 };

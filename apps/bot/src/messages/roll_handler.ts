@@ -101,9 +101,11 @@ export async function handleRollResult(
 		statsPerSegment,
 	} = opts;
 
+	const author = user ?? (source instanceof Djs.Message ? source.author : source.user);
+	// A server with the bot always uses its own display; the player's applies elsewhere (account install, DMs).
 	const rollDisplay = source.guild
 		? client.settings.get(source.guild.id, "rollDisplay")
-		: undefined;
+		: client.userPreferences.get(author.id)?.rollDisplay;
 	const resultAsText = new ResultAsText(
 		result,
 		{ lang, config: { rollDisplay } },
@@ -116,7 +118,6 @@ export async function handleRollResult(
 		opposition,
 		statsPerSegment
 	);
-	const author = user ?? (source instanceof Djs.Message ? source.author : source.user);
 
 	const enableCache = source.guild
 		? client.settings.get(source.guild.id, "pity")

@@ -8,3 +8,4 @@ export { default as Login } from "./login";
 export { default as LoginError } from "./login-error";
 export { default as Playground } from "./Playground";
 export { default as Servers } from "./servers";
+export { default as UserDisplayPage } from "./UserDisplayPage/UserDisplayPage";

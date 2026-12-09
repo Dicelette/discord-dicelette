@@ -1,6 +1,8 @@
 import LogoutIcon from "@mui/icons-material/Logout";
+import PaletteIcon from "@mui/icons-material/Palette";
 import { Avatar, Box, ListItemIcon, Menu, MenuItem, Typography } from "@mui/material";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useI18n } from "../i18n";
 
 const avatarBoxSx = {
@@ -25,6 +27,7 @@ interface Props {
 export default function UserAvatarMenu({ username, avatarUrl, onLogout }: Props) {
 	const { t } = useI18n();
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+	const navigate = useNavigate();
 
 	return (
 		<>
@@ -45,6 +48,17 @@ export default function UserAvatarMenu({ username, avatarUrl, onLogout }: Props)
 				transformOrigin={{ horizontal: "right", vertical: "top" }}
 				anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
 			>
+				<MenuItem
+					onClick={() => {
+						navigate("/display");
+						setAnchorEl(null);
+					}}
+				>
+					<ListItemIcon>
+						<PaletteIcon fontSize="small" />
+					</ListItemIcon>
+					{t("userDisplay.menu")}
+				</MenuItem>
 				<MenuItem
 					onClick={() => {
 						onLogout();
