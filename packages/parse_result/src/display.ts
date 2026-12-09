@@ -12,8 +12,10 @@ export const HEADER_KEYS = [
 	"comment",
 ] as const;
 const LINE_PLACEHOLDER = new RegExp(`\\{\\{\\s*(?:${LINE_KEYS.join("|")})\\s*\\}\\}`);
-/** A placeholder with the markdown and brackets around it, all removed when its value is empty. */
-const PLACEHOLDER = /[[(*_~|`]*\{\{\s*(\w+)\s*\}\}[*_~|`\])]*/g;
+/** Markdown, brackets and quotes wrapping a placeholder, removed with its empty value. */
+const OPEN = "(?:[[(*_~|`'\"“‘]|«[ \u00a0\u202f]?)*";
+const CLOSE = "(?:[*_~|`\\])'\"”’]|[ \u00a0\u202f]?»)*";
+const PLACEHOLDER = new RegExp(`${OPEN}\\{\\{\\s*(\\w+)\\s*\\}\\}${CLOSE}`, "g");
 const EMPTY = "\u0000";
 /** `#` counts only after a word, not as a heading or `-#`. */
 const SEPARATOR = "(?:[—–•|:,←→↔⇐⇒⟵⟶⟷⟸⟹↪↩➜➔➝➞]|(?<=\\S[ \\t]+)#)";
@@ -21,7 +23,7 @@ const SEPARATOR = "(?:[—–•|:,←→↔⇐⇒⟵⟶⟷⟸⟹↪↩➜➔➝
 const LINE_START = "(?:[ \\t]*(?:>{1,3}|-#|#{1,3}|[※◈✓✕])[ \\t]+)*";
 
 const LEADING_HEADER = new RegExp(
-	`^(?:[ \\t]*[[(*_~|\`]*\\{\\{\\s*(?:${HEADER_KEYS.join("|")})\\s*\\}\\}[*_~|\`\\])]*)*`
+	`^(?:[ \\t]*${OPEN}\\{\\{\\s*(?:${HEADER_KEYS.join("|")})\\s*\\}\\}${CLOSE})*`
 );
 
 /** Splits the header placeholders a template line starts with (`{{player}} {{comment}}`) from the rest. */
@@ -94,6 +96,27 @@ export function fillTemplate(text: string, values: Record<string, string | undef
 	});
 }
 
+/** Rules of {@link renderHeader}, applied in order. */
+const EMPTIED = {
+	/** A line left empty hands its start over to a next line starting with a separator. */
+	line: new RegExp(
+		`^(${LINE_START}(?:[ \\t]*${EMPTY})+)[ \\t]*\\n(?=[ \\t]*${SEPARATOR})`,
+		"gm"
+	),
+	/** No separator before the empty values: drop the one after them. */
+	after: new RegExp(
+		`(?<=[^ \\t${EMPTY}])(?<!${SEPARATOR})(?:[ \\t]*${EMPTY})+[ \\t]*${SEPARATOR}(?![ \\t]*${EMPTY})`,
+		"g"
+	),
+	before: new RegExp(
+		`[ \\t]*${SEPARATOR}[ \\t]*${EMPTY}(?=[ \\t]*(?:${SEPARATOR}|${EMPTY}|$))`,
+		"g"
+	),
+	start: new RegExp(
+		`^(${LINE_START})(?:[ \\t]*${EMPTY})+[ \\t]*(?:${SEPARATOR}[ \\t]*)?`
+	),
+};
+
 /** Renders a template line by line: an empty value drops its markdown, the separator before it
  * when nothing follows up to the next one (else the one after it), and lines left empty. */
 export function renderHeader(
@@ -101,29 +124,13 @@ export function renderHeader(
 	values: Record<string, string | undefined>
 ) {
 	return fillTemplate(template.replaceAll("\\n", "\n"), values)
+		.replace(EMPTIED.line, "$1 ")
 		.split("\n")
 		.map((line) =>
 			line
-				.replace(
-					new RegExp(
-						`(?<=[^ \\t${EMPTY}])(?<!${SEPARATOR})(?:[ \\t]*${EMPTY})+[ \\t]*${SEPARATOR}(?![ \\t]*${EMPTY})`,
-						"g"
-					),
-					" "
-				)
-				.replace(
-					new RegExp(
-						`[ \\t]*${SEPARATOR}[ \\t]*${EMPTY}(?=[ \\t]*(?:${SEPARATOR}|${EMPTY}|$))`,
-						"g"
-					),
-					""
-				)
-				.replace(
-					new RegExp(
-						`^(${LINE_START})(?:[ \\t]*${EMPTY})+[ \\t]*(?:${SEPARATOR}[ \\t]*)?`
-					),
-					"$1"
-				)
+				.replace(EMPTIED.after, " ")
+				.replace(EMPTIED.before, "")
+				.replace(EMPTIED.start, "$1")
 				.replaceAll(EMPTY, "")
 				.replace(/(\S) {2,}/g, "$1 ")
 				.trimEnd()
@@ -132,12 +139,25 @@ export function renderHeader(
 		.join("\n");
 }
 
+/** Patterns per template and key: karma reads every roll message. */
+const linePatterns = new Map<string, RegExp | undefined>();
+const MAX_LINE_PATTERNS = 500;
+
 /** Matches a rendered line of `template` holding `key`, capturing its value as the `value` group. */
 export function templateLinePattern(
 	template: string,
 	key: string,
 	strict?: boolean
 ): RegExp | undefined {
+	const id = `${key}\u0000${strict ? 1 : 0}\u0000${template}`;
+	if (linePatterns.has(id)) return linePatterns.get(id);
+	if (linePatterns.size >= MAX_LINE_PATTERNS) linePatterns.clear();
+	const pattern = buildLinePattern(template, key, strict);
+	linePatterns.set(id, pattern);
+	return pattern;
+}
+
+function buildLinePattern(template: string, key: string, strict?: boolean) {
 	const placeholder = new RegExp(`\\{\\{\\s*${key}\\s*\\}\\}`);
 	const line = template.split("\n").find((l) => placeholder.test(l));
 	if (!line) return undefined;

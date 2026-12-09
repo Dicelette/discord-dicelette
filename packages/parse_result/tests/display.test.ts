@@ -1,4 +1,4 @@
-import type { RollDisplay } from "@dicelette/types";
+import type { RollDisplay, UserData } from "@dicelette/types";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { isRolling } from "../src/dice_extractor";
@@ -91,8 +91,33 @@ describe("ResultAsText with display settings", () => {
 			lang: Djs.Locale.EnglishUS,
 			config: { rollDisplay: { advanced: true, template } },
 		}).onMessageSend(undefined, "42");
-		expect(text).toMatch(/^※ <@42> machin __prout__ — \*\*/);
+		expect(text).toMatch(/^<@42> machin ※ __prout__ — \*\*/);
 		expect(text.split("\n")[1]).toMatch(/^◈ __caca__ ⟵ ` \d+ `$/);
+	});
+
+	it("drops the separator starting the line after an emptied line", () => {
+		const template =
+			"{{player}} {{comment}}\n**{{verdict}}** \n⟵ ` {{total}} ` ⟵ {{details}}";
+		expect(render("1d20", { advanced: true, template })).toBe("<@42>\n` [4] ` ⟵ [4]");
+	});
+
+	it("removes the quotes around an empty value", () => {
+		const template = "{{player}} '{{comment}}' « {{stat}} » ` {{total}} `";
+		expect(render("1d20", { advanced: true, template })).toBe("<@42> ` [4] `");
+	});
+
+	it("shows the stats of a message roll only through {{stat}}", () => {
+		const userData = { stats: { vitalité: 45, combat: 40 } } as unknown as UserData;
+		const roll = isRolling("1d100<=$vita+$comb", userData, ["vitalité", "combat"])!;
+		const text = (template: string) =>
+			new ResultAsText(roll.result, {
+				lang: Djs.Locale.EnglishUS,
+				config: { rollDisplay: { advanced: true, template } },
+			}).onMessageSend(undefined, "42");
+		expect(text("{{player}} {{comment}}\n` {{total}} `")).not.toContain("Vitalité");
+		expect(text("{{player}} {{stat}}\n` {{total}} `")).toMatch(
+			/^<@42> Vitalité × Combat\n/
+		);
 	});
 
 	it("keeps the simple display while the advanced mode is off", () => {

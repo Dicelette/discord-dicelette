@@ -32,7 +32,7 @@ function verdictOf(word: string, labels?: RollDisplay["labels"]) {
 
 /** Counts critical/regular successes and failures from a Discord message's content, one verdict per line:
  * where the server's message template puts it, else the first bold word matching one. */
-export function getTypeFroMessage(
+export function getTypeFromMessage(
 	message: Djs.Message | Djs.PartialMessage,
 	display?: RollDisplay
 ): Count {
@@ -197,7 +197,7 @@ export function saveCount(
 	client: EClient,
 	type: "add" | "remove" = "add"
 ) {
-	const count = getTypeFroMessage(message, client.settings.get(guildId, "rollDisplay"));
+	const count = getTypeFromMessage(message, client.settings.get(guildId, "rollDisplay"));
 	let userId = getAuthor(message);
 	if (!userId) return;
 

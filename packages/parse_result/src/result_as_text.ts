@@ -72,6 +72,8 @@ export class ResultAsText {
 	private ignoreCount = "";
 	private lines: string[] = [];
 	private commentMark = "";
+	/** Stats found in a message roll (`[__Vitalité × Combat__]`), shown as `{{stat}}` by a template. */
+	private statInfo?: string;
 
 	constructor(
 		result: Resultat | undefined,
@@ -86,7 +88,7 @@ export class ResultAsText {
 		this.data = data;
 		this.infoRoll = infoRoll;
 		this.ul = ln(data.lang);
-		this.resultat = result;
+		this.resultat = result && { ...result };
 		this.ignoreCount = this.setIgnoreCount();
 		this.statsPerSegment = statsPerSegment?.some((s) => s?.trim().length)
 			? statsPerSegment
@@ -129,7 +131,10 @@ export class ResultAsText {
 			const noHeader = Object.fromEntries(HEADER_KEYS.map((key) => [key, ""]));
 			const lines = block
 				? this.lines.map((line, i) =>
-						withBlockPrefix(block, i ? fillTemplate(line, noHeader) : line)
+						withBlockPrefix(
+							block,
+							symbolAfterHeader(i ? fillTemplate(line, noHeader) : line)
+						)
 					)
 				: [];
 			const body = [before, lines.join("\n"), after];
@@ -155,9 +160,17 @@ export class ResultAsText {
 				? this.rawCompare()
 				: `${this.compareHint()} ${this.ignoreCount}`.trim(),
 			time: time ? timestamp(this.data.config?.timestamp).replace(/^\s*•\s*/, "") : "",
-			stat: raw && stat ? this.infoRoll?.name.capitalize() : stat,
+			stat: raw
+				? stat
+					? this.infoRoll?.name.capitalize()
+					: this.statInfo?.replace(/^\[__|__\]$/g, "")
+				: stat,
 			comment: raw
-				? this.commentMark.replace(/(^|\s)\*(.*)\*$/, "$1$2")
+				? this.commentMark
+						.replace(this.statInfo ?? "", "")
+						.replace(/^\s*_ _\s*$/, "")
+						.trim()
+						.replace(/(^|\s)\*(.*)\*$/, "$1$2")
 				: this.commentMark,
 		});
 		const header = renderHeader(format, values(bold, bold));
@@ -560,6 +573,7 @@ export class ResultAsText {
 
 		if (extractorInfo?.[1]) {
 			info = `${extractorInfo[1]} `;
+			this.statInfo = extractorInfo[1].trim();
 			this.resultat!.comment = this.resultat!.comment?.replace(
 				PARSE_RESULT_PATTERNS.extractInfo,
 				""
@@ -642,4 +656,12 @@ export class ResultAsText {
 		}
 		return compare;
 	}
+}
+
+/** Moves the shared roll symbol after the header values starting a template line: `{{player}} ※ …`. */
+function symbolAfterHeader(line: string) {
+	const symbol = /^([※◈✓✕])\s*/.exec(line);
+	if (!symbol) return line;
+	const [head, body] = leadingHeader(line.slice(symbol[0].length));
+	return head ? `${head.trimEnd()} ${symbol[1]} ${body.trimStart()}` : line;
 }
