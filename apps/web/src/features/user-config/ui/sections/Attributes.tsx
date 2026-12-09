@@ -14,7 +14,7 @@ import { List, type RowComponentProps } from "react-window";
 import type { AttributeSectionProps } from "../../types.ts";
 import { exportJson } from "../../utils.ts";
 import { AttributeRow, FormAccordion } from "../atoms";
-import { useAutoScrollToNewItem, useListStyle, useSaveSuccessToast } from "./hooks";
+import { useAutoScrollToNewItem, useListStyle } from "./hooks";
 import {
 	actionsBoxSx,
 	addRowBoxSx,
@@ -99,8 +99,6 @@ function Attributes({ state }: AttributeSectionProps) {
 		adding,
 		addError,
 		error,
-		success,
-		saving,
 
 		importRef,
 		setReplaceUnknown,
@@ -112,11 +110,8 @@ function Attributes({ state }: AttributeSectionProps) {
 		onValueChange,
 		onDelete,
 		onAdd,
-		onSave,
 		onImportChange,
 	} = state;
-
-	useSaveSuccessToast(success);
 
 	const entries = useMemo(
 		() => Object.entries(attributes) as [string, number | string][],
@@ -174,7 +169,6 @@ function Attributes({ state }: AttributeSectionProps) {
 						setReplaceUnknown(e.target.value);
 						setError(null);
 					}}
-					onKeyDown={(e) => e.key === "Enter" && onSave()}
 					sx={replaceUnknownFieldSx}
 				/>
 			</Box>
@@ -282,14 +276,6 @@ function Attributes({ state }: AttributeSectionProps) {
 				</Alert>
 			)}
 			<Box sx={actionsBoxSx}>
-				<Button
-					variant="contained"
-					onClick={onSave}
-					disabled={saving}
-					startIcon={saving ? <CircularProgress size={16} /> : undefined}
-				>
-					{saving ? t("common.saving") : t("common.save")}
-				</Button>
 				<Tooltip title={t("userConfig.exportTooltip")}>
 					<span>
 						<Button

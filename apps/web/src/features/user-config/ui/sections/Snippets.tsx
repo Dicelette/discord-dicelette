@@ -15,7 +15,7 @@ import type { SnippetsState } from "../..";
 import { useShake } from "../../hooks";
 import { exportJson } from "../../utils.ts";
 import { FormAccordion, SnippetRow } from "../atoms";
-import { useAutoScrollToNewItem, useListStyle, useSaveSuccessToast } from "./hooks";
+import { useAutoScrollToNewItem, useListStyle } from "./hooks";
 import {
 	actionsBoxSx,
 	addRowBoxSx,
@@ -81,8 +81,6 @@ function Snippets({ state }: Props) {
 		addError,
 		error,
 		warning,
-		success,
-		saving,
 		importRef,
 		setNewName,
 		setNewValue,
@@ -93,7 +91,6 @@ function Snippets({ state }: Props) {
 		onValueChange,
 		onDelete,
 		onAdd,
-		onSave,
 		onImportChange,
 	} = state;
 
@@ -107,7 +104,6 @@ function Snippets({ state }: Props) {
 	);
 
 	const listStyle = useListStyle(entries.length);
-	useSaveSuccessToast(success);
 
 	const listRef = useAutoScrollToNewItem(entries.length);
 
@@ -202,14 +198,6 @@ function Snippets({ state }: Props) {
 				</Alert>
 			)}
 			<Box sx={actionsBoxSx}>
-				<Button
-					variant="contained"
-					onClick={onSave}
-					disabled={saving}
-					startIcon={saving ? <CircularProgress size={16} /> : undefined}
-				>
-					{saving ? t("common.saving") : t("common.save")}
-				</Button>
 				<Tooltip title={t("userConfig.exportTooltip")}>
 					<span>
 						<Button
