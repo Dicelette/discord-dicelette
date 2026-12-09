@@ -88,7 +88,7 @@ export class ResultAsText {
 		this.data = data;
 		this.infoRoll = infoRoll;
 		this.ul = ln(data.lang);
-		this.resultat = result;
+		this.resultat = result && { ...result };
 		this.ignoreCount = this.setIgnoreCount();
 		this.statsPerSegment = statsPerSegment?.some((s) => s?.trim().length)
 			? statsPerSegment

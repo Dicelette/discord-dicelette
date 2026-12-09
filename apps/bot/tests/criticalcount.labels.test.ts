@@ -1,12 +1,12 @@
 import type * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
-import { getAuthor, getTypeFroMessage } from "../src/messages";
+import { getAuthor, getTypeFromMessage } from "../src/messages";
 
 const message = (content: string) => ({ content }) as Djs.Message;
 
 describe("criticalcount verdicts", () => {
 	it("counts the translated verdicts", () => {
-		const count = getTypeFroMessage(
+		const count = getTypeFromMessage(
 			message(
 				"*<@1>*\n **Succès critique** — `1d20` ⟶ `[20]` = `[20] ⩾ 10`\n **Échec** — `1d20`"
 			)
@@ -15,7 +15,7 @@ describe("criticalcount verdicts", () => {
 	});
 
 	it("counts the guild's custom labels, wherever they are on the line", () => {
-		const count = getTypeFroMessage(
+		const count = getTypeFromMessage(
 			message("**__Aria__** (*<@1>*)\n `[17]` — **Réussi !**\n **Raté**"),
 			{ labels: { success: "Réussi !", failure: "Raté" } }
 		);
@@ -23,7 +23,7 @@ describe("criticalcount verdicts", () => {
 	});
 
 	it("finds the verdict from the message template", () => {
-		const count = getTypeFroMessage(
+		const count = getTypeFromMessage(
 			message("<@1> : Réussi ! (17)\n<@1> : Échec critique (2)"),
 			{
 				labels: { success: "Réussi !" },
@@ -40,7 +40,7 @@ describe("criticalcount verdicts", () => {
 			template:
 				"{{player}} {{stat}} {{comment}} | {{verdict}} ` {{total}} ` ⟵ **{{dice}}**",
 		};
-		const count = getTypeFroMessage(
+		const count = getTypeFromMessage(
 			message("Échec ` [4] ⩽ 10 ` ⟵ **[4]**\nattaque | Succès ` [12] ⩾ 10 ` ⟵ **[12]**"),
 			display
 		);
