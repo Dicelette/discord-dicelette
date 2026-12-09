@@ -7,7 +7,6 @@ import Links from "../user-config/ui/sections/Links";
 import { DEFAULT_TEMPLATE } from "../user-config/utils";
 import { useGuildConfig } from "./context";
 import {
-	Channels,
 	DashboardAccess,
 	DiceBehaviour,
 	General,
@@ -98,23 +97,19 @@ export default function GuildConfigForm({
 								/>
 							</Paper>
 							<Paper sx={paperSx}>
-								<General control={control} />
-							</Paper>
-							<Paper sx={paperSx}>
-								<Channels
+								<General
 									control={control}
 									textChannels={textChannels}
 									allChannels={channels}
 								/>
 							</Paper>
-
-							<Paper sx={paperSx}>
+							<FormAccordion title={t("config.stripOOC.title")}>
 								<StripOOC
 									control={control}
 									channels={channels}
 									textChannels={textChannels}
 								/>
-							</Paper>
+							</FormAccordion>
 						</>
 					)}
 				</Stack>

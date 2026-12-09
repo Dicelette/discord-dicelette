@@ -14,7 +14,6 @@ import {
 	getChannelPathById,
 	millisecondsToSeconds,
 	NumberField,
-	SectionTitle,
 	secondsToMilliseconds,
 	useI18n,
 } from "@shared";
@@ -76,7 +75,6 @@ function StripOOC({ control, channels, textChannels }: Props) {
 
 	return (
 		<>
-			<SectionTitle>{t("config.stripOOC.title")}</SectionTitle>
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 				<FormControlLabel
 					control={

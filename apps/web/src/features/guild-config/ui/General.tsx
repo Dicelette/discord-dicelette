@@ -1,7 +1,13 @@
 import { SortOrder, validateCustomFormula } from "@dicelette/core";
 import type { ApiGuildData } from "@dicelette/types";
 import { Autocomplete, TextField } from "@mui/material";
-import { SectionTitle, TransWithLink, useI18n } from "@shared";
+import {
+	type Channel,
+	ChannelSelect,
+	SectionTitle,
+	TransWithLink,
+	useI18n,
+} from "@shared";
 import { memo, useMemo } from "react";
 import { type Control, Controller } from "react-hook-form";
 
@@ -18,9 +24,11 @@ const SORT_ORDERS: { value: NonNullable<ApiGuildData["sortOrder"]>; labelKey: st
 
 interface Props {
 	control: Control<ApiGuildData>;
+	textChannels: Channel[];
+	allChannels?: Channel[];
 }
 
-function General({ control }: Props) {
+function General({ control, textChannels, allChannels }: Props) {
 	const { t } = useI18n();
 
 	const sortOrders = useMemo(
@@ -31,7 +39,7 @@ function General({ control }: Props) {
 	return (
 		<>
 			<SectionTitle>{t("config.sections.general")}</SectionTitle>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+			<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 				<Controller
 					name="lang"
 					control={control}
@@ -92,6 +100,19 @@ function General({ control }: Props) {
 							/>
 						);
 					}}
+				/>
+				<Controller
+					name="logs"
+					control={control}
+					render={({ field }) => (
+						<ChannelSelect
+							label={t("config.fields.logs")}
+							value={field.value}
+							channels={textChannels}
+							allChannels={allChannels}
+							onChange={(v) => field.onChange(v ?? "")}
+						/>
+					)}
 				/>
 			</div>
 			<div className="mt-4">
