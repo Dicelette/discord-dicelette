@@ -2,8 +2,6 @@ import { ExpandMore } from "@mui/icons-material";
 import { Accordion, AccordionDetails, AccordionSummary, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
-const accordionSummarySx = { bgcolor: "action.hover" } as const;
-
 interface Props {
 	title: string;
 	defaultExpanded?: boolean;
@@ -17,7 +15,7 @@ export default function FormAccordion({
 }: Props) {
 	return (
 		<Accordion defaultExpanded={defaultExpanded}>
-			<AccordionSummary expandIcon={<ExpandMore />} sx={accordionSummarySx}>
+			<AccordionSummary expandIcon={<ExpandMore />}>
 				<Typography
 					sx={{
 						fontWeight: 600,

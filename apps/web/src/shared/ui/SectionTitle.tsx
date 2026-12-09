@@ -10,8 +10,6 @@ const sectionTitleSx = {
 	py: 1.5,
 	borderBottom: "1px solid",
 	borderColor: "divider",
-	borderRadius: "var(--Paper-radius, 4px) var(--Paper-radius, 4px) 0 0",
-	bgcolor: "action.hover",
 } as const;
 
 const SectionTitle = memo(({ children }: { children: React.ReactNode }) => (

@@ -9,6 +9,8 @@ import {
 	Stack,
 	Switch,
 	Typography,
+	useMediaQuery,
+	useTheme,
 } from "@mui/material";
 import { DiscordMarkdown, SectionTitle, toDiscordLocale, useI18n } from "@shared";
 import { memo, useMemo, useState } from "react";
@@ -18,7 +20,14 @@ import RollDisplayFields, { templateError } from "./RollDisplayFields";
 const PREVIEW_DICE = ["1d20+3>=10", "2d6+1"];
 const PREVIEW_USER = "0".repeat(18);
 const headerSx = { alignItems: "center", justifyContent: "space-between" } as const;
-const previewSx = { p: 2, bgcolor: "action.hover" } as const;
+const previewSx = { p: 2, bgcolor: "var(--bg-default)" } as const;
+const layoutSx = {
+	display: "grid",
+	gap: 3,
+	alignItems: "start",
+	gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) 380px" },
+} as const;
+const previewColumnSx = { position: { lg: "sticky" }, top: { lg: 16 } } as const;
 
 interface Props {
 	control: Control<ApiGuildData>;
@@ -30,6 +39,7 @@ function RollDisplay({ control }: Props) {
 	const disableCompare = useWatch({ control, name: "disableCompare" });
 	const timestamp = useWatch({ control, name: "timestamp" });
 	const [seed, setSeed] = useState(0);
+	const sideBySide = useMediaQuery(useTheme().breakpoints.up("lg"));
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `seed` re-rolls the preview
 	const rolls = useMemo(
@@ -59,56 +69,61 @@ function RollDisplay({ control }: Props) {
 	return (
 		<>
 			<SectionTitle>{t("config.sections.rollDisplay")}</SectionTitle>
-			<Stack spacing={2}>
-				<Box>
+			<Box sx={layoutSx}>
+				<Stack spacing={2}>
+					<Box>
+						<Controller
+							name="timestamp"
+							control={control}
+							render={({ field }) => (
+								<FormControlLabel
+									control={
+										<Switch
+											checked={!!field.value}
+											onChange={(e) => field.onChange(e.target.checked)}
+										/>
+									}
+									label={t("config.fields.timestamp")}
+								/>
+							)}
+						/>
+					</Box>
+					<Box>
+						<Controller
+							name="disableCompare"
+							control={control}
+							render={({ field }) => (
+								<FormControlLabel
+									control={
+										<Switch
+											checked={!!field.value}
+											onChange={(e) => field.onChange(e.target.checked || false)}
+										/>
+									}
+									label={t("config.fields.disableCompare")}
+								/>
+							)}
+						/>
+					</Box>
 					<Controller
-						name="timestamp"
+						name="rollDisplay"
 						control={control}
+						rules={{
+							validate: (value) => {
+								const error = value?.advanced && templateError(value.template);
+								return !error || t(error);
+							},
+						}}
 						render={({ field }) => (
-							<FormControlLabel
-								control={
-									<Switch
-										checked={!!field.value}
-										onChange={(e) => field.onChange(e.target.checked)}
-									/>
-								}
-								label={t("config.fields.timestamp")}
+							<RollDisplayFields
+								value={field.value}
+								onChange={field.onChange}
+								compact={sideBySide}
 							/>
 						)}
 					/>
-				</Box>
-				<Box>
-					<Controller
-						name="disableCompare"
-						control={control}
-						render={({ field }) => (
-							<FormControlLabel
-								control={
-									<Switch
-										checked={!!field.value}
-										onChange={(e) => field.onChange(e.target.checked || false)}
-									/>
-								}
-								label={t("config.fields.disableCompare")}
-							/>
-						)}
-					/>
-				</Box>
-				<Controller
-					name="rollDisplay"
-					control={control}
-					rules={{
-						validate: (value) => {
-							const error = value?.advanced && templateError(value.template);
-							return !error || t(error);
-						},
-					}}
-					render={({ field }) => (
-						<RollDisplayFields value={field.value} onChange={field.onChange} />
-					)}
-				/>
-
-				<Box>
+				</Stack>
+				<Box sx={previewColumnSx}>
 					<Stack direction="row" sx={headerSx}>
 						<Typography variant="subtitle2">{t("config.rollDisplay.preview")}</Typography>
 						<Button
@@ -126,7 +141,7 @@ function RollDisplay({ control }: Props) {
 						/>
 					</Paper>
 				</Box>
-			</Stack>
+			</Box>
 		</>
 	);
 }

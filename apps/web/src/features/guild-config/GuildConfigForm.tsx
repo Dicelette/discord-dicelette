@@ -2,6 +2,7 @@ import type { ApiGuildData } from "@dicelette/types";
 import { Box, Paper, Stack } from "@mui/material";
 import { ConfigFormFooter, useConfigForm, useI18n } from "@shared";
 import { useCallback, useMemo } from "react";
+import { FormAccordion } from "../user-config/ui/atoms";
 import Links from "../user-config/ui/sections/Links";
 import { DEFAULT_TEMPLATE } from "../user-config/utils";
 import { useGuildConfig } from "./context";
@@ -17,7 +18,6 @@ import {
 } from "./ui";
 
 const paperSx = { p: 3 } as const;
-const linksPaperSx = { p: 0 } as const;
 
 /** `server`: server settings; `display`: roll results (threads, display, pity, hidden rolls). */
 export default function GuildConfigForm({
@@ -67,16 +67,6 @@ export default function GuildConfigForm({
 					{page === "display" ? (
 						<>
 							<Paper sx={paperSx}>
-								<DiceBehaviour control={control} />
-							</Paper>
-							<Paper sx={paperSx}>
-								<HiddenRolls
-									control={control}
-									textChannels={textChannels}
-									allChannels={channels}
-								/>
-							</Paper>
-							<Paper sx={paperSx}>
 								<Results
 									control={control}
 									textChannels={textChannels}
@@ -86,9 +76,17 @@ export default function GuildConfigForm({
 							<Paper sx={paperSx}>
 								<RollDisplay control={control} />
 							</Paper>
-							<Paper sx={linksPaperSx}>
-								<Links isTemplate={true} state={templateState} />
-							</Paper>
+							<FormAccordion title={t("config.sections.diceBehaviour")}>
+								<DiceBehaviour control={control} />
+							</FormAccordion>
+							<FormAccordion title={t("config.sections.hiddenRolls")}>
+								<HiddenRolls
+									control={control}
+									textChannels={textChannels}
+									allChannels={channels}
+								/>
+							</FormAccordion>
+							<Links isTemplate={true} state={templateState} />
 						</>
 					) : (
 						<>
