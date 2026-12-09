@@ -1,10 +1,10 @@
 import type { ApiGuildData } from "@dicelette/types";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm, useFormState } from "react-hook-form";
 import type { Channel } from "../types";
 
 export function useConfigForm(config: ApiGuildData, channels: Channel[]) {
-	const { control, handleSubmit, reset, watch, setValue } = useForm<ApiGuildData>({
+	const { control, handleSubmit, reset } = useForm<ApiGuildData>({
 		defaultValues: config,
 	});
 
@@ -22,18 +22,6 @@ export function useConfigForm(config: ApiGuildData, channels: Channel[]) {
 		window.addEventListener("beforeunload", handler);
 		return () => window.removeEventListener("beforeunload", handler);
 	}, [isDirty]);
-
-	const isFirstRender = useRef(true);
-	const disableThread = watch("disableThread");
-	useEffect(() => {
-		if (isFirstRender.current) {
-			isFirstRender.current = false;
-			return;
-		}
-		if (disableThread) {
-			setValue("rollChannel", "", { shouldDirty: true });
-		}
-	}, [disableThread, setValue]);
 
 	const textChannels = useMemo(() => channels.filter((c) => c.type === 0), [channels]);
 
