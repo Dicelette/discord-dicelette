@@ -71,40 +71,6 @@ function RollDisplay({ control }: Props) {
 			<SectionTitle>{t("config.sections.rollDisplay")}</SectionTitle>
 			<Box sx={layoutSx}>
 				<Stack spacing={2}>
-					<Box>
-						<Controller
-							name="timestamp"
-							control={control}
-							render={({ field }) => (
-								<FormControlLabel
-									control={
-										<Switch
-											checked={!!field.value}
-											onChange={(e) => field.onChange(e.target.checked)}
-										/>
-									}
-									label={t("config.fields.timestamp")}
-								/>
-							)}
-						/>
-					</Box>
-					<Box>
-						<Controller
-							name="disableCompare"
-							control={control}
-							render={({ field }) => (
-								<FormControlLabel
-									control={
-										<Switch
-											checked={!!field.value}
-											onChange={(e) => field.onChange(e.target.checked || false)}
-										/>
-									}
-									label={t("config.fields.disableCompare")}
-								/>
-							)}
-						/>
-					</Box>
 					<Controller
 						name="rollDisplay"
 						control={control}
@@ -118,6 +84,41 @@ function RollDisplay({ control }: Props) {
 							<RollDisplayFields
 								value={field.value}
 								onChange={field.onChange}
+								hideLabels={!!disableCompare}
+								toggles={
+									<>
+										<Controller
+											name="timestamp"
+											control={control}
+											render={({ field }) => (
+												<FormControlLabel
+													control={
+														<Switch
+															checked={!!field.value}
+															onChange={(e) => field.onChange(e.target.checked)}
+														/>
+													}
+													label={t("config.fields.timestamp")}
+												/>
+											)}
+										/>
+										<Controller
+											name="disableCompare"
+											control={control}
+											render={({ field }) => (
+												<FormControlLabel
+													control={
+														<Switch
+															checked={!!field.value}
+															onChange={(e) => field.onChange(e.target.checked)}
+														/>
+													}
+													label={t("config.fields.disableCompare")}
+												/>
+											)}
+										/>
+									</>
+								}
 								compact={sideBySide}
 							/>
 						)}

@@ -401,13 +401,14 @@ export default function ConfigPanel({
 			{section(
 				"display",
 				<>
-					{switchRow(t("playground.options.timestamp"), timestamp, (v) =>
-						update("timestamp", v)
-					)}
 					<RollDisplayFields
 						compact
 						value={rollDisplay}
 						onChange={(value) => update("rollDisplay", value)}
+						hideLabels={disableCompare}
+						toggles={switchRow(t("playground.options.timestamp"), timestamp, (v) =>
+							update("timestamp", v)
+						)}
 					/>
 					<Divider />
 					<Typography variant="subtitle2" sx={{ color: "text.secondary" }}>

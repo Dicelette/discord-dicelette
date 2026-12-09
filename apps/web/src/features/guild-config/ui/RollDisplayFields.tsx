@@ -11,6 +11,7 @@ import {
 	Typography,
 } from "@mui/material";
 import { useI18n } from "@shared";
+import type { ReactNode } from "react";
 import TemplateVariablesHelp from "./TemplateVariablesHelp";
 
 const TOGGLES = ["hideNotation", "hideDetails", "hideHeaderCompare"] as const;
@@ -40,10 +41,20 @@ interface Props {
 	onChange: (value: RollDisplay) => void;
 	/** One column, for narrow panels. */
 	compact?: boolean;
+	/** Verdict words are useless when the success/failure comparison is disabled. */
+	hideLabels?: boolean;
+	/** Extra switches shown first in the toggles group. */
+	toggles?: ReactNode;
 }
 
 /** Roll display settings shared by the dashboard and the playground. */
-export default function RollDisplayFields({ value = {}, onChange, compact }: Props) {
+export default function RollDisplayFields({
+	value = {},
+	onChange,
+	compact,
+	hideLabels,
+	toggles,
+}: Props) {
 	const { t } = useI18n();
 	const advanced = !!value.advanced;
 	const set = <K extends keyof RollDisplay>(key: K, v: RollDisplay[K]) =>
@@ -52,38 +63,59 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 	const error = advanced ? templateError(value.template) : undefined;
 	const noVerdict = !error && templateIssues(value.template).verdict;
 
+	const toggle = (key: (typeof TOGGLES)[number] | "hideReplyMention") => (
+		<FormControlLabel
+			key={key}
+			control={
+				<Switch checked={!!value[key]} onChange={(e) => set(key, e.target.checked)} />
+			}
+			label={t(`config.rollDisplay.${key}`)}
+		/>
+	);
+
 	return (
 		<>
-			<div className={grid("md:grid-cols-2 gap-4")}>
-				{(Object.keys(LABELS) as VerdictLabel[]).map((key) => (
-					<TextField
-						key={key}
-						size="small"
-						label={t(`config.rollDisplay.labels.${key}`)}
-						placeholder={t(LABELS[key])}
-						value={value.labels?.[key] ?? ""}
-						slotProps={{ htmlInput: { maxLength: 64 } }}
-						onChange={(e) => set("labels", { ...value.labels, [key]: e.target.value })}
-					/>
-				))}
+			{!hideLabels && (
+				<div className={grid("md:grid-cols-2 gap-4")}>
+					{(Object.keys(LABELS) as VerdictLabel[]).map((key) => (
+						<TextField
+							key={key}
+							size="small"
+							label={t(`config.rollDisplay.labels.${key}`)}
+							placeholder={t(LABELS[key])}
+							value={value.labels?.[key] ?? ""}
+							slotProps={{ htmlInput: { maxLength: 64 } }}
+							onChange={(e) => set("labels", { ...value.labels, [key]: e.target.value })}
+						/>
+					))}
+				</div>
+			)}
+
+			<div className={grid("md:grid-cols-2")}>
+				{toggles}
+				{!advanced && TOGGLES.map(toggle)}
+				{toggle("hideReplyMention")}
+				<FormControlLabel
+					control={
+						<Switch
+							checked={advanced}
+							onChange={(e) =>
+								onChange({
+									...value,
+									advanced: e.target.checked,
+									template: value.template?.trim()
+										? value.template
+										: defaultTemplate(value),
+								})
+							}
+						/>
+					}
+					label={t("config.rollDisplay.advanced")}
+				/>
 			</div>
 
 			{!advanced && (
 				<>
-					<div className={grid("md:grid-cols-3")}>
-						{TOGGLES.map((key) => (
-							<FormControlLabel
-								key={key}
-								control={
-									<Switch
-										checked={!!value[key]}
-										onChange={(e) => set(key, e.target.checked)}
-									/>
-								}
-								label={t(`config.rollDisplay.${key}`)}
-							/>
-						))}
-					</div>
 					<Typography variant="subtitle2">{t("config.rollDisplay.header")}</Typography>
 					<div className={grid("md:grid-cols-2 gap-4")}>
 						{(Object.keys(CHOICES) as (keyof typeof CHOICES)[]).map((key) => (
@@ -105,37 +137,9 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 					</div>
 				</>
 			)}
-			<Box>
-				<FormControlLabel
-					control={
-						<Switch
-							checked={!!value.hideReplyMention}
-							onChange={(e) => set("hideReplyMention", e.target.checked)}
-						/>
-					}
-					label={t("config.rollDisplay.hideReplyMention")}
-				/>
-			</Box>
 
-			<Box>
-				<FormControlLabel
-					control={
-						<Switch
-							checked={advanced}
-							onChange={(e) =>
-								onChange({
-									...value,
-									advanced: e.target.checked,
-									template: value.template?.trim()
-										? value.template
-										: defaultTemplate(value),
-								})
-							}
-						/>
-					}
-					label={t("config.rollDisplay.advanced")}
-				/>
-				{advanced && (
+			{advanced && (
+				<Box>
 					<TextField
 						fullWidth
 						multiline
@@ -157,8 +161,6 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 						}}
 						onChange={(e) => set("template", e.target.value)}
 					/>
-				)}
-				{advanced && (
 					<Button
 						size="small"
 						startIcon={<RestartAlt />}
@@ -166,8 +168,8 @@ export default function RollDisplayFields({ value = {}, onChange, compact }: Pro
 					>
 						{t("config.rollDisplay.resetTemplate")}
 					</Button>
-				)}
-			</Box>
+				</Box>
+			)}
 		</>
 	);
 }
