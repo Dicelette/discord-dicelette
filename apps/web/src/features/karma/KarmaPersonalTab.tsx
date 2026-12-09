@@ -43,13 +43,7 @@ export default function KarmaPersonalTab({
 
 	return (
 		<Box>
-			<KarmaResetPanel
-				guildId={guildId}
-				isAdmin={isAdmin}
-				users={overview.users}
-				onReset={onReset}
-			/>
-			<Box sx={{ mb: 3 }}>
+			<Box>
 				{overview.me ? (
 					<KarmaCountCard
 						displayName={currentUserName}
@@ -64,6 +58,12 @@ export default function KarmaPersonalTab({
 					</Typography>
 				)}
 			</Box>
+			<KarmaResetPanel
+				guildId={guildId}
+				isAdmin={isAdmin}
+				users={overview.users}
+				onReset={onReset}
+			/>
 		</Box>
 	);
 }

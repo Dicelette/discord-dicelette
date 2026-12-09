@@ -5,19 +5,12 @@ import KarmaServerStats from "./ui/KarmaServerStats";
 
 interface Props {
 	guildId: string;
-	currentUserId: string;
 	overview: ApiKarmaOverview | null;
 	loading: boolean;
 	error: string | null;
 }
 
-export default function KarmaServerTab({
-	guildId,
-	currentUserId,
-	overview,
-	loading,
-	error,
-}: Props) {
+export default function KarmaServerTab({ guildId, overview, loading, error }: Props) {
 	if (loading) {
 		return (
 			<Box sx={{ display: "flex", justifyContent: "center", p: 6 }}>
