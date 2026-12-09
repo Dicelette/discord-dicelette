@@ -14,9 +14,8 @@ import {
 import { Tune } from "@mui/icons-material";
 import { Box, Button, Stack, Typography } from "@mui/material";
 import {
+	AppTopBar,
 	DocsButton,
-	LanguageSelect,
-	ThemeToggleButton,
 	toDiscordLocale,
 	useI18n,
 	useLocalStorageState,
@@ -36,7 +35,7 @@ import DashboardButton from "./DashboardButton.tsx";
 import NotationBar from "./NotationBar";
 import ResultPanel from "./ResultPanel";
 import RollHistory from "./RollHistory";
-import { pageSx, toolbarBoxSx, topBarSx } from "./styles";
+import { pageSx } from "./styles";
 import type { HistoryEntry } from "./types";
 import { buildCustomCriticals, buildStats, parseNumber, withStat } from "./utils";
 
@@ -281,29 +280,24 @@ export default function Playground() {
 			<meta property="og:title" content={title} />
 			<meta name="twitter:title" content={title} />
 			<meta property="og:description" content={description} />
-			<Box sx={pageSx}>
-				<Box sx={topBarSx}>
-					<Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-						<img
-							src="/logo.png"
-							alt="Dicelette"
-							style={{ height: 36, width: 36, objectFit: "contain" }}
-						/>
-						<Box>
-							<Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-								{t("playground.title")}
-							</Typography>
-							<Typography variant="body2" sx={{ color: "text.secondary" }}>
-								{t("playground.subtitle")}
-							</Typography>
-						</Box>
-					</Box>
-					<Box sx={toolbarBoxSx}>
+			<AppTopBar
+				logoHref="/playground"
+				title={t("playground.title")}
+				leadingNav={
+					<>
+						<DocsButton />
 						<DashboardButton />
-						<DocsButton color="default" />
-						<ThemeToggleButton color="default" />
-						<LanguageSelect />
-					</Box>
+					</>
+				}
+			/>
+			<Box sx={pageSx}>
+				<Box sx={{ py: 3 }}>
+					<Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
+						{t("playground.title")}
+					</Typography>
+					<Typography variant="body2" sx={{ color: "text.secondary" }}>
+						{t("playground.subtitle")}
+					</Typography>
 				</Box>
 				<Stack spacing={2}>
 					<NotationBar expression={expression} onChange={setExpression} onRoll={doRoll} />

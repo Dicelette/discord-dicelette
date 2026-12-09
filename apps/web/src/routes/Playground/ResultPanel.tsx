@@ -1,10 +1,10 @@
 import type { RollSummary } from "@dicelette/core";
 import { Check, ContentCopy, InfoOutlined } from "@mui/icons-material";
 import { Box, IconButton, Paper, Tab, Tabs, Tooltip, Typography } from "@mui/material";
-import { DiscordMarkdown, useI18n } from "@shared";
+import { DiscordMarkdown, SectionTitle, useI18n } from "@shared";
 import { useState } from "react";
 import { FAKE_SAVE_CHANNEL } from "./constants";
-import { boxBaseSx, codeBoxSx, panelHeaderSx, paperSx, statCellSx } from "./styles";
+import { boxBaseSx, codeBoxSx, paperSx, statCellSx } from "./styles";
 
 type TabKey = "preview" | "markdown";
 
@@ -41,23 +41,26 @@ export default function ResultPanel({ output, error, summary, mentions }: Props)
 	);
 
 	return (
-		<Paper variant="outlined" sx={paperSx}>
-			<Box sx={panelHeaderSx}>
-				<Typography variant="h6">{t("playground.resultTitle")}</Typography>
-				<Tooltip
-					title={t(copied ? "playground.result.copied" : "playground.result.copy")}
-				>
-					<span>
-						<IconButton size="small" onClick={handleCopy} disabled={!copyText}>
-							{copied ? (
-								<Check fontSize="small" color="success" />
-							) : (
-								<ContentCopy fontSize="small" />
-							)}
-						</IconButton>
-					</span>
-				</Tooltip>
-			</Box>
+		<Paper sx={paperSx}>
+			<SectionTitle
+				action={
+					<Tooltip
+						title={t(copied ? "playground.result.copied" : "playground.result.copy")}
+					>
+						<span>
+							<IconButton size="small" onClick={handleCopy} disabled={!copyText}>
+								{copied ? (
+									<Check fontSize="small" color="success" />
+								) : (
+									<ContentCopy fontSize="small" />
+								)}
+							</IconButton>
+						</span>
+					</Tooltip>
+				}
+			>
+				{t("playground.resultTitle")}
+			</SectionTitle>
 			<Tabs
 				value={tab}
 				onChange={(_, v: TabKey) => setTab(v)}

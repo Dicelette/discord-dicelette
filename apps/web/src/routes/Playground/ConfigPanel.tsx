@@ -12,7 +12,6 @@ import {
 	FormControlLabel,
 	IconButton,
 	MenuItem,
-	Paper,
 	Stack,
 	Switch,
 	TextField,
@@ -30,7 +29,7 @@ import {
 import RollDisplayFields from "../../features/guild-config/ui/RollDisplayFields";
 import { AttributeRow } from "../../features/user-config";
 import { DEFAULT_OPTIONS, SORT_OPTIONS } from "./constants";
-import { accordionSx, panelHeaderSx, summaryTitleSx } from "./styles";
+import { summarySx, summaryTitleSx } from "./styles";
 import type { CustomCriticalEntry, PlaygroundOptions, SectionKey } from "./types";
 import { newCustomCritical, withStat } from "./utils";
 
@@ -130,11 +129,8 @@ export default function ConfigPanel({
 			expanded={open[key]}
 			onChange={(_, v) => setOptions((o) => ({ ...o, open: { ...o.open, [key]: v } }))}
 			disableGutters
-			elevation={0}
-			square
-			sx={accordionSx}
 		>
-			<AccordionSummary expandIcon={<ExpandMore />}>
+			<AccordionSummary expandIcon={<ExpandMore />} sx={summarySx}>
 				<Typography sx={summaryTitleSx}>{t(`playground.sections.${key}`)}</Typography>
 			</AccordionSummary>
 			<AccordionDetails>
@@ -151,9 +147,18 @@ export default function ConfigPanel({
 	);
 
 	return (
-		<Paper variant="outlined" sx={{ overflow: "hidden" }}>
-			<Box sx={{ ...panelHeaderSx, px: 2, pt: 2, pb: 1, mb: 0 }}>
-				<Typography variant="h6">{t("playground.config.title")}</Typography>
+		<Stack spacing={1.5}>
+			<Box
+				sx={{
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					minHeight: 40,
+				}}
+			>
+				<Typography variant="subtitle1" sx={summaryTitleSx}>
+					{t("playground.config.title")}
+				</Typography>
 				<Button
 					size="small"
 					color="inherit"
@@ -430,6 +435,6 @@ export default function ConfigPanel({
 					)}
 				</>
 			)}
-		</Paper>
+		</Stack>
 	);
 }

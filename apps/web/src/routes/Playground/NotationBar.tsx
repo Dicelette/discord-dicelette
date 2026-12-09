@@ -30,7 +30,7 @@ export default function NotationBar({ expression, onChange, onRoll }: Props) {
 	};
 
 	return (
-		<Paper variant="outlined" sx={paperSx}>
+		<Paper sx={paperSx}>
 			<Box
 				sx={{
 					display: "flex",
