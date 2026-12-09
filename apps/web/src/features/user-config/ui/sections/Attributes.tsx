@@ -1,19 +1,12 @@
-import { Add, FileDownload, FileUpload } from "@mui/icons-material";
-import {
-	Alert,
-	Box,
-	Button,
-	CircularProgress,
-	TextField,
-	Tooltip,
-	Typography,
-} from "@mui/material";
+import { FileDownload, FileUpload } from "@mui/icons-material";
+import { Alert, Box, Button, TextField, Tooltip, Typography } from "@mui/material";
 import { resolveFormulaHint, useI18n } from "@shared";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { List, type RowComponentProps } from "react-window";
 import type { AttributeSectionProps } from "../../types.ts";
 import { exportJson } from "../../utils.ts";
 import { AttributeRow, FormAccordion } from "../atoms";
+import AddEntryButton from "./AddEntryButton.tsx";
 import { useAutoScrollToNewItem, useListStyle } from "./hooks";
 import {
 	actionsBoxSx,
@@ -252,14 +245,11 @@ function Attributes({ state }: AttributeSectionProps) {
 						onKeyDown={(e) => e.key === "Enter" && onAdd()}
 					/>
 				</Tooltip>
-				<Button
-					variant="outlined"
-					startIcon={adding ? <CircularProgress size={16} /> : <Add />}
+				<AddEntryButton
+					adding={adding}
+					disabled={!newName.trim() || newValue === ""}
 					onClick={onAdd}
-					disabled={adding || !newName.trim() || newValue === ""}
-				>
-					{t("common.add")}
-				</Button>
+				/>
 			</Box>
 			{addError && (
 				<Alert
