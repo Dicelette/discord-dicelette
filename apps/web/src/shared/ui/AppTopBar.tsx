@@ -5,13 +5,12 @@ import { useI18n } from "../i18n";
 import LanguageSelect from "./LanguageSelect";
 import ThemeToggleButton from "./ThemeToggleButton";
 
-const appBarSx = {
-	bgcolor: "background.paper",
-	color: "text.primary",
-	borderBottom: 1,
-	borderColor: "divider",
+const appBarSx = { borderBottom: "1px solid rgba(255,255,255,0.08)" } as const;
+const toolbarSx = {
+	gap: { xs: 0.5, sm: 2 },
+	flexWrap: "nowrap",
+	backgroundColor: "var(--appbar-bg)",
 } as const;
-const toolbarSx = { gap: { xs: 0.5, sm: 2 }, flexWrap: "nowrap" } as const;
 const logoButtonSx = { textTransform: "none", gap: 1, flexGrow: 0, minWidth: 0 } as const;
 const appTitleSx = { fontWeight: 700, display: { xs: "none", sm: "block" } } as const;
 const spacerSx = { flexGrow: 1 } as const;
@@ -22,6 +21,13 @@ const navBoxSx = {
 	gap: { xs: 0.5, sm: 1 },
 	flexWrap: "nowrap",
 	width: "auto",
+} as const;
+const languageSelectSx = {
+	color: "inherit",
+	"& .MuiOutlinedInput-notchedOutline": {
+		borderColor: "rgba(255,255,255,0.2)",
+	},
+	"& .MuiSvgIcon-root": { color: "inherit" },
 } as const;
 
 interface Props {
@@ -57,7 +63,7 @@ export default function AppTopBar({ logoHref = "/", leadingNav, trailingNav }: P
 				<Box sx={navBoxSx}>
 					{leadingNav}
 					<ThemeToggleButton />
-					<LanguageSelect />
+					<LanguageSelect sx={languageSelectSx} />
 					{trailingNav}
 				</Box>
 			</Toolbar>

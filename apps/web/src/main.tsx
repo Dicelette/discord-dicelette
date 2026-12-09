@@ -45,15 +45,6 @@ const theme = createTheme({
 	components: {
 		MuiButton: { styleOverrides: { root: { textTransform: "none" } } },
 		MuiTab: { styleOverrides: { root: { textTransform: "none" } } },
-		MuiPaper: {
-			styleOverrides: {
-				// Flat bordered cards; menus and dialogs keep their higher elevation shadow.
-				elevation1: ({ theme }) => ({
-					boxShadow: "none",
-					border: `1px solid ${theme.vars?.palette.divider ?? theme.palette.divider}`,
-				}),
-			},
-		},
 		MuiAccordion: {
 			styleOverrides: {
 				root: ({ theme }) => ({
