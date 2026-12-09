@@ -5,6 +5,7 @@ import {
 	includeDiceType,
 	type SortOrder,
 	type StatisticalTemplate,
+	TEMPLATE_DOLLAR,
 	verifyStatMatcherPattern,
 } from "@dicelette/core";
 import {
@@ -324,7 +325,7 @@ export async function rollStatistique(
 		});
 		return;
 	}
-	if (template.diceType?.includes("$") && !statistic) {
+	if (hasTemplateDollar(template.diceType) && !statistic) {
 		await interaction.botReply({
 			content: ul("error.stats.shouldSelect"),
 			flags: Djs.MessageFlags.Ephemeral,
@@ -342,7 +343,7 @@ export async function rollStatistique(
 	} = rollOpts;
 	const threshold = thresholdOpt;
 	let userStat: undefined | number;
-	if (statistic && standardizedStatistic && dice?.includes("$")) {
+	if (statistic && standardizedStatistic && hasTemplateDollar(dice)) {
 		const res = getRightValue(
 			userStatistique,
 			standardizedStatistic,
@@ -357,7 +358,7 @@ export async function rollStatistique(
 		standardizedStatistic = res.standardizedStatistic;
 		userStat = res.userStat;
 
-		dice = dice.replaceAll("$", userStat.toString());
+		dice = dice.replaceAll(TEMPLATE_DOLLAR, userStat.toString());
 	}
 	if (!dice) {
 		await interaction.botReply({
@@ -481,4 +482,9 @@ export async function getCritical(
 		criticalsFromDice,
 		serverData: diceMatches ? serverData : undefined,
 	};
+}
+
+/** The template `$` (the rolled stat), not a `$stat` or a library `$$value`. */
+function hasTemplateDollar(dice?: string): dice is string {
+	return !!dice && dice.search(TEMPLATE_DOLLAR) >= 0;
 }
