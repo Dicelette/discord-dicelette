@@ -508,6 +508,7 @@
 		"value": "Value"
 	},
 	"userConfig": {
+		"serverOnly": "Only works on servers with the bot.",
 		"addInvalidAttr": "Attribute \"{name}\" is invalid (value must be a number or a valid formula).",
 		"addInvalidDice": "Dice expression \"{name}\" is invalid.",
 		"alreadyExists": "Name \"{name}\" already exists.",

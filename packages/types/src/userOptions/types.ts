@@ -11,6 +11,8 @@ type OptionBase = {
 	 */
 	slash?: true | SlashOverrides;
 	context?: "male" | "female";
+	/** Only works on servers with the bot (it reads the players' messages). */
+	serverOnly?: true;
 };
 
 type StringOption = OptionBase & {

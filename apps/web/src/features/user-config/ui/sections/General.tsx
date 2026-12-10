@@ -32,7 +32,7 @@ function General({ state }: { state: GeneralState }) {
 					const helperKey = def.helperLink
 						? `userConfig.${key}.helper`
 						: `userSettings.${key}.description`;
-					const helper = def.helperLink ? (
+					const description = def.helperLink ? (
 						<TransWithLink
 							i18nKey={helperKey}
 							href={def.helperLink.href}
@@ -40,6 +40,13 @@ function General({ state }: { state: GeneralState }) {
 						/>
 					) : (
 						t(helperKey)
+					);
+					const helper = def.serverOnly ? (
+						<>
+							{description} {t("userConfig.serverOnly")}
+						</>
+					) : (
+						description
 					);
 					return (
 						<TextField

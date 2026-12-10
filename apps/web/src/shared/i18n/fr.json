@@ -508,6 +508,7 @@
 		"value": "Valeur"
 	},
 	"userConfig": {
+		"serverOnly": "Ne fonctionne que sur les serveurs qui ont le bot.",
 		"addInvalidAttr": "Attribut « {name} » invalide (la valeur doit être un nombre ou une formule valide).",
 		"addInvalidDice": "Expression de dés « {name} » invalide.",
 		"alreadyExists": "Le nom « {name} » existe déjà.",

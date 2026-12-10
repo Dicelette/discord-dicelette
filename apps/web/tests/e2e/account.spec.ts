@@ -60,6 +60,7 @@ test("les paramètres joueur du compte s'enregistrent", async ({ page }) => {
 	await expect(page.getByText(fr.userConfig.sections.attributes)).toBeVisible();
 	await expect(page.getByText(fr.userConfig.sections.template)).toHaveCount(0);
 	await expect(page.getByLabel(fr.config.fields.sortOrder)).toHaveCount(0);
+	await expect(page.getByText(fr.userConfig.serverOnly)).toBeVisible();
 
 	await page.getByLabel(fr.userConfig.customFormula.label).fill("$*2");
 	await page.getByRole("button", { name: fr.common.save }).click();
