@@ -94,12 +94,14 @@ export default {
 
 		// Special case: shared dice notation with & and ; (multi-roll formula)
 		if (dice.includes("&") && dice.includes(";")) {
-			if (userComments) {
-				if (!dice.includes("#")) dice = `${dice} # ${userComments}`;
-				else dice = `${dice} ${userComments}`;
-			}
-			const hashIndex = dice.indexOf("#");
-			if (hashIndex !== -1) {
+			// A `#` glued to the dice is a matching-set size (`cs#2`), not a comment
+			const commentStart = /\s#/;
+			if (userComments)
+				dice = commentStart.test(dice)
+					? `${dice} ${userComments}`
+					: `${dice} # ${userComments}`;
+			const hashIndex = dice.search(commentStart) + 1;
+			if (hashIndex) {
 				const before = dice.slice(0, hashIndex).trimEnd();
 				const after = dice.slice(hashIndex);
 				dice = `${withStats(before, attributes, variables)} ${after}`.trim();
