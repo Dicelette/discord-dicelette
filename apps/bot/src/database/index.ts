@@ -79,3 +79,15 @@ export function mergeAttribute(
 		: {};
 	return Object.assign({}, normalizedAttributes, normalizedCharaStats);
 }
+
+/** Account attributes as roll stats, used outside servers. */
+export function accountUserData(client: EClient, userId: string): UserData | undefined {
+	const resolved = resolveUserAttributes(client.userPreferences.get(userId)?.attributes);
+	if (!resolved.ok || !resolved.value || Object.keys(resolved.value).length === 0)
+		return undefined;
+	return {
+		displayStats: Object.keys(resolved.value),
+		stats: uniformizeRecords(resolved.value) as Record<string, number>,
+		template: {},
+	};
+}

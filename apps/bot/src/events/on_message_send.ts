@@ -1,6 +1,11 @@
 import type { EClient } from "@dicelette/client";
 import { DiceTypeError, REMOVER_PATTERN } from "@dicelette/core";
-import { fetchChannel, getGuildContext, resolveCustomFormula } from "@dicelette/helpers";
+import {
+	fetchChannel,
+	getGuildContext,
+	getUserSettings,
+	resolveCustomFormula,
+} from "@dicelette/helpers";
 import { ln } from "@dicelette/localization";
 import {
 	applySemiDirectCustomFormula,
@@ -93,7 +98,7 @@ export default (client: EClient): void => {
 			const pity = triggerPity(pityThreshold, pityNb);
 			const disableCompare = guildSettings?.disableCompare || undefined;
 			const sortOrder = guildSettings?.sortOrder || undefined;
-			const userSettingsData = client.userSettings.get(message.guild.id, author.id);
+			const userSettingsData = getUserSettings(client, message.guild.id, author.id);
 			const customFormula = resolveCustomFormula(guildSettings, userSettingsData) ?? "$";
 			// Free-text rolls have no "expression" option, so getExpression() is called with a hardcoded "0".
 			content = getExpression(content, "0").dice;

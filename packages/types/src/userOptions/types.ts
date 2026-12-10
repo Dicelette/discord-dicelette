@@ -62,8 +62,8 @@ export type ParsedUserOption =
 	| { ok: true; value: string | boolean | undefined }
 	| { ok: false; error: string };
 
-export type UserOptionStore = {
-	set(guildId: string, value: string | boolean, path: string): unknown;
-	has(guildId: string, path: string): boolean;
-	delete(guildId: string, path: string): unknown;
+export type UserOptionStore<P extends string = string> = {
+	set(id: string, value: unknown, path: P): unknown;
+	has(id: string, path: P): boolean;
+	delete(id: string, path: P): unknown;
 };

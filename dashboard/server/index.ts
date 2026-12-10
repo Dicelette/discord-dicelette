@@ -4,6 +4,7 @@ import cors from "cors";
 import type { NextFunction, Request, Response } from "express";
 import express from "express";
 import jwt from "jsonwebtoken";
+import { createAccountRouter } from "./account";
 import { AUTH_COOKIE, createAuthRouter } from "./auth";
 import type { JwtPayload } from "./express";
 import { createGuildRouter } from "./guilds";
@@ -150,6 +151,7 @@ export function startDashboardServer(deps: DashboardDeps): void {
 			cookieSecure
 		)
 	);
+	app.use("/api/account", makeRateLimit(60, 60_000), createAccountRouter(deps));
 	// Guild routes: 300 req/min per user for reads, 30 req/min for writes — shared across every guild the user
 	// visits (keyed by userId), leaving room for fast browsing. Built once at startup to avoid leaking memory.
 	const guildReadLimit = makeRateLimit(300, 60_000);

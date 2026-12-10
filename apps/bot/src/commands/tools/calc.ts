@@ -12,6 +12,8 @@ import {
 	autoCompleteCharacters,
 	calcOptions,
 	getGuildContext,
+	getSortOrder,
+	getUserSettings,
 	resolveUserAttributes,
 } from "@dicelette/helpers";
 import { ln, t } from "@dicelette/localization";
@@ -173,13 +175,9 @@ export async function calculate(
 
 	let originalFormula = formula;
 	let totalFormula = formula;
-	const sortResult = interaction.guild
-		? client.settings.get(interaction.guildId!, "sortOrder")
-		: undefined;
+	const sortResult = getSortOrder(client, interaction.guildId, interaction.user.id);
 	let attributes = userStatistique?.stats;
-	const userSettings = interaction.guild
-		? client.userSettings.get(interaction.guild.id, interaction.user.id)
-		: undefined;
+	const userSettings = getUserSettings(client, interaction.guildId, interaction.user.id);
 	if (!attributes) {
 		const resolvedAttributes = resolveUserAttributes(userSettings?.attributes);
 		attributes = resolvedAttributes.ok ? resolvedAttributes.value : undefined;

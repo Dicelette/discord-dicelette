@@ -1,7 +1,12 @@
 import "uniformize";
 import type { EClient } from "@dicelette/client";
 import type { SortOrder } from "@dicelette/core";
-import type { GuildData, UserSettingsData } from "@dicelette/types";
+import {
+	type AccountSettings,
+	type GuildData,
+	USER_OPTION_KEYS,
+	type UserSettingsData,
+} from "@dicelette/types";
 
 /** Cached guild context, pre-computed to avoid repeated settings lookups. */
 export interface GuildContext {
@@ -46,6 +51,36 @@ export function getUserSnippets(
 	return client.userSettings.get(guildId, userId)?.snippets ?? {};
 }
 
+/**
+ * User settings of a guild, with the account options as defaults.
+ * Outside servers, the account settings.
+ */
+export function getUserSettings(
+	client: EClient,
+	guildId: string | null | undefined,
+	userId: string
+): Partial<UserSettingsData> & AccountSettings {
+	const account = client.userPreferences.get(userId) ?? {};
+	if (!guildId) return account;
+	const guild = client.userSettings.get(guildId, userId) ?? {};
+	const merged: Partial<UserSettingsData> = { ...guild };
+	for (const key of USER_OPTION_KEYS) {
+		if (merged[key] === undefined && account[key] !== undefined)
+			Object.assign(merged, { [key]: account[key] });
+	}
+	return merged;
+}
+
+/** Guild sort order, or the account one outside servers. */
+export function getSortOrder(
+	client: EClient,
+	guildId: string | null | undefined,
+	userId: string
+): SortOrder | undefined {
+	if (guildId) return client.settings.get(guildId, "sortOrder");
+	return client.userPreferences.get(userId)?.sortOrder;
+}
+
 export function standardizeEquals(a: string, b: string): boolean {
 	return a.standardize() === b.standardize();
 }
@@ -53,7 +88,7 @@ export function standardizeEquals(a: string, b: string): boolean {
 /** Resolves the active custom formula; guild-level takes priority over user-level. */
 export function resolveCustomFormula(
 	guildData?: GuildData | null,
-	userSettings?: UserSettingsData | null
+	userSettings?: Pick<UserSettingsData, "customFormula"> | null
 ): string | undefined {
 	return guildData?.customFormula ?? userSettings?.customFormula;
 }

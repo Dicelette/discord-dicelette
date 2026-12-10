@@ -13,6 +13,8 @@ import {
 	extractRollOptions,
 	getInteractionContext as getLangAndConfig,
 	getSettingsAutoComplete,
+	getSortOrder,
+	getUserSettings,
 	macroOptions,
 	resolveUserAttributes,
 } from "@dicelette/helpers";
@@ -37,23 +39,30 @@ export default {
 	},
 	data: (macroOptions(new Djs.SlashCommandBuilder(), false) as Djs.SlashCommandBuilder)
 		.setNames("common.snippets")
-		.setContexts(Djs.InteractionContextType.Guild)
-		.setIntegrationTypes(Djs.ApplicationIntegrationType.GuildInstall)
+		.setContexts(
+			Djs.InteractionContextType.Guild,
+			Djs.InteractionContextType.BotDM,
+			Djs.InteractionContextType.PrivateChannel
+		)
+		.setIntegrationTypes(
+			Djs.ApplicationIntegrationType.GuildInstall,
+			Djs.ApplicationIntegrationType.UserInstall
+		)
 		.setDescriptions("snippets.description"),
 	async execute(interaction: Djs.ChatInputCommandInteraction, client: EClient) {
 		const { ul } = getLangAndConfig(client, interaction);
 		const userId = interaction.user.id;
-		const guildId = interaction.guild!.id;
+		const guildId = interaction.guild?.id;
 		const optMacro = interaction.options.getString(t("common.name"), true);
 		const macroName = optMacro.standardize();
-		const userSettings = client.userSettings.get(guildId, userId);
+		const userSettings = getUserSettings(client, guildId, userId);
 		const snippets = userSettings?.snippets ?? {};
 		const resolvedAttributes = resolveUserAttributes(userSettings?.attributes);
 		const attributes = resolvedAttributes.ok ? resolvedAttributes.value : undefined;
 		const variables = attributes ? createStatVariables(attributes) : undefined;
 		const { expression, threshold, oppositionVal, comments, customCritical } =
 			extractRollOptions(interaction.options as Djs.CommandInteractionOptionResolver, ul);
-		const sortOrder = client.settings.get(guildId)?.sortOrder;
+		const sortOrder = getSortOrder(client, guildId, userId);
 		const userComments =
 			comments ?? interaction.options.getString(t("common.comments")) ?? undefined;
 		let dice = snippets[macroName];
@@ -123,7 +132,7 @@ export default {
 				client,
 				ul,
 				inlineStatVariables(composed.roll, variables),
-				interaction.guild!,
+				interaction.guild ?? undefined,
 				undefined,
 				diceBasedCriticalsShared,
 				sortOrder
@@ -186,7 +195,7 @@ export default {
 			client,
 			ul,
 			inlineStatVariables(composed.roll, variables),
-			interaction.guild!,
+			interaction.guild ?? undefined,
 			undefined,
 			diceBasedCriticals,
 			sortOrder

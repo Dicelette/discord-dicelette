@@ -3,6 +3,8 @@ import {
 	extractRollOptions,
 	getGuildContext,
 	getInteractionContext as getLangAndConfig,
+	getSortOrder,
+	getUserSettings,
 } from "@dicelette/helpers";
 import { t } from "@dicelette/localization";
 import {
@@ -23,7 +25,12 @@ import {
 	REMOVER_PATTERN,
 } from "@dicelette/core";
 import type { RollOptions, Translation } from "@dicelette/types";
-import { getCharFromText, getUserFromInteraction, resolveStatsNames } from "database";
+import {
+	accountUserData,
+	getCharFromText,
+	getUserFromInteraction,
+	resolveStatsNames,
+} from "database";
 
 export const diceRoll = {
 	data: new Djs.SlashCommandBuilder()
@@ -118,7 +125,7 @@ export async function baseRoll(
 				skipNotFound: true,
 			})
 		: undefined;
-	const userData = data?.userData;
+	const userData = interaction.guild ? data?.userData : accountUserData(client, user.id);
 	let charName = data?.charName ?? firstChara;
 	if (!charName && dice.match(CHARACTER_DETECTION)) {
 		charName = dice.match(CHARACTER_DETECTION)![1];
@@ -131,7 +138,7 @@ export async function baseRoll(
 	let opposition: ComparedValue | undefined;
 	const evaluated = DICE_COMPILED_PATTERNS.TARGET_VALUE.exec(dice);
 	const disableMatch = ctx?.disableCompare;
-	const sortOrder = ctx?.settings.sortOrder;
+	const sortOrder = getSortOrder(client, interaction.guild?.id, user.id);
 	if (!evaluated && !disableMatch) {
 		// Remove the second comparator for opposition rolls (e.g., 1d20>15>20 becomes 1d20>15)
 		const oppositionMatch = extractOpposition(dice);
@@ -174,9 +181,7 @@ export async function baseRoll(
 		undefined,
 		allStatNames,
 		ul,
-		interaction.guild
-			? client.userSettings.get(interaction.guild.id, user.id)?.ignoreNotfound
-			: undefined,
+		getUserSettings(client, interaction.guild?.id, user.id).ignoreNotfound,
 		true
 	);
 	const criticalsFromDice = rollCustomCriticalsFromDice(

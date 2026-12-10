@@ -43,8 +43,17 @@ export function storeUserOption(
 	key: UserOptionKey,
 	value: string | boolean | undefined
 ) {
-	const path = `${userId}.${key}`;
-	if (value !== undefined) store.set(guildId, value, path);
-	// Enmap throws on a path delete when the guild has no entry yet.
-	else if (store.has(guildId, path)) store.delete(guildId, path);
+	storeAt(store, guildId, `${userId}.${key}`, value);
+}
+
+/** Sets `value` at `path` of the entry `id`; `undefined` removes it. */
+export function storeAt<P extends string>(
+	store: UserOptionStore<NoInfer<P>>,
+	id: string,
+	path: P,
+	value: unknown
+) {
+	if (value !== undefined) store.set(id, value, path);
+	// Enmap throws on a path delete when the entry doesn't exist yet.
+	else if (store.has(id, path)) store.delete(id, path);
 }

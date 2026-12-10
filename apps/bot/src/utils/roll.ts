@@ -12,7 +12,9 @@ import {
 	extractRollOptions,
 	getGuildContext,
 	getInteractionContext as getLangAndConfig,
+	getSortOrder,
 	getStatisticOption,
+	getUserSettings,
 	resolveCustomFormula,
 } from "@dicelette/helpers";
 import { t } from "@dicelette/localization";
@@ -32,12 +34,7 @@ import {
 	type Server,
 	skillCustomCritical,
 } from "@dicelette/parse_result";
-import type {
-	RollOptions,
-	Translation,
-	UserData,
-	UserSettingsData,
-} from "@dicelette/types";
+import type { RollOptions, Translation, UserData } from "@dicelette/types";
 import { capitalizeBetweenPunct, DICE_COMPILED_PATTERNS } from "@dicelette/utils";
 import { getRightValue, getTemplate, resolveStatsNames } from "database";
 import * as Djs from "discord.js";
@@ -74,37 +71,33 @@ export async function rollWithInteraction(
 		lang: langToUse,
 		userId: user?.id ?? interaction.user.id,
 	};
+	const guildId = interaction.guild?.id;
+	const sort = getSortOrder(client, guildId, data.userId!);
+	const userSettings = getUserSettings(client, guildId, data.userId!);
 	let pity = false;
-	let sort: SortOrder | undefined;
-	let userSettings: UserSettingsData | undefined;
-	if (interaction.guild) {
-		const pityNb = client.criticalCount.get(interaction.guild.id, data.userId!)
-			?.consecutive?.failure;
-		const pityThreshold = client.settings.get(interaction.guild.id, "pity");
-		pity = triggerPity(pityThreshold, pityNb);
-		sort = client.settings.get(interaction.guild.id, "sortOrder");
-		userSettings = client.userSettings.get(interaction.guild.id, data.userId!);
-
-		const guildData = client.settings.get(interaction.guild.id);
-		// `[expr]` brackets (e.g. from a snippet's `[$stat]`) are only meaningful through applyCustomFormula's `{{...}}` wrapping — left as literal `[...]`, the roll engine reads them as mathjs array syntax instead of a grouped expression.
-		// Fall back to the identity formula "$" so brackets are always normalized, even when no real custom formula is configured.
-		const customFormula = resolveCustomFormula(guildData, userSettings) ?? "$";
-		dice = applyCustomFormula(dice, customFormula);
-		// {cs:...}/{cf:...} blocks are only visible after formula expansion,
-		// so baseRoll could not extract them from the unexpanded dice.
-		const expandedCriticals = rollCustomCriticalsFromDice(
-			dice,
-			ul,
-			undefined,
-			undefined,
-			sort
-		);
-		customCritical = mergeCustomCriticals(
-			customCritical,
-			expandedCriticals,
-			criticalOverrides
-		);
+	if (guildId) {
+		const pityNb = client.criticalCount.get(guildId, data.userId!)?.consecutive?.failure;
+		pity = triggerPity(client.settings.get(guildId, "pity"), pityNb);
 	}
+	const guildData = guildId ? client.settings.get(guildId) : undefined;
+	// `[expr]` brackets (e.g. from a snippet's `[$stat]`) are only meaningful through applyCustomFormula's `{{...}}` wrapping — left as literal `[...]`, the roll engine reads them as mathjs array syntax instead of a grouped expression.
+	// Fall back to the identity formula "$" so brackets are always normalized, even when no real custom formula is configured.
+	const customFormula = resolveCustomFormula(guildData, userSettings) ?? "$";
+	dice = applyCustomFormula(dice, customFormula);
+	// {cs:...}/{cf:...} blocks are only visible after formula expansion,
+	// so baseRoll could not extract them from the unexpanded dice.
+	const expandedCriticals = rollCustomCriticalsFromDice(
+		dice,
+		ul,
+		undefined,
+		undefined,
+		sort
+	);
+	customCritical = mergeCustomCriticals(
+		customCritical,
+		expandedCriticals,
+		criticalOverrides
+	);
 	dice = verifyStatMatcherPattern(dice, userSettings?.ignoreNotfound, variables?.data);
 	const result = getRoll(dice, pity, sort, variables);
 	if (result && comment) result.comment = comment;
@@ -221,7 +214,7 @@ export async function rollMacro(
 		userStatistique.stats,
 		dollarValue?.total,
 		undefined,
-		client.userSettings.get(interaction.guildId!, interaction.user.id)?.ignoreNotfound
+		getUserSettings(client, interaction.guildId, interaction.user.id).ignoreNotfound
 	);
 	dice = expr.dice;
 	const expressionStr = expr.expressionStr;
@@ -374,7 +367,7 @@ export async function rollStatistique(
 		userStatistique.stats,
 		userStatStr,
 		statsNames,
-		client.userSettings.get(interaction.guildId!, interaction.user.id)?.ignoreNotfound
+		getUserSettings(client, interaction.guildId, interaction.user.id).ignoreNotfound
 	);
 	dice = expr.dice;
 	const expressionStr = expr.expressionStr;

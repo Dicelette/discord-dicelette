@@ -196,4 +196,11 @@ export type UserPreferences = {
 	favoris?: string[];
 	/** Roll display outside servers with the bot (account install, DMs). */
 	rollDisplay?: RollDisplay;
-};
+} & AccountSettings;
+
+/** Account settings: options are defaults everywhere, the rest applies only outside servers. */
+export type AccountSettings = {
+	sortOrder?: SortOrder;
+	snippets?: Snippets;
+	attributes?: Record<string, number | string>;
+} & Partial<UserOptionValues>;

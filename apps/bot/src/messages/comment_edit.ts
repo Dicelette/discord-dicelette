@@ -1,4 +1,5 @@
 import type { EClient } from "@dicelette/client";
+import { getUserSettings } from "@dicelette/helpers";
 import { replaceRollComment } from "@dicelette/parse_result";
 import type { DiscordTextChannel, Translation } from "@dicelette/types";
 import { COMMENT_EDIT_PREFIX } from "@dicelette/types";
@@ -118,10 +119,11 @@ export async function handleCommentEditReply(
 	if (!message.reference?.messageId) return false;
 
 	const trimmed = message.content.trimStart();
-	const prefix = client.userSettings.get(
-		message.guild?.id ?? "",
+	const prefix = getUserSettings(
+		client,
+		message.guild?.id,
 		message.author.id
-	)?.prefixEditComment;
+	).prefixEditComment;
 	//3 cas :
 	// - undefined (=> on retourne sur COMMENT_EDIT_PREFIX)
 	// - regex (commence et termine par /)
