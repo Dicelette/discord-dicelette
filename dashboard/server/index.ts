@@ -8,7 +8,7 @@ import { createAccountRouter } from "./account";
 import { AUTH_COOKIE, createAuthRouter } from "./auth";
 import type { JwtPayload } from "./express";
 import { createGuildRouter } from "./guilds";
-import { createShareMetaHandler } from "./meta";
+import { createShareMetaHandler, createStaticPageHandler } from "./meta";
 import { makeRateLimit } from "./rateLimit";
 import type { DashboardDeps } from "./types";
 
@@ -167,7 +167,8 @@ export function startDashboardServer(deps: DashboardDeps): void {
 		const indexHtmlPath = fileURLToPath(
 			new URL("../../../apps/web/dist/index.html", import.meta.url)
 		);
-		app.use(express.static(distPath));
+		// `index: false`: `/` goes through the page handler for its meta tags.
+		app.use(express.static(distPath, { index: false }));
 
 		// Public share links (karma leaderboard/profile, character sheets) get per-page Open Graph/Twitter Card
 		// meta tags patched into index.html. The literal "leaderboard" route is registered before ":userId" so it isn't shadowed.
@@ -187,9 +188,7 @@ export function startDashboardServer(deps: DashboardDeps): void {
 			shareMetaRoute("character")
 		);
 
-		app.get("/{*path}", (_req, res) => {
-			res.sendFile(indexHtmlPath);
-		});
+		app.get("/{*path}", createStaticPageHandler(indexHtmlPath, FrontendUrl));
 	}
 
 	// Scanners probe with malformed percent-encoding; catch here to avoid spamming logs with URIErrors.
