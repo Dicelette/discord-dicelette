@@ -1,8 +1,8 @@
-import type { ApiKarmaEntry } from "@dicelette/api";
+import type { ApiKarmaPublicEntry } from "@dicelette/api";
 import { karmaApi } from "@dicelette/api";
 import { ArrowBack } from "@mui/icons-material";
 import { Alert, Box, Button, CircularProgress, Typography } from "@mui/material";
-import { AppTopBar, DocsButton, PlaygroundButton, useI18n } from "@shared";
+import { AppTopBar, DocsButton, GuildHeader, PlaygroundButton, useI18n } from "@shared";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import KarmaCountCard from "../../features/karma/ui/KarmaCountCard";
@@ -19,7 +19,7 @@ const backButtonSx = { mb: 3 } as const;
 export default function KarmaPage() {
 	const { t } = useI18n();
 	const { guildId = "", userId = "" } = useParams<{ guildId: string; userId: string }>();
-	const [entry, setEntry] = useState<ApiKarmaEntry | null>(null);
+	const [entry, setEntry] = useState<ApiKarmaPublicEntry | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
@@ -73,9 +73,21 @@ export default function KarmaPage() {
 				>
 					{t("karma.backToLeaderboard")}
 				</Button>
-				<Typography variant="h5" sx={{ fontWeight: 600, mb: 2 }}>
-					{title}
-				</Typography>
+				{entry?.guild ? (
+					<Box sx={{ mb: 3 }}>
+						<GuildHeader
+							guildId={guildId}
+							name={entry.guild.name}
+							icon={entry.guild.icon}
+							size="small"
+							subtitle={title}
+						/>
+					</Box>
+				) : (
+					<Typography variant="h5" sx={{ fontWeight: 600, mb: 2 }}>
+						{title}
+					</Typography>
+				)}
 				{loading ? (
 					<Box sx={{ display: "flex", justifyContent: "center", p: 6 }}>
 						<CircularProgress />

@@ -1,6 +1,6 @@
 import "uniformize";
 
-import { SortOrder, validateCustomFormula } from "@dicelette/core";
+import { rollSummary, validateCustomFormula } from "@dicelette/core";
 import { ln } from "@dicelette/localization";
 import {
 	applyCustomFormula,
@@ -11,85 +11,43 @@ import {
 	rollCustomCriticalsFromDice,
 	type Server,
 } from "@dicelette/parse_result";
+import { RestartAlt, Tune } from "@mui/icons-material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import {
-	Add,
-	Casino,
-	Check,
-	ContentCopy,
-	DeleteOutlined,
-	ExpandMore,
-} from "@mui/icons-material";
-import {
-	Accordion,
-	AccordionDetails,
-	AccordionSummary,
-	Autocomplete,
-	Box,
-	Button,
-	Checkbox,
-	Divider,
-	FormControlLabel,
-	IconButton,
-	MenuItem,
-	Paper,
-	Stack,
-	Switch,
-	TextField,
-	Tooltip,
-	Typography,
-} from "@mui/material";
-import {
-	type ComparisonSign,
-	DiscordMarkdown,
+	AppTopBar,
 	DocsButton,
-	LanguageSelect,
-	SIGN_OPTIONS,
-	ThemeToggleButton,
-	TransWithLink,
 	toDiscordLocale,
 	useI18n,
 	useLocalStorageState,
 } from "@shared";
-import { useCallback, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { errorMessage } from "../../features/edit-template/errorsTranslation";
-import RollDisplayFields from "../../features/guild-config/ui/RollDisplayFields";
-import { AttributeRow } from "../../features/user-config";
+import ConfigPanel, { type PendingStat } from "./ConfigPanel";
 import {
 	DEFAULT_OPTIONS,
 	FAKE_AUTHOR_ID,
 	FAKE_GUILD,
 	FAKE_MESSAGEID,
 	FAKE_SAVE_CHANNEL,
-	SORT_OPTIONS,
+	HISTORY_LIMIT,
 } from "./constants";
 import DashboardButton from "./DashboardButton.tsx";
-import {
-	boxBaseSx,
-	headerBoxSx,
-	logoBoxSx,
-	mainBoxSx,
-	paperSx,
-	stackSx,
-	summarySx,
-	summaryTitleSx,
-	toolbarBoxSx,
-} from "./styles";
-import type { CustomCriticalEntry, PlaygroundOptions, SectionKey } from "./types";
-import {
-	buildCustomCriticals,
-	buildStats,
-	newCustomCritical,
-	parseNumber,
-	withStat,
-} from "./utils";
+import NotationBar from "./NotationBar";
+import ResultPanel from "./ResultPanel";
+import RollHistory from "./RollHistory";
+import { pageSx } from "./styles";
+import type { HistoryEntry } from "./types";
+import { buildCustomCriticals, buildStats, parseNumber, withStat } from "./utils";
 
 export default function Playground() {
 	const { t, locale } = useI18n();
-
-	// A single persisted object holds every option (see PlaygroundOptions).
 	const [options, setOptions] = useLocalStorageState(
 		"playground:options",
 		DEFAULT_OPTIONS
+	);
+	const [history, setHistory] = useLocalStorageState<HistoryEntry[]>(
+		"playground:history",
+		[]
 	);
 	const {
 		expression,
@@ -107,108 +65,34 @@ export default function Playground() {
 		statistics,
 		customCriticals,
 		rollDisplay,
-		open,
+		panelOpen,
 	} = options;
+	const [pendingStat, setPendingStat] = useState<PendingStat>({ name: "", value: "" });
 
-	// Transient inputs for the "add statistic" row (not persisted).
-	const [newStatName, setNewStatName] = useState("");
-	const [newStatValue, setNewStatValue] = useState("");
-
-	// Generic field setter — `update("charName", "Bob")`. Stable across renders.
-	const update = useCallback(
-		<K extends keyof PlaygroundOptions>(key: K, value: PlaygroundOptions[K]) =>
-			setOptions((o) => ({ ...o, [key]: value })),
-		[setOptions]
-	);
-	const setSection = useCallback(
-		(key: SectionKey, value: boolean) =>
-			setOptions((o) => ({ ...o, open: { ...o.open, [key]: value } })),
-		[setOptions]
-	);
-	const updateCustomCritical = useCallback(
-		(id: string, patch: Partial<CustomCriticalEntry>) =>
-			setOptions((o) => ({
-				...o,
-				customCriticals: o.customCriticals.map((c) =>
-					c.id === id ? { ...c, ...patch } : c
-				),
-			})),
-		[setOptions]
-	);
-	// Attribute-style handlers over the stat record, mirroring AttributeRow's
-	// contract (rename returns an error string or null, value/delete by name).
-	const renameStat = useCallback(
-		(oldName: string, rawName: string): string | null => {
-			const name = rawName.trim();
-			if (!name) return t("template.errors.shared.emptyName");
-			if (
-				name !== oldName &&
-				Object.keys(options.statistics).some(
-					(k) => k.toLowerCase() === name.toLowerCase()
-				)
-			)
-				return t("template.errors.shared.duplicateName");
-			setOptions((o) => {
-				const next: Record<string, string> = {};
-				for (const [k, v] of Object.entries(o.statistics))
-					next[k === oldName ? name : k] = v;
-				return { ...o, statistics: next };
-			});
-			return null;
-		},
-		[options.statistics, setOptions, t]
-	);
-	const setStatValue = useCallback(
-		(name: string, value: string) =>
-			setOptions((o) => ({ ...o, statistics: { ...o.statistics, [name]: value } })),
-		[setOptions]
-	);
-	const deleteStat = useCallback(
-		(name: string) =>
-			setOptions((o) => {
-				const next = { ...o.statistics };
-				delete next[name];
-				return { ...o, statistics: next };
-			}),
-		[setOptions]
-	);
-	const addStat = useCallback(() => {
-		if (!newStatName.trim()) return;
-		setOptions((o) => ({
-			...o,
-			statistics: withStat(o.statistics, newStatName, newStatValue),
-		}));
-		setNewStatName("");
-		setNewStatValue("");
-	}, [newStatName, newStatValue, setOptions]);
-
-	// Sort-order options for the Autocomplete, mirroring the dashboard's General.tsx.
-	const sortOrders = useMemo(
-		() => SORT_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) })),
-		[t]
-	);
-
-	// Roll-affecting inputs are snapshotted here only when "Roll" is pressed, so typing in the dice/formula
-	// fields or editing a stat never triggers a fresh roll on its own. Lazy-init to match the restored options.
+	// Roll inputs are snapshotted only on "Roll", so editing options re-formats without re-rolling.
 	const [rollInput, setRollInput] = useState(() => ({
+		nonce: 0,
 		expression,
 		customFormula,
 		disableCompare,
 		sort: sortOrder,
 		statistics,
 	}));
-	const [copied, setCopied] = useState(false);
 
-	const doRoll = () => {
-		// Fold a stat typed in the add row but not yet "Added" so it still applies.
-		if (newStatName.trim()) addStat();
-		setRollInput({
-			expression,
+	const doRoll = (value = expression) => {
+		const stats = withStat(statistics, pendingStat.name, pendingStat.value);
+		if (pendingStat.name.trim()) {
+			setOptions((o) => ({ ...o, statistics: stats }));
+			setPendingStat({ name: "", value: "" });
+		}
+		setRollInput((r) => ({
+			nonce: r.nonce + 1,
+			expression: value,
 			customFormula,
 			disableCompare,
 			sort: sortOrder,
-			statistics: withStat(statistics, newStatName, newStatValue),
-		});
+			statistics: stats,
+		}));
 	};
 
 	// The actual (random) roll. Reused as the bot does for free-text rolls:
@@ -352,20 +236,33 @@ export default function Playground() {
 		t,
 	]);
 
-	const hasOutput = output.length > 0;
-	const renderedBoxSx = { ...boxBaseSx, ...(error ? { color: "error.main" } : {}) };
-	const pseudoName = pseudo.trim() || t("playground.options.pseudoDefault");
-	const mentions = { [FAKE_AUTHOR_ID]: pseudoName };
+	const result = rolled.kind === "ok" ? rolled.isRoll.result : undefined;
+	const summary = useMemo(() => {
+		const rolls = result?.rolls;
+		if (!rolls?.length) return undefined;
+		const summaries = rolls.map(rollSummary);
+		return { ...summaries[0], total: summaries.map((s) => s.total).join(" · ") };
+	}, [result]);
 
-	const handleCopy = async () => {
-		try {
-			await navigator.clipboard.writeText(output);
-			setCopied(true);
-			setTimeout(() => setCopied(false), 1500);
-		} catch {
-			// Clipboard may be unavailable (e.g. insecure context); ignore.
-		}
-	};
+	const lastNonce = useRef(rollInput.nonce);
+	useEffect(() => {
+		if (lastNonce.current === rollInput.nonce) return;
+		lastNonce.current = rollInput.nonce;
+		const value = rollInput.expression.trim();
+		if (!value) return;
+		const entry: HistoryEntry = {
+			id: crypto.randomUUID(),
+			expression: value,
+			total: summary?.total,
+			error: rolled.kind !== "ok" || error,
+			at: Date.now(),
+		};
+		setHistory((h) => [entry, ...h].slice(0, HISTORY_LIMIT));
+	}, [rollInput, summary, rolled.kind, error, setHistory]);
+
+	const setExpression = (value: string) =>
+		setOptions((o) => ({ ...o, expression: value }));
+	const pseudoName = pseudo.trim() || t("playground.options.pseudoDefault");
 
 	const title = "Dicelette Playground";
 	const description =
@@ -383,453 +280,103 @@ export default function Playground() {
 			<meta property="og:title" content={title} />
 			<meta name="twitter:title" content={title} />
 			<meta property="og:description" content={description} />
-			<Box sx={headerBoxSx}>
-				<Box sx={toolbarBoxSx}>
-					<DashboardButton />
-					<DocsButton color="default" />
-					<ThemeToggleButton color="default" />
-					<LanguageSelect />
+			<AppTopBar
+				logoHref="/playground"
+				title={t("playground.title")}
+				leadingNav={
+					<>
+						<DocsButton />
+						<DashboardButton />
+					</>
+				}
+			/>
+			<Box sx={pageSx}>
+				<Box sx={{ py: 3 }}>
+					<Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
+						{t("playground.title")}
+					</Typography>
+					<Typography variant="body2" sx={{ color: "text.secondary" }}>
+						{t("playground.subtitle")}
+					</Typography>
 				</Box>
-			</Box>
-			<Box sx={mainBoxSx}>
-				<Stack spacing={2} sx={stackSx}>
-					{/* ── Page header ── */}
-					<Box>
-						<Box sx={logoBoxSx}>
-							<img
-								src="/logo.png"
-								alt="Dicelette"
-								style={{ height: 40, width: 40, objectFit: "contain" }}
-							/>
-							<Typography variant="h5" sx={{ fontWeight: 700 }}>
-								{t("playground.title")}
-							</Typography>
-						</Box>
-						<Typography
-							variant="body2"
-							sx={{ color: "text.secondary", textAlign: "center" }}
+				<Stack spacing={2}>
+					<NotationBar expression={expression} onChange={setExpression} onRoll={doRoll} />
+					<Box sx={{ display: "flex", gap: 1 }}>
+						<Button
+							size="small"
+							color="inherit"
+							variant="outlined"
+							startIcon={<Tune fontSize="small" />}
+							onClick={() => setOptions((o) => ({ ...o, panelOpen: !o.panelOpen }))}
+							sx={{ textTransform: "none", borderColor: "divider" }}
 						>
-							{t("playground.subtitle")}
-						</Typography>
-					</Box>
-
-					{/* ── Expression + Roll ── */}
-					<Paper sx={paperSx}>
-						<Stack spacing={2}>
-							<TextField
-								label={t("playground.expression.label")}
-								placeholder={t("playground.expression.placeholder")}
-								value={expression}
-								onChange={(e) => update("expression", e.target.value)}
-								onKeyDown={(e) => {
-									if (e.key === "Enter") doRoll();
-								}}
-								fullWidth
-								autoFocus
-								helperText={t("playground.expression.helper")}
-							/>
+							{t(panelOpen ? "playground.config.collapse" : "playground.config.expand")}
+						</Button>
+						{panelOpen && (
 							<Button
-								variant="contained"
-								startIcon={<Casino />}
-								onClick={doRoll}
-								sx={{ textTransform: "none" }}
+								size="small"
+								color="inherit"
+								startIcon={<RestartAlt fontSize="small" />}
+								onClick={() =>
+									setOptions((o) => ({
+										...DEFAULT_OPTIONS,
+										expression: o.expression,
+										open: o.open,
+										panelOpen: o.panelOpen,
+									}))
+								}
 							>
-								{t("playground.roll")}
+								{t("playground.config.reset")}
 							</Button>
-						</Stack>
-					</Paper>
-					{/* ── Résultat ── */}
-					<Paper sx={paperSx}>
-						<Box
-							sx={{
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "space-between",
-								mb: 1,
-							}}
-						>
-							<span />
-							<Tooltip
-								title={t(copied ? "playground.result.copied" : "playground.result.copy")}
+						)}
+					</Box>
+					<Box
+						sx={{
+							display: "grid",
+							gap: 2,
+							alignItems: "start",
+							gridTemplateColumns: {
+								xs: "minmax(0, 1fr)",
+								md: panelOpen ? "340px minmax(0, 1fr)" : "minmax(0, 1fr)",
+							},
+						}}
+					>
+						{panelOpen && (
+							<Box
+								sx={{
+									order: { xs: 2, md: 0 },
+									position: { md: "sticky" },
+									top: { md: 16 },
+									maxHeight: { md: "calc(100vh - 32px)" },
+									overflowY: { md: "auto" },
+								}}
 							>
-								<span>
-									<IconButton size="small" onClick={handleCopy} disabled={!hasOutput}>
-										{copied ? (
-											<Check fontSize="small" color="success" />
-										) : (
-											<ContentCopy fontSize="small" />
-										)}
-									</IconButton>
-								</span>
-							</Tooltip>
-						</Box>
-						<Box sx={renderedBoxSx}>
-							{hasOutput ? (
-								<DiscordMarkdown
-									content={output}
-									mentions={mentions}
-									threads={{ [FAKE_SAVE_CHANNEL]: "Playground Thread" }}
+								<ConfigPanel
+									options={options}
+									setOptions={setOptions}
+									pendingStat={pendingStat}
+									setPendingStat={setPendingStat}
 								/>
-							) : (
-								<Typography variant="body2" sx={{ color: "text.secondary" }}>
-									{t("playground.result.empty")}
-								</Typography>
-							)}
-						</Box>
-					</Paper>
-
-					{/* ── Section 1: Générale ── */}
-					<Accordion
-						expanded={open.general}
-						onChange={(_, v) => setSection("general", v)}
-					>
-						<AccordionSummary expandIcon={<ExpandMore />} sx={summarySx}>
-							<Typography sx={summaryTitleSx}>
-								{t("playground.sections.general")}
-							</Typography>
-						</AccordionSummary>
-						<AccordionDetails>
-							<Stack spacing={2}>
-								<TextField
-									label={t("config.fields.customFormula")}
-									placeholder="$ * 2"
-									value={customFormula}
-									onChange={(e) => update("customFormula", e.target.value)}
-									helperText={
-										<TransWithLink
-											i18nKey="playground.options.customFormulaHelper"
-											href="https://mathjs.org"
-											linkText="Mathjs"
-										/>
-									}
-									fullWidth
-								/>
-								<Autocomplete
-									fullWidth
-									size="small"
-									options={sortOrders}
-									getOptionLabel={(s) => s.label}
-									value={sortOrders.find((s) => s.value === sortOrder) ?? null}
-									onChange={(_, newValue) =>
-										update("sortOrder", newValue?.value ?? SortOrder.None)
-									}
-									renderInput={(params) => (
-										<TextField
-											{...params}
-											label={t("config.fields.sortOrder")}
-											slotProps={{
-												...params.slotProps,
-												input: { ...params.slotProps.input },
-												htmlInput: {
-													...params.slotProps.htmlInput,
-													readOnly: true,
-												},
-											}}
-										/>
-									)}
-								/>
-								<FormControlLabel
-									control={
-										<Switch
-											checked={disableCompare}
-											onChange={(e) => update("disableCompare", e.target.checked)}
-										/>
-									}
-									label={t("playground.options.disableCompare")}
-								/>
-							</Stack>
-						</AccordionDetails>
-					</Accordion>
-
-					{/* ── Section 2: Personnage ── */}
-					<Accordion
-						expanded={open.character}
-						onChange={(_, v) => setSection("character", v)}
-					>
-						<AccordionSummary expandIcon={<ExpandMore />} sx={summarySx}>
-							<Typography sx={summaryTitleSx}>
-								{t("playground.sections.character")}
-							</Typography>
-						</AccordionSummary>
-						<AccordionDetails>
-							<Stack spacing={2}>
-								<Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-									<TextField
-										label={t("playground.options.pseudo")}
-										placeholder={t("playground.options.pseudoDefault")}
-										value={pseudo}
-										onChange={(e) => update("pseudo", e.target.value)}
-										fullWidth
-									/>
-									<TextField
-										label={t("playground.options.charName")}
-										value={charName}
-										onChange={(e) => update("charName", e.target.value)}
-										fullWidth
-									/>
-								</Stack>
-								<TextField
-									label={t("playground.options.statName")}
-									value={statName}
-									onChange={(e) => update("statName", e.target.value)}
-									fullWidth
-								/>
-							</Stack>
-						</AccordionDetails>
-					</Accordion>
-
-					{/* ── Section 3: Statistiques ── */}
-					<Accordion
-						expanded={open.statistics}
-						onChange={(_, v) => setSection("statistics", v)}
-					>
-						<AccordionSummary expandIcon={<ExpandMore />} sx={summarySx}>
-							<Typography sx={summaryTitleSx}>
-								{t("playground.sections.statistics")}
-							</Typography>
-						</AccordionSummary>
-						<AccordionDetails>
-							<Stack spacing={2}>
-								<Typography variant="body2" sx={{ color: "text.secondary" }}>
-									{t("playground.statistics.helper")}
-								</Typography>
-								{Object.entries(statistics).map(([name, value]) => (
-									<AttributeRow
-										key={name}
-										name={name}
-										value={value}
-										allData={statistics}
-										onRename={renameStat}
-										onValueChange={setStatValue}
-										onDelete={deleteStat}
-									/>
-								))}
-								<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-									<TextField
-										label={t("template.name")}
-										value={newStatName}
-										onChange={(e) => setNewStatName(e.target.value)}
-										onKeyDown={(e) => e.key === "Enter" && addStat()}
-										size="small"
-										sx={{ flex: 2 }}
-									/>
-									<TextField
-										label={t("userConfig.attrValue")}
-										value={newStatValue}
-										onChange={(e) => setNewStatValue(e.target.value)}
-										onKeyDown={(e) => e.key === "Enter" && addStat()}
-										size="small"
-										sx={{ flex: 1 }}
-									/>
-									<Button
-										size="small"
-										startIcon={<Add />}
-										onClick={addStat}
-										disabled={!newStatName.trim()}
-									>
-										{t("common.add")}
-									</Button>
-								</Stack>
-							</Stack>
-						</AccordionDetails>
-					</Accordion>
-
-					{/* ── Section 4: Critiques ── */}
-					<Accordion
-						expanded={open.criticals}
-						onChange={(_, v) => setSection("criticals", v)}
-					>
-						<AccordionSummary expandIcon={<ExpandMore />} sx={summarySx}>
-							<Typography sx={summaryTitleSx}>
-								{t("playground.sections.criticals")}
-							</Typography>
-						</AccordionSummary>
-						<AccordionDetails>
-							<Stack spacing={2}>
-								<Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-									<TextField
-										label={t("roll.critical.success")}
-										value={criticalSuccess}
-										onChange={(e) => update("criticalSuccess", e.target.value)}
-										type="number"
-										helperText={t("playground.onNaturalDice")}
-										fullWidth
-									/>
-									<TextField
-										label={t("roll.critical.failure")}
-										value={criticalFailure}
-										onChange={(e) => update("criticalFailure", e.target.value)}
-										type="number"
-										helperText={t("playground.onNaturalDice")}
-										fullWidth
-									/>
-								</Stack>
-								<Box
-									sx={{
-										display: "flex",
-										alignItems: "center",
-										justifyContent: "space-between",
-									}}
-								>
-									<Typography variant="subtitle2">
-										{t("template.customCritical")}
-									</Typography>
-									<Button
-										size="small"
-										startIcon={<Add />}
-										onClick={() =>
-											setOptions((o) => ({
-												...o,
-												customCriticals: [...o.customCriticals, newCustomCritical()],
-											}))
-										}
-									>
-										{t("common.add")}
-									</Button>
-								</Box>
-								{customCriticals.map((cc) => (
-									<Stack
-										key={cc.id}
-										direction={{ xs: "column", sm: "row" }}
-										spacing={1}
-										sx={{ alignItems: "center" }}
-									>
-										<TextField
-											label={t("template.name")}
-											value={cc.name}
-											onChange={(e) =>
-												updateCustomCritical(cc.id, { name: e.target.value })
-											}
-											size="small"
-											sx={{ flex: 1 }}
-										/>
-										<TextField
-											select
-											label={t("template.sign")}
-											value={cc.sign}
-											onChange={(e) =>
-												updateCustomCritical(cc.id, {
-													sign: e.target.value as ComparisonSign,
-												})
-											}
-											size="small"
-											sx={{ minWidth: 80 }}
-										>
-											{SIGN_OPTIONS.map((s) => (
-												<MenuItem key={s} value={s}>
-													{s}
-												</MenuItem>
-											))}
-										</TextField>
-										<TextField
-											label={t("template.formula")}
-											value={cc.formula}
-											onChange={(e) =>
-												updateCustomCritical(cc.id, { formula: e.target.value })
-											}
-											size="small"
-											sx={{ flex: 1 }}
-										/>
-										<Tooltip title={t("playground.onNaturalDice")}>
-											<Checkbox
-												checked={cc.onNaturalDice}
-												onChange={(e) =>
-													updateCustomCritical(cc.id, {
-														onNaturalDice: e.target.checked,
-													})
-												}
-												icon={<Casino fontSize="small" color="disabled" />}
-												checkedIcon={<Casino fontSize="small" color="primary" />}
-											/>
-										</Tooltip>
-										<IconButton
-											aria-label={t("template.delete")}
-											onClick={() =>
-												setOptions((o) => ({
-													...o,
-													customCriticals: o.customCriticals.filter(
-														(c) => c.id !== cc.id
-													),
-												}))
-											}
-										>
-											<DeleteOutlined fontSize="small" />
-										</IconButton>
-									</Stack>
-								))}
-							</Stack>
-						</AccordionDetails>
-					</Accordion>
-
-					{/* ── Section 4: Affichage ── */}
-					<Accordion
-						expanded={open.display}
-						onChange={(_, v) => setSection("display", v)}
-					>
-						<AccordionSummary expandIcon={<ExpandMore />} sx={summarySx}>
-							<Typography sx={summaryTitleSx}>
-								{t("playground.sections.display")}
-							</Typography>
-						</AccordionSummary>
-						<AccordionDetails>
-							<Stack spacing={1}>
-								<Box>
-									<FormControlLabel
-										control={
-											<Switch
-												checked={timestamp}
-												onChange={(e) => update("timestamp", e.target.checked)}
-											/>
-										}
-										label={t("playground.options.timestamp")}
-									/>
-								</Box>
-								<RollDisplayFields
-									compact
-									value={rollDisplay}
-									onChange={(value) => update("rollDisplay", value)}
-								/>
-								<Divider />
-								<Typography variant="subtitle2" sx={{ pt: 0.5, color: "text.secondary" }}>
-									{t("playground.sections.contextLinks")}
-								</Typography>
-								<Box>
-									<FormControlLabel
-										control={
-											<Switch
-												checked={showContext}
-												onChange={(e) =>
-													setOptions((o) => ({
-														...o,
-														showContext: e.target.checked,
-														showSaveLink: e.target.checked ? false : o.showSaveLink,
-													}))
-												}
-											/>
-										}
-										label={t("playground.options.context")}
-									/>
-								</Box>
-								<Box>
-									<FormControlLabel
-										control={
-											<Switch
-												checked={showSaveLink}
-												onChange={(e) =>
-													setOptions((o) => ({
-														...o,
-														showSaveLink: e.target.checked,
-														showContext: e.target.checked ? false : o.showContext,
-													}))
-												}
-											/>
-										}
-										label={t("playground.options.saveLink")}
-									/>
-								</Box>
-							</Stack>
-						</AccordionDetails>
-					</Accordion>
+							</Box>
+						)}
+						<Stack spacing={2} sx={{ minWidth: 0 }}>
+							<ResultPanel
+								output={output}
+								error={error}
+								summary={summary}
+								mentions={{ [FAKE_AUTHOR_ID]: pseudoName }}
+							/>
+							<RollHistory
+								entries={history}
+								onRestore={setExpression}
+								onReroll={(value) => {
+									setExpression(value);
+									doRoll(value);
+								}}
+								onClear={() => setHistory([])}
+							/>
+						</Stack>
+					</Box>
 				</Stack>
 			</Box>
 		</Box>

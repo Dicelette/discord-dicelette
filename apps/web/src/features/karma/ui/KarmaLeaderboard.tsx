@@ -6,10 +6,12 @@ import {
 	type KarmaSortMode,
 	sortKarmaEntries,
 } from "@dicelette/utils";
-import { Share } from "@mui/icons-material";
+import { Search, Share } from "@mui/icons-material";
 import {
 	Box,
+	Collapse,
 	IconButton,
+	InputAdornment,
 	MenuItem,
 	Paper,
 	TextField,
@@ -18,26 +20,25 @@ import {
 	Tooltip,
 	Typography,
 } from "@mui/material";
-import { useI18n } from "@shared";
+import { SectionTitle, useI18n } from "@shared";
 import { useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
-import { buildKarmaLeaderboardShareHref } from "../shareLink";
+import "uniformize";
+import { buildKarmaLeaderboardShareHref, buildKarmaShareHref } from "../shareLink";
+import KarmaCountCard from "./KarmaCountCard";
 import KarmaLeaderboardRow from "./KarmaLeaderboardRow";
 
+const TOP = 10;
+const MAX_MATCHES = 25;
 const panelPaperSx = { p: 3, mb: 3 } as const;
-const headerRowSx = {
-	display: "flex",
-	alignItems: "center",
-	justifyContent: "space-between",
-} as const;
 const controlsRowSx = {
 	display: "flex",
 	gap: 2,
 	flexWrap: "wrap",
 	alignItems: "center",
-	mt: 1.5,
 	mb: 1,
 } as const;
+const detailsSx = { px: 1.5, pb: 2 } as const;
 
 function optionLabel(t: (key: string) => string, option: KarmaOption): string {
 	switch (option) {
@@ -82,14 +83,26 @@ export default function KarmaLeaderboard({
 	);
 	const threshold = Math.max(0, Number(thresholdText) || 0);
 
-	const ranked = useMemo(
-		() =>
-			sortKarmaEntries(filterByThreshold(users, threshold), option, sortMode).slice(
-				0,
-				10
-			),
+	const [search, setSearch] = useState("");
+	const [expanded, setExpanded] = useState<string | null>(null);
+	const query = search.trim().toLowerCase();
+
+	const sorted = useMemo(
+		() => sortKarmaEntries(filterByThreshold(users, threshold), option, sortMode),
 		[users, option, sortMode, threshold]
 	);
+	const ranked = useMemo(() => {
+		const withRank = sorted.map((entry, i) => ({ entry, rank: i + 1 }));
+		if (!query) return withRank.slice(0, TOP);
+		return withRank
+			.filter(
+				({ entry }) =>
+					(entry.displayName ?? "").subText(query) ||
+					(entry.username ?? "").subText(query) ||
+					entry.userId.includes(query)
+			)
+			.slice(0, MAX_MATCHES);
+	}, [sorted, query]);
 
 	const handleOptionChange = (value: KarmaOption) => {
 		setOption(value);
@@ -97,25 +110,42 @@ export default function KarmaLeaderboard({
 	};
 
 	return (
-		<Paper variant="outlined" sx={panelPaperSx}>
-			<Box sx={headerRowSx}>
-				<Typography variant="h6" sx={{ fontWeight: 600 }}>
-					{t("karma.leaderboard.title")}
-				</Typography>
-				<Tooltip title={t("karma.leaderboard.share")}>
-					<IconButton
-						component={RouterLink}
-						to={buildKarmaLeaderboardShareHref(guildId, option, sortMode, threshold)}
-						target="_blank"
-						rel="noopener noreferrer"
-						size="small"
-						aria-label={t("karma.leaderboard.share")}
-					>
-						<Share fontSize="small" />
-					</IconButton>
-				</Tooltip>
-			</Box>
+		<Paper sx={panelPaperSx}>
+			<SectionTitle
+				action={
+					<Tooltip title={t("karma.leaderboard.share")}>
+						<IconButton
+							component={RouterLink}
+							to={buildKarmaLeaderboardShareHref(guildId, option, sortMode, threshold)}
+							target="_blank"
+							rel="noopener noreferrer"
+							size="small"
+							aria-label={t("karma.leaderboard.share")}
+						>
+							<Share fontSize="small" />
+						</IconButton>
+					</Tooltip>
+				}
+			>
+				{t("karma.leaderboard.title")}
+			</SectionTitle>
 			<Box sx={controlsRowSx}>
+				<TextField
+					size="small"
+					placeholder={t("karma.searchPlaceholder")}
+					value={search}
+					onChange={(e) => setSearch(e.target.value)}
+					slotProps={{
+						input: {
+							startAdornment: (
+								<InputAdornment position="start">
+									<Search fontSize="small" />
+								</InputAdornment>
+							),
+						},
+					}}
+					sx={{ flex: 1, minWidth: 200 }}
+				/>
 				<TextField
 					select
 					size="small"
@@ -156,19 +186,33 @@ export default function KarmaLeaderboard({
 			</Box>
 			{ranked.length === 0 ? (
 				<Typography sx={{ color: "text.secondary" }}>
-					{t("karma.leaderboard.empty")}
+					{t(query ? "karma.noSearchResults" : "karma.leaderboard.empty")}
 				</Typography>
 			) : (
 				<Box>
-					{ranked.map((entry, i) => (
-						<KarmaLeaderboardRow
-							key={entry.userId}
-							rank={i + 1}
-							entry={entry}
-							option={option}
-							sortMode={sortMode}
-							guildId={guildId}
-						/>
+					{ranked.map(({ entry, rank }) => (
+						<Box key={entry.userId}>
+							<KarmaLeaderboardRow
+								rank={rank}
+								entry={entry}
+								option={option}
+								sortMode={sortMode}
+								expanded={expanded === entry.userId}
+								onToggle={() =>
+									setExpanded((id) => (id === entry.userId ? null : entry.userId))
+								}
+							/>
+							<Collapse in={expanded === entry.userId} unmountOnExit>
+								<Box sx={detailsSx}>
+									<KarmaCountCard
+										embedded
+										displayName={entry.displayName}
+										count={entry}
+										shareHref={buildKarmaShareHref(guildId, entry.userId)}
+									/>
+								</Box>
+							</Collapse>
+						</Box>
 					))}
 				</Box>
 			)}

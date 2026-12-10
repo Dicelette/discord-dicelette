@@ -196,7 +196,14 @@
 			"templateNoAuthor": "The template must contain {{name}}, {{player}} or {{character}}.",
 			"templateNoRoll": "The template must contain at least one roll variable ({{total}}, {{verdict}}…).",
 			"hideReplyMention": "Hide the player mention",
-			"resetTemplate": "Reset"
+			"resetTemplate": "Reset",
+			"modeSimple": "Simple",
+			"modeAdvanced": "Advanced (template)",
+			"groups": {
+				"line": "Roll line",
+				"logs": "Logs",
+				"verdict": "Verdict"
+			}
 		}
 	},
 	"userDisplay": {
@@ -223,7 +230,7 @@
 				"karma": "Karma"
 			},
 			"karmaMe": "Bilan",
-			"karmaServer": "Server",
+			"karmaServer": "Leaderboard",
 			"serverCharacters": "Server",
 			"template": "Model",
 			"templateView": "Model",
@@ -284,10 +291,35 @@
 		"subtitleGeneric": "An error occurred during Discord authentication. Please try again."
 	},
 	"playground": {
+		"config": {
+			"collapse": "Hide configuration",
+			"expand": "Show configuration",
+			"reset": "Reset"
+		},
+		"examples": {
+			"button": "Examples",
+			"bulk": "Bulk rolls",
+			"comment": "Comment",
+			"compare": "Comparison",
+			"criticals": "Custom criticals",
+			"keep": "Keep highest",
+			"opposition": "Opposition",
+			"shared": "Shared rolls",
+			"simple": "Simple roll"
+		},
 		"expression": {
 			"helper": "Comparators (>=, <=…), opposition (1d20>=10>20), custom criticals {cs:>=15}{cf:<=2}, comments…",
 			"label": "Dice expression",
 			"placeholder": "1d20+5>=15"
+		},
+		"history": {
+			"clear": "Clear",
+			"count": "{count} rolls",
+			"countOne": "1 roll",
+			"empty": "Your rolls will appear here.",
+			"reroll": "Roll again",
+			"restore": "Use this expression",
+			"title": "History"
 		},
 		"onNaturalDice": "Applies only on natural dice",
 		"options": {
@@ -301,6 +333,7 @@
 			"statName": "Statistic name",
 			"timestamp": "Show timestamp"
 		},
+		"quickDice": "Roll {dice}",
 		"result": {
 			"copied": "Copied!",
 			"copy": "Copy",
@@ -308,6 +341,7 @@
 			"invalid": "This is not a valid dice expression.",
 			"rendered": "Rendered"
 		},
+		"resultTitle": "Result",
 		"roll": "Roll",
 		"sections": {
 			"character": "Character",
@@ -320,7 +354,20 @@
 		"statistics": {
 			"helper": "Define statistics, then reference them in your dice with $name (e.g. 1d20+$strength)."
 		},
+		"stats": {
+			"average": "Average",
+			"averageHint": "Expected value on average",
+			"max": "Maximum",
+			"maxHint": "Highest possible result",
+			"min": "Minimum",
+			"minHint": "Lowest possible result",
+			"total": "Total"
+		},
 		"subtitle": "Throw a dice and see how the result will be displayed.",
+		"tabs": {
+			"markdown": "Markdown",
+			"preview": "Preview"
+		},
 		"title": "Playground"
 	},
 	"servers": {
@@ -356,6 +403,10 @@
 		"charName": "Character name required",
 		"combination": "Combination",
 		"createModalTitle": "Create a template",
+		"empty": {
+			"body": "A template defines the stats, dice and fields of character sheets. Players need one to register their characters.",
+			"title": "No template on this server"
+		},
 		"critical": "Criticals",
 		"customCritical": "Custom criticals",
 		"damage": "Skill dice",

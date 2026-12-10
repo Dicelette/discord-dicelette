@@ -27,21 +27,12 @@ tasks:
     cmds:
       - biome check --write ./apps/ --unsafe
 
-  start-beta:
-    desc: build and run beta pm2
-    cmds:
-      - pnpm run build
-      - pm2 start dist/apps/bot/index.js --name beta-dicelette --log-date-format='YYYY-MM-DD HH:mm Z'
-  restart-beta:
-    desc: restart pm2 beta
-    cmds:
-      - pnpm run build
-      - pm2 restart beta-dicelette
-
-  tunnel:
-    desc: Start ngrok tunnel (https://delicate-friendly-titmouse.ngrok-free.app → localhost:5173)
-    cmds:
-      - ngrok http --url={{.NGROK_DOMAIN}} --log=stdout 5173
-    vars:
-      NGROK_DOMAIN:
-        sh: echo "${NGROK_DOMAIN:-https://delicate-friendly-titmouse.ngrok-free.app}"
+  beta:
+    deps: [bot, beta-web]
+    desc: "Start running on 4173 for dev"
+    
+  beta-web:
+    desc: run on port 4173 for beta
+    cmds: 
+      - pnpm -C apps/web vite --host --port 4173
+      

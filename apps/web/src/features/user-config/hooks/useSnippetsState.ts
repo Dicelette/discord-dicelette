@@ -137,19 +137,21 @@ export function useSnippetsState(
 			const errCount = Object.keys(rawErrors).length;
 			if (okCount === 0 && errCount > 0) {
 				entries.actions.setError(t("userConfig.saveNoValidSnippets"));
-				return;
+				return false;
 			}
 
 			await userApi.updateUserConfig(guildId, { snippets: validSnippets });
 
 			if (errCount > 0) {
 				setWarningState(t("userConfig.savePartial", { ok: okCount, err: errCount }));
-				return;
+				return false;
 			}
 
 			entries.actions.setSuccess(true);
+			return true;
 		} catch {
 			entries.actions.setError(t("userConfig.saveError"));
+			return false;
 		} finally {
 			entries.actions.setSaving(false);
 		}
@@ -167,9 +169,19 @@ export function useSnippetsState(
 		setWarningState(value);
 	}, []);
 
+	const reset = useCallback(
+		(data: Record<string, string>) => {
+			entries.actions.setData(data);
+			setEntryErrors({});
+			setWarningState(null);
+		},
+		[entries.actions.setData]
+	);
+
 	return useMemo<SnippetsState>(
 		() => ({
 			...entries.baseState,
+			reset,
 			entryErrors,
 			warning,
 			setWarning,
@@ -182,6 +194,7 @@ export function useSnippetsState(
 		}),
 		[
 			entries.baseState,
+			reset,
 			entryErrors,
 			warning,
 			setWarning,

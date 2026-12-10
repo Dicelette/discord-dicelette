@@ -18,6 +18,7 @@ type EditableEntriesAction<TValue> =
 	| { type: "rename_entry"; oldName: string; newName: string }
 	| { type: "update_entry_value"; name: string; value: TValue }
 	| { type: "merge_data"; entries: Record<string, TValue> }
+	| { type: "set_data"; data: Record<string, TValue> }
 	| { type: "set_new_name"; value: string }
 	| { type: "set_new_value"; value: string }
 	| { type: "set_add_error"; value: string | null }
@@ -52,6 +53,8 @@ function reducer<TValue>(
 			return { ...state, data: { ...state.data, [action.name]: action.value } };
 		case "merge_data":
 			return { ...state, data: { ...state.data, ...action.entries } };
+		case "set_data":
+			return { ...state, data: action.data, newName: "", newValue: "", addError: null };
 		case "set_new_name":
 			return { ...state, newName: action.value };
 		case "set_new_value":
@@ -114,6 +117,9 @@ export function useEditableEntriesState<TValue>(initialData: Record<string, TVal
 	const mergeData = useCallback((entries: Record<string, TValue>) => {
 		dispatch({ type: "merge_data", entries });
 	}, []);
+	const setData = useCallback((data: Record<string, TValue>) => {
+		dispatch({ type: "set_data", data });
+	}, []);
 	const setNewName = useCallback((value: string) => {
 		dispatch({ type: "set_new_name", value });
 	}, []);
@@ -143,6 +149,7 @@ export function useEditableEntriesState<TValue>(initialData: Record<string, TVal
 			renameEntry,
 			updateEntryValue,
 			mergeData,
+			setData,
 			setNewName,
 			setNewValue,
 			setAddError,
@@ -152,6 +159,7 @@ export function useEditableEntriesState<TValue>(initialData: Record<string, TVal
 			setAdding,
 		}),
 		[
+			setData,
 			addEntry,
 			deleteEntry,
 			renameEntry,

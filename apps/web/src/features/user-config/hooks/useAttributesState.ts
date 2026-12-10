@@ -8,6 +8,7 @@ import { useValidatedEntryActions } from "./useValidatedEntryActions";
 export interface AttributesStateWithExtras extends AttributesState {
 	normalizedReplaceUnknown: string;
 	replaceUnknownForValidation: string | undefined;
+	reset: (data: Record<string, number | string>, ignoreNotfound: string) => void;
 }
 
 /**
@@ -95,8 +96,10 @@ export function useAttributesState(
 				ignoreNotfound: normalizedReplaceUnknown,
 			});
 			entries.actions.setSuccess(true);
+			return true;
 		} catch {
 			entries.actions.setError(t("userConfig.saveError"));
+			return false;
 		} finally {
 			entries.actions.setSaving(false);
 		}
@@ -114,6 +117,14 @@ export function useAttributesState(
 		setReplaceUnknownState(value);
 	}, []);
 
+	const reset = useCallback(
+		(data: Record<string, number | string>, ignoreNotfound: string) => {
+			entries.actions.setData(data);
+			setReplaceUnknownState(ignoreNotfound);
+		},
+		[entries.actions.setData]
+	);
+
 	return useMemo<AttributesStateWithExtras>(
 		() => ({
 			...entries.baseState,
@@ -125,6 +136,7 @@ export function useAttributesState(
 			onAdd,
 			onSave,
 			onImportChange,
+			reset,
 			normalizedReplaceUnknown,
 			replaceUnknownForValidation,
 		}),
@@ -138,6 +150,7 @@ export function useAttributesState(
 			onAdd,
 			onSave,
 			onImportChange,
+			reset,
 			normalizedReplaceUnknown,
 			replaceUnknownForValidation,
 		]

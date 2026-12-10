@@ -1,4 +1,4 @@
-import { Delete, Edit } from "@mui/icons-material";
+import { Add, Delete, Description, Edit } from "@mui/icons-material";
 import {
 	Alert,
 	Box,
@@ -17,6 +17,19 @@ import { EditTemplateModal, TemplateView } from "./sections";
 
 const alertMbSx = { mb: 2 } as const;
 const actionsBoxSx = { display: "flex", gap: 1, mb: 2, flexWrap: "wrap" } as const;
+const emptySx = {
+	display: "flex",
+	flexDirection: "column",
+	alignItems: "center",
+	textAlign: "center",
+	gap: 1.5,
+	py: 5,
+	px: 2,
+	border: 1,
+	borderStyle: "dashed",
+	borderColor: "divider",
+	borderRadius: 2,
+} as const;
 
 export default function TemplateManager({
 	guildId,
@@ -84,50 +97,56 @@ export default function TemplateManager({
 					{success}
 				</Alert>
 			)}
-			<Box sx={actionsBoxSx}>
-				<Button
-					variant="outlined"
-					startIcon={<Edit />}
-					onClick={() => dispatch({ type: "edit_modal", value: true })}
-					disabled={saving || loading}
-					size="small"
-				>
-					{template
-						? t("common.edit").toTitle()
-						: t("template.createModalTitle").toTitle()}
-				</Button>
-
-				{template && (
-					<Button
-						variant="outlined"
-						color="error"
-						startIcon={<Delete />}
-						onClick={() => dispatch({ type: "confirm_delete", value: true })}
-						disabled={saving}
-						size="small"
-					>
-						{t("template.delete")}
-					</Button>
-				)}
-			</Box>
 			{loading ? (
 				<CircularProgress size={24} />
 			) : !template ? (
-				<Typography
-					variant="body2"
-					sx={{
-						color: "text.secondary",
-					}}
-				>
-					{t("config.noTemplate")}
-				</Typography>
+				<Box sx={emptySx}>
+					<Description sx={{ fontSize: 40, color: "text.disabled" }} />
+					<Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+						{t("template.empty.title")}
+					</Typography>
+					<Typography variant="body2" sx={{ color: "text.secondary", maxWidth: 480 }}>
+						{t("template.empty.body")}
+					</Typography>
+					<Button
+						variant="contained"
+						startIcon={<Add />}
+						onClick={() => dispatch({ type: "edit_modal", value: true })}
+						disabled={saving}
+					>
+						{t("template.createModalTitle")}
+					</Button>
+				</Box>
 			) : (
-				<TemplateView
-					template={template}
-					defaultTemplateChannel={getChannelPathById(templateChannelId, channels)}
-					defaultPrivateChannel={getChannelPathById(privateChannelId, channels)}
-					defaultPublicChannel={getChannelPathById(publicChannelId, channels)}
-				/>
+				<>
+					<Box sx={actionsBoxSx}>
+						<Button
+							variant="outlined"
+							startIcon={<Edit />}
+							onClick={() => dispatch({ type: "edit_modal", value: true })}
+							disabled={saving}
+							size="small"
+						>
+							{t("common.edit").toTitle()}
+						</Button>
+						<Button
+							variant="outlined"
+							color="error"
+							startIcon={<Delete />}
+							onClick={() => dispatch({ type: "confirm_delete", value: true })}
+							disabled={saving}
+							size="small"
+						>
+							{t("template.delete")}
+						</Button>
+					</Box>
+					<TemplateView
+						template={template}
+						defaultTemplateChannel={getChannelPathById(templateChannelId, channels)}
+						defaultPrivateChannel={getChannelPathById(privateChannelId, channels)}
+						defaultPublicChannel={getChannelPathById(publicChannelId, channels)}
+					/>
+				</>
 			)}
 			{/* Edit / create template via form modal */}
 			<EditTemplateModal

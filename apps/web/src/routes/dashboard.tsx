@@ -23,16 +23,14 @@ import {
 } from "@mui/icons-material";
 import {
 	Alert,
-	Avatar,
 	Box,
 	Button,
 	CircularProgress,
 	Drawer,
 	IconButton,
 	Tooltip,
-	Typography,
 } from "@mui/material";
-import { useI18n } from "@shared";
+import { GuildHeader, useI18n } from "@shared";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -149,10 +147,6 @@ export default function Dashboard() {
 		}
 	};
 
-	const guildIconUrl =
-		guildId && guildIcon
-			? `https://cdn.discordapp.com/icons/${guildId}/${guildIcon}.png`
-			: null;
 	const headerLabel = guildName ?? t("dashboard.title");
 
 	useEffect(() => {
@@ -287,25 +281,7 @@ export default function Dashboard() {
 					mb: 3,
 				}}
 			>
-				<Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
-					<Avatar
-						src={guildIconUrl ?? undefined}
-						alt={headerLabel}
-						sx={{ width: 44, height: 44, bgcolor: "primary.main" }}
-					>
-						{headerLabel[0]?.toUpperCase()}
-					</Avatar>
-					<Typography
-						variant="h4"
-						noWrap
-						sx={{
-							fontWeight: 700,
-							mb: 0,
-						}}
-					>
-						{headerLabel}
-					</Typography>
-				</Box>
+				<GuildHeader guildId={guildId ?? ""} name={headerLabel} icon={guildIcon} />
 				{(tab === "characters" || tab === "server-characters") && (
 					<Tooltip title={t("dashboard.refreshCharactersTooltip")}>
 						<Box component="span">
@@ -413,7 +389,6 @@ export default function Dashboard() {
 					<TabPanel value="karma-server" current={tab} mounted={mountedTabs}>
 						<KarmaServerTab
 							guildId={guildId!}
-							currentUserId={user!.id}
 							overview={karmaOverview.overview}
 							loading={karmaOverview.loading}
 							error={karmaOverview.error}

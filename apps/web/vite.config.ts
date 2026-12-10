@@ -7,6 +7,7 @@ loadEnvFile(path.resolve(import.meta.dirname, "..", "..", ".env"));
 
 export default defineConfig({
 	plugins: [react()],
+	preview: { allowedHosts: [".ts.net"] },
 	resolve: {
 		alias: [
 			{
@@ -93,6 +94,7 @@ export default defineConfig({
 		},
 		host: true,
 		port: process.env.WEB_PORT ? Number(process.env.WEB_PORT) : 5173,
+		allowedHosts: [".ts.net"],
 		proxy: {
 			"/api": {
 				target: `http://localhost:${process.env.DASHBOARD_PORT ?? 3001}`,

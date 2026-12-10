@@ -11,7 +11,7 @@ import {
 	useI18n,
 } from "@shared";
 import { memo } from "react";
-import { type Control, Controller, useWatch } from "react-hook-form";
+import { type Control, Controller, useController, useWatch } from "react-hook-form";
 
 const deleteBoxSx = { mt: 3 } as const;
 
@@ -24,6 +24,7 @@ interface Props {
 function Results({ control, textChannels, allChannels }: Props) {
 	const { t } = useI18n();
 	const disableThread = useWatch({ control, name: "disableThread" });
+	const { field: rollChannel } = useController({ control, name: "rollChannel" });
 
 	const savingActive = !disableThread;
 
@@ -39,7 +40,10 @@ function Results({ control, textChannels, allChannels }: Props) {
 							control={
 								<Switch
 									checked={!!field.value}
-									onChange={(e) => field.onChange(e.target.checked || false)}
+									onChange={(e) => {
+										field.onChange(e.target.checked);
+										if (e.target.checked) rollChannel.onChange("");
+									}}
 								/>
 							}
 							label={t("config.fields.disableThread")}
@@ -47,19 +51,13 @@ function Results({ control, textChannels, allChannels }: Props) {
 					)}
 				/>
 
-				<Controller
-					name="rollChannel"
-					control={control}
-					render={({ field }) => (
-						<ChannelSelect
-							label={t("config.fields.rollChannel")}
-							value={field.value}
-							channels={textChannels}
-							allChannels={allChannels}
-							disabled={!!disableThread}
-							onChange={(v) => field.onChange(v ?? "")}
-						/>
-					)}
+				<ChannelSelect
+					label={t("config.fields.rollChannel")}
+					value={rollChannel.value}
+					channels={textChannels}
+					allChannels={allChannels}
+					disabled={!!disableThread}
+					onChange={(v) => rollChannel.onChange(v ?? "")}
 				/>
 
 				<Controller

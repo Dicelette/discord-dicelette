@@ -53,7 +53,7 @@ test("l'aperçu de l'affichage des jets suit les options", async ({ page }) => {
 		.click();
 	await expect(preview).not.toContainText(fr.config.rollDisplay.previewCharacter);
 
-	await page.getByLabel(fr.config.rollDisplay.advanced).check();
+	await page.getByRole("button", { name: fr.config.rollDisplay.modeAdvanced }).click();
 	const template = page.getByRole("textbox", { name: fr.config.rollDisplay.template });
 	await template.fill("{{total}} ← {{notation}}");
 	await expect(page.getByText(fr.config.rollDisplay.templateNoAuthor)).toBeVisible();

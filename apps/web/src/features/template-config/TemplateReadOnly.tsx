@@ -42,7 +42,7 @@ export default function TemplateReadOnly({ guildId }: { guildId: string }) {
 	if (!template) {
 		return (
 			<Typography variant="body2" sx={{ color: "text.secondary" }}>
-				{t("config.noTemplate")}
+				{t("template.empty.title")}
 			</Typography>
 		);
 	}

@@ -37,4 +37,13 @@ export type PlaygroundOptions = {
 	customCriticals: CustomCriticalEntry[];
 	rollDisplay: RollDisplay;
 	open: Record<SectionKey, boolean>;
+	panelOpen: boolean;
+};
+
+export type HistoryEntry = {
+	id: string;
+	expression: string;
+	total?: string;
+	error?: boolean;
+	at: number;
 };
