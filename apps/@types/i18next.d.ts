@@ -1,5 +1,4 @@
-import type { DocsResources } from "../../packages/localization/src/docs";
-import type { resources } from "../../packages/localization/src/types";
+import type { DocsResources, resources } from "@dicelette/localization";
 
 declare module "i18next" {
 	interface CustomTypeOptions {

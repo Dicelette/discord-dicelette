@@ -5,6 +5,7 @@ export * from "./src/flattenJson";
 export { findln } from "./src/reverse_lookup";
 export * from "./src/translate";
 export * from "./src/types";
+export * from "./src/docs";
 
 import i18next from "i18next";
 
