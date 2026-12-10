@@ -200,6 +200,7 @@
 			"modeSimple": "Simple",
 			"modeAdvanced": "Advanced (template)",
 			"groups": {
+				"dice": "Dice",
 				"line": "Roll line",
 				"logs": "Logs",
 				"verdict": "Verdict"
@@ -216,7 +217,7 @@
 			"data": "My data"
 		},
 		"player": {
-			"description": "Options are defaults everywhere, including servers where you didn't set them. Dice sorting, snippets and attributes only apply outside servers with the bot (direct messages, group chats, bot added to your account). Editing a comment by replying only works on servers with the bot: elsewhere, Discord doesn't send it the messages."
+			"description": "Options are defaults everywhere, including servers where you didn't set them. Snippets and attributes only apply outside servers with the bot (direct messages, group chats, bot added to your account). Editing a comment by replying only works on servers with the bot: elsewhere, Discord doesn't send it the messages."
 		},
 		"data": {
 			"description": "Download everything the bot keeps about you (account settings, per-server settings and critical statistics), or delete it. Character sheets belong to the servers and are not affected.",

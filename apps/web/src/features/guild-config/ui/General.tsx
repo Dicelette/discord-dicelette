@@ -1,12 +1,6 @@
 import type { ApiGuildData } from "@dicelette/types";
 import { Autocomplete, TextField } from "@mui/material";
-import {
-	type Channel,
-	ChannelSelect,
-	SectionTitle,
-	SortOrderSelect,
-	useI18n,
-} from "@shared";
+import { type Channel, ChannelSelect, SectionTitle, useI18n } from "@shared";
 import { memo } from "react";
 import { type Control, Controller } from "react-hook-form";
 
@@ -58,13 +52,6 @@ function General({ control, textChannels, allChannels }: Props) {
 							/>
 						);
 					}}
-				/>
-				<Controller
-					name="sortOrder"
-					control={control}
-					render={({ field }) => (
-						<SortOrderSelect value={field.value} onChange={field.onChange} />
-					)}
 				/>
 				<Controller
 					name="logs"

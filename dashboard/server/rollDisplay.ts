@@ -1,3 +1,4 @@
+import { SortOrder } from "@dicelette/core";
 import type { RollDisplay, VerdictLabel } from "@dicelette/types";
 
 const VERDICT_LABELS: VerdictLabel[] = [
@@ -65,4 +66,12 @@ export function cleanRollDisplay(value: unknown): RollDisplay | undefined | fals
 		}
 	}
 	return Object.keys(clean).length ? clean : undefined;
+}
+
+const SORT_ORDERS = Object.values(SortOrder) as string[];
+
+/** A stored sort order; `false` when invalid, undefined when unsorted. */
+export function cleanSortOrder(value: unknown): SortOrder | undefined | false {
+	if (value == null || value === SortOrder.None) return undefined;
+	return SORT_ORDERS.includes(value as string) ? (value as SortOrder) : false;
 }

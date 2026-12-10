@@ -23,11 +23,11 @@ async function openAccount(page: Page, tab?: string) {
 test("l'affichage personnel s'ouvre depuis le menu du compte et s'enregistre", async ({
 	page,
 }) => {
-	let saved: RollDisplay | undefined;
+	let saved: { rollDisplay: RollDisplay; sortOrder?: string } | undefined;
 	await page.route("**/api/auth/display", async (route) => {
 		if (route.request().method() === "PUT") {
-			saved = route.request().postDataJSON().rollDisplay;
-			await route.fulfill({ json: { rollDisplay: saved } });
+			saved = route.request().postDataJSON();
+			await route.fulfill({ json: saved });
 		} else await route.fulfill({ json: { rollDisplay: {} } });
 	});
 	await openAccount(page);
@@ -37,8 +37,13 @@ test("l'affichage personnel s'ouvre depuis le menu du compte et s'enregistre", a
 	await page.getByLabel(fr.config.rollDisplay.hideNotation).check();
 	await expect(preview).not.toContainText("1d20+3");
 
+	await page.getByLabel(fr.config.fields.sortOrder).click();
+	await page.getByRole("option", { name: "Décroissant" }).click();
+
 	await page.getByRole("button", { name: fr.common.save }).click();
-	await expect.poll(() => saved).toEqual({ hideNotation: true });
+	await expect
+		.poll(() => saved)
+		.toEqual({ rollDisplay: { hideNotation: true }, sortOrder: "sd" });
 });
 
 test("les paramètres joueur du compte s'enregistrent", async ({ page }) => {
@@ -54,11 +59,11 @@ test("les paramètres joueur du compte s'enregistrent", async ({ page }) => {
 	await expect(page.getByLabel(fr.userConfig.customFormula.label)).toHaveValue("$");
 	await expect(page.getByText(fr.userConfig.sections.attributes)).toBeVisible();
 	await expect(page.getByText(fr.userConfig.sections.template)).toHaveCount(0);
+	await expect(page.getByLabel(fr.config.fields.sortOrder)).toHaveCount(0);
 
-	await page.getByLabel(fr.config.fields.sortOrder).click();
-	await page.getByRole("option", { name: "Décroissant" }).click();
+	await page.getByLabel(fr.userConfig.customFormula.label).fill("$*2");
 	await page.getByRole("button", { name: fr.common.save }).click();
-	await expect.poll(() => patches).toContainEqual({ sortOrder: "sd" });
+	await expect.poll(() => patches[0]).toMatchObject({ customFormula: "$*2" });
 });
 
 test("les données du compte se suppriment après confirmation", async ({ page }) => {

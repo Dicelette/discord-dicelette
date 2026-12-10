@@ -1,4 +1,3 @@
-import { SortOrder } from "@dicelette/core";
 import { type AccountSettings, storeAt, USER_OPTION_KEYS } from "@dicelette/types";
 import type { Request, Response } from "express";
 import { Router } from "express";
@@ -6,9 +5,7 @@ import type { DashboardDeps } from "./types";
 import { applyUserConfig, validateUserEntries } from "./userConfig";
 import { requireAuth } from "./utils";
 
-const SORT_ORDERS = Object.values(SortOrder) as string[];
-
-/** Account settings: player option defaults, plus sort order, snippets and attributes used outside servers. */
+/** Account settings: player option defaults, plus snippets and attributes used outside servers. */
 export function createAccountRouter(deps: DashboardDeps) {
 	const { userPreferences, userSettings, criticalCount, botGuilds } = deps;
 	const router = Router();
@@ -16,12 +13,7 @@ export function createAccountRouter(deps: DashboardDeps) {
 	const accountSettings = (userId: string): AccountSettings => {
 		const prefs = userPreferences.get(userId) ?? {};
 		const settings: AccountSettings = {};
-		for (const key of [
-			"sortOrder",
-			"snippets",
-			"attributes",
-			...USER_OPTION_KEYS,
-		] as const)
+		for (const key of ["snippets", "attributes", ...USER_OPTION_KEYS] as const)
 			if (prefs[key] !== undefined) Object.assign(settings, { [key]: prefs[key] });
 		return settings;
 	};
@@ -33,15 +25,6 @@ export function createAccountRouter(deps: DashboardDeps) {
 	router.patch("/", requireAuth, (req: Request, res: Response) => {
 		const userId = req.auth!.userId;
 		const body = req.body as Record<string, unknown>;
-		const { sortOrder } = body;
-		if (
-			sortOrder !== undefined &&
-			sortOrder !== null &&
-			!SORT_ORDERS.includes(sortOrder as string)
-		) {
-			res.status(400).json({ error: "Invalid sortOrder" });
-			return;
-		}
 		if (!userPreferences.has(userId)) userPreferences.set(userId, {});
 		const write = (key: keyof AccountSettings, value: unknown) =>
 			storeAt(userPreferences, userId, key, value);
@@ -50,7 +33,6 @@ export function createAccountRouter(deps: DashboardDeps) {
 			res.status(400).json(error);
 			return;
 		}
-		if (sortOrder !== undefined) write("sortOrder", sortOrder ?? undefined);
 		res.json({ settings: accountSettings(userId) });
 	});
 

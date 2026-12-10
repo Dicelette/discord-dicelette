@@ -7,7 +7,7 @@ import {
 	useMediaQuery,
 	useTheme,
 } from "@mui/material";
-import { SectionTitle, useI18n } from "@shared";
+import { SectionTitle, SortOrderSelect, useI18n } from "@shared";
 import { memo } from "react";
 import { type Control, Controller, useWatch } from "react-hook-form";
 import RollDisplayFields, { templateError } from "./RollDisplayFields";
@@ -30,6 +30,7 @@ function RollDisplay({ control }: Props) {
 	const rollDisplay = useWatch({ control, name: "rollDisplay" });
 	const disableCompare = useWatch({ control, name: "disableCompare" });
 	const timestamp = useWatch({ control, name: "timestamp" });
+	const sortOrder = useWatch({ control, name: "sortOrder" });
 	const sideBySide = useMediaQuery(useTheme().breakpoints.up("lg"));
 
 	const switchField = (name: "timestamp" | "disableCompare", label: string) => (
@@ -74,6 +75,15 @@ function RollDisplay({ control }: Props) {
 									"config.fields.disableCompare"
 								)}
 								timestampToggle={switchField("timestamp", "config.fields.timestamp")}
+								sortField={
+									<Controller
+										name="sortOrder"
+										control={control}
+										render={({ field: sort }) => (
+											<SortOrderSelect value={sort.value} onChange={sort.onChange} />
+										)}
+									/>
+								}
 								compact={sideBySide}
 							/>
 						)}
@@ -84,6 +94,7 @@ function RollDisplay({ control }: Props) {
 					rollDisplay={rollDisplay}
 					timestamp={timestamp}
 					disableCompare={disableCompare}
+					sortOrder={sortOrder}
 				/>
 			</Box>
 		</>

@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
+import { storeAt } from "@dicelette/types";
 import { mapConcurrent } from "@dicelette/utils";
 import type { Request, Response } from "express";
 import { Router } from "express";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "./express";
 import { refreshRateLimit } from "./rateLimit";
-import { cleanRollDisplay } from "./rollDisplay";
+import { cleanRollDisplay, cleanSortOrder } from "./rollDisplay";
 import {
 	type DashboardDeps,
 	type DiscordGuild,
@@ -247,24 +248,25 @@ export function createAuthRouter(
 		res.json({ ok: true });
 	});
 
-	/** Roll display used outside servers with the bot (account install, DMs). */
+	/** Roll display and sort order used outside servers with the bot (account install, DMs). */
 	router.get("/display", requireAuth, (req: Request, res: Response) => {
-		res.json({ rollDisplay: userPreferences.get(req.auth!.userId)?.rollDisplay ?? {} });
+		const prefs = userPreferences.get(req.auth!.userId);
+		res.json({ rollDisplay: prefs?.rollDisplay ?? {}, sortOrder: prefs?.sortOrder });
 	});
 
 	router.put("/display", requireAuth, (req: Request, res: Response) => {
 		const userId = req.auth!.userId;
-		const rollDisplay = cleanRollDisplay(
-			(req.body as { rollDisplay?: unknown }).rollDisplay
-		);
-		if (rollDisplay === false) {
-			res.status(400).json({ error: "Invalid rollDisplay" });
+		const body = req.body as { rollDisplay?: unknown; sortOrder?: unknown };
+		const rollDisplay = cleanRollDisplay(body.rollDisplay);
+		const sortOrder = cleanSortOrder(body.sortOrder);
+		if (rollDisplay === false || sortOrder === false) {
+			res.status(400).json({ error: "Invalid display" });
 			return;
 		}
 		if (!userPreferences.has(userId)) userPreferences.set(userId, {});
-		if (rollDisplay) userPreferences.set(userId, rollDisplay, "rollDisplay");
-		else userPreferences.delete(userId, "rollDisplay");
-		res.json({ rollDisplay: rollDisplay ?? {} });
+		storeAt(userPreferences, userId, "rollDisplay", rollDisplay);
+		storeAt(userPreferences, userId, "sortOrder", sortOrder);
+		res.json({ rollDisplay: rollDisplay ?? {}, sortOrder });
 	});
 
 	router.get("/guild-events", (req: Request, res: Response) => {

@@ -52,6 +52,8 @@ interface Props {
 	compareToggle?: ReactNode;
 	/** Switch for the logs timestamp. */
 	timestampToggle?: ReactNode;
+	/** Sort order of the dice results. */
+	sortField?: ReactNode;
 }
 
 /** Roll display settings shared by the dashboard and the playground, grouped by message area. */
@@ -62,6 +64,7 @@ export default function RollDisplayFields({
 	hideLabels,
 	compareToggle,
 	timestampToggle,
+	sortField,
 }: Props) {
 	const { t } = useI18n();
 	const advanced = !!value.advanced;
@@ -205,6 +208,8 @@ export default function RollDisplayFields({
 					)}
 				</>
 			)}
+
+			{sortField && group(t("config.rollDisplay.groups.dice"), <Box>{sortField}</Box>)}
 
 			{timestampToggle &&
 				group(t("config.rollDisplay.groups.logs"), <Box>{timestampToggle}</Box>)}

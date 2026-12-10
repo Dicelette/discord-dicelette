@@ -58,6 +58,6 @@ test("l'aperçu de l'affichage des jets suit les options", async ({ page }) => {
 	await template.fill("{{total}} ← {{notation}}");
 	await expect(page.getByText(fr.config.rollDisplay.templateNoAuthor)).toBeVisible();
 	await template.fill("{{character}} : {{total}} ← {{notation}}");
-	await expect(preview).toContainText("← 2d6+1");
+	await expect(preview).toContainText("← 3d6+1");
 	await expect(preview).toContainText(`${fr.config.rollDisplay.previewCharacter} :`);
 });

@@ -1,3 +1,4 @@
+import type { SortOrder } from "@dicelette/core";
 import { isRolling, ResultAsText } from "@dicelette/parse_result";
 import type { RollDisplay } from "@dicelette/types";
 import { Casino } from "@mui/icons-material";
@@ -13,7 +14,7 @@ import {
 import { DiscordMarkdown, toDiscordLocale, useI18n } from "@shared";
 import { useMemo, useState } from "react";
 
-const PREVIEW_DICE = ["1d20+3>=10", "2d6+1"];
+const PREVIEW_DICE = ["1d20+3>=10", "3d6+1"];
 const PREVIEW_USER = "0".repeat(18);
 const headerSx = { alignItems: "center", justifyContent: "space-between" } as const;
 const previewSx = { p: 2, bgcolor: "var(--bg-default)" } as const;
@@ -22,6 +23,7 @@ interface Props {
 	rollDisplay?: RollDisplay;
 	timestamp?: boolean;
 	disableCompare?: boolean;
+	sortOrder?: SortOrder;
 	sx?: SxProps<Theme>;
 }
 
@@ -30,6 +32,7 @@ export default function RollDisplayPreview({
 	rollDisplay,
 	timestamp,
 	disableCompare,
+	sortOrder,
 	sx,
 }: Props) {
 	const { t, locale } = useI18n();
@@ -39,9 +42,11 @@ export default function RollDisplayPreview({
 	const rolls = useMemo(
 		() =>
 			PREVIEW_DICE.map(
-				(dice) => isRolling(dice, undefined, undefined, false, !!disableCompare)?.result
+				(dice) =>
+					isRolling(dice, undefined, undefined, false, !!disableCompare, sortOrder)
+						?.result
 			),
-		[seed, disableCompare]
+		[seed, disableCompare, sortOrder]
 	);
 	const preview = useMemo(
 		() =>

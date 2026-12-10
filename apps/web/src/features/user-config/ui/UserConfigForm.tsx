@@ -1,7 +1,6 @@
-import type { SortOrder } from "@dicelette/core";
 import type { AccountSettings, TemplateResult, UserSettingsData } from "@dicelette/types";
 import Stack from "@mui/material/Stack";
-import { ConfigFormFooter, SortOrderSelect } from "@shared";
+import { ConfigFormFooter } from "@shared";
 import { useCallback, useMemo, useState } from "react";
 import "uniformize";
 import { accountConfigApi, guildConfigApi } from "../api";
@@ -46,10 +45,8 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 	);
 	const template = useTemplateState(initialConfig?.createLinkTemplate, saveFn);
 
-	const [sortOrder, setSortOrder] = useState(initialConfig?.sortOrder);
 	const [saved, setSaved] = useState(() => ({
 		general: generalValues(initialConfig),
-		sortOrder: initialConfig?.sortOrder,
 		attributes: initialConfig?.attributes ?? {},
 		ignoreNotfound: initialConfig?.ignoreNotfound ?? "",
 		snippets: initialConfig?.snippets ?? {},
@@ -60,7 +57,6 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 
 	const dirty = {
 		general: !same(general.values, saved.general),
-		sortOrder: sortOrder !== saved.sortOrder,
 		attributes:
 			!same(attrs.data, saved.attributes) ||
 			attrs.replaceUnknown !== saved.ignoreNotfound,
@@ -78,14 +74,6 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 		if (dirty.general) {
 			if (await general.onSave()) next.general = general.values;
 			else ok = false;
-		}
-		if (dirty.sortOrder) {
-			try {
-				await configApi.update({ sortOrder: sortOrder ?? null });
-				next.sortOrder = sortOrder;
-			} catch {
-				ok = false;
-			}
 		}
 		if (dirty.attributes) {
 			if (await attrs.onSave()) {
@@ -108,7 +96,6 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 
 	const onReset = () => {
 		general.reset(saved.general);
-		setSortOrder(saved.sortOrder);
 		attrs.reset(saved.attributes, saved.ignoreNotfound);
 		snippets.reset(saved.snippets);
 		template.setValue(saved.template);
@@ -116,14 +103,7 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 
 	return (
 		<Stack spacing={2}>
-			<General state={general}>
-				{!guildId && (
-					<SortOrderSelect
-						value={sortOrder}
-						onChange={(value: SortOrder) => setSortOrder(value)}
-					/>
-				)}
-			</General>
+			<General state={general} />
 			<Snippets state={snippets} />
 			<Attributes state={attrs} />
 			{guildId && <Links state={template} />}

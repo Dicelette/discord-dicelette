@@ -1,4 +1,4 @@
-import type { StatisticalTemplate } from "@dicelette/core";
+import type { SortOrder, StatisticalTemplate } from "@dicelette/core";
 import type {
 	AccountSettings,
 	ApiGuildData,
@@ -57,6 +57,7 @@ export interface ApiAccountSettings {
 
 export interface ApiUserDisplay {
 	rollDisplay: RollDisplay;
+	sortOrder?: SortOrder;
 }
 
 export interface ApiCharacterField {
