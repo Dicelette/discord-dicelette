@@ -125,15 +125,22 @@ describe("ResultAsText with display settings", () => {
 		expect(text).toBe("*<@42>* (`⩾ 10`)\n **Failure** — `1d20` ⟶ `[4]` = `[4] ⩽ 10`");
 	});
 
-	it("renders the default template like the simple display", () => {
-		const res = { ...rollUntil("4#1d100>25"), comment: "coucou" };
-		const text = (rollDisplay: RollDisplay) =>
-			new ResultAsText(res, {
-				lang: Djs.Locale.EnglishUS,
-				config: { rollDisplay },
-			}).onMessageSend(undefined, "42");
-		expect(text({ advanced: true, template: defaultTemplate() })).toBe(text({}));
-	});
+	it.each(["1d20>=10", "4#1d100>25", "2d6+3", "1d20;&+2", "1d20;&>10;&+1d4"])(
+		"renders the default template like the simple display: %s",
+		(dice) => {
+			for (const comment of [undefined, "coucou"])
+				for (const commentPosition of [undefined, "inline"] as const) {
+					const res = { ...rollUntil(dice), comment };
+					const text = (rollDisplay: RollDisplay) =>
+						new ResultAsText(res, {
+							lang: Djs.Locale.EnglishUS,
+							config: { rollDisplay },
+						}).onMessageSend(undefined, "42");
+					const template = defaultTemplate({ commentPosition });
+					expect(text({ advanced: true, template })).toBe(text({ commentPosition }));
+				}
+		}
+	);
 
 	it("repeats the roll lines for each result and drops empty values", () => {
 		const res = rollUntil("1d20;&+2", (r) => r.total === 4);

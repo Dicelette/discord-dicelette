@@ -58,9 +58,9 @@ export function headerFormat(display?: RollDisplay): string | undefined {
 		: "{{name}} {{compare}} • {{time}}\n{{stat}} {{comment}}";
 }
 
-const BLOCK_PREFIX = /^(?:>{1,3}|-#|#{1,3})[ \t]+/;
+const BLOCK_PREFIX = /^[ \t]*(?:(?:>{1,3}|-#|#{1,3})[ \t]+)?/;
 
-/** Puts the result lines after the block markdown (`> `, `-# `…) starting the template's roll lines. */
+/** Puts the result lines after the indentation and block markdown (`> `, `-# `…) starting the template's roll lines. */
 export function withBlockPrefix(block: string, line: string) {
 	const prefix = BLOCK_PREFIX.exec(block)?.[0];
 	return prefix ? `${prefix}${line.replace(prefix, "")}` : line;
@@ -81,7 +81,7 @@ export function splitTemplate(template: string) {
 
 /** Raw roll values, without the markdown of the default display. */
 export function rawValues(values: RollValues): RollValues {
-	const raw = (text?: string) => text?.replaceAll("`", "").replaceAll("**", "").trim();
+	const raw = (text?: string) => text?.replaceAll("`", "").replaceAll("**", "");
 	return Object.fromEntries(
 		LINE_KEYS.map((key) => [key, raw(values[key])])
 	) as RollValues;
@@ -123,21 +123,31 @@ export function renderHeader(
 	template: string,
 	values: Record<string, string | undefined>
 ) {
-	return fillTemplate(template.replaceAll("\\n", "\n"), values)
+	const rendered: string[] = [];
+	// Lines indented under a line left empty take its indentation.
+	let parent: string | undefined;
+	for (const raw of fillTemplate(template.replaceAll("\\n", "\n"), values)
 		.replace(EMPTIED.line, "$1 ")
-		.split("\n")
-		.map((line) =>
-			line
-				.replace(EMPTIED.after, " ")
-				.replace(EMPTIED.before, "")
-				.replace(EMPTIED.start, "$1")
-				.replaceAll(EMPTY, "")
-				.replace(/(\S) {2,}/g, "$1 ")
-				.trimEnd()
-		)
-		.filter((line) => !/^(?:-#|#{1,3}|>{1,3})?\s*$/.test(line))
-		.join("\n");
+		.split("\n")) {
+		const line = raw
+			.replace(EMPTIED.after, " ")
+			.replace(EMPTIED.before, "")
+			.replace(EMPTIED.start, "$1")
+			.replaceAll(EMPTY, "")
+			.replace(/(\S) {2,}/g, "$1 ")
+			.trimEnd();
+		const indent = indentOf(raw);
+		if (parent !== undefined && indent.length <= parent.length) parent = undefined;
+		if (/^(?:-#|#{1,3}|>{1,3})?\s*$/.test(line)) {
+			if (parent === undefined && raw.includes(EMPTY)) parent = indent;
+			continue;
+		}
+		rendered.push(parent === undefined ? line : parent + line.slice(indent.length));
+	}
+	return rendered.join("\n");
 }
+
+const indentOf = (line: string) => /^[ \t]*/.exec(line)?.[0] ?? "";
 
 /** Patterns per template and key: karma reads every roll message. */
 const linePatterns = new Map<string, RegExp | undefined>();
