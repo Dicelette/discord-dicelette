@@ -4,6 +4,7 @@ import { ResultAsText } from "@dicelette/parse_result";
 import {
 	DEFAULT_DELETE_AFTER,
 	type DiscordTextChannel,
+	type RollDisplay,
 	type Settings,
 	type Translation,
 } from "@dicelette/types";
@@ -118,6 +119,7 @@ export async function handleRollResult(
 		opposition,
 		statsPerSegment
 	);
+	resultAsText.requireAuthor = !!source.guild;
 
 	const enableCache = source.guild
 		? client.settings.get(source.guild.id, "pity")
@@ -248,7 +250,7 @@ export async function handleRollResult(
 					const idMessage = msgToEdit.url;
 					const contentWithUrl = resultAsText.onMessageSend(
 						idMessage,
-						shownAuthor(source, author.id, deleteInput, client.settings)
+						shownAuthor(source, author.id, deleteInput, resultAsText.rollDisplay)
 					);
 					if (source instanceof Djs.CommandInteraction) {
 						await source.editReply({
@@ -272,15 +274,14 @@ export async function handleRollResult(
 	return reply;
 }
 
-/** Author mentioned in a direct reply: left out when the server allows it and the reply already shows them. */
+/** Author mentioned in a direct reply: left out when the display allows it and the reply already shows them. */
 function shownAuthor(
 	source: Djs.Message | Djs.CommandInteraction,
 	authorId: string,
 	deleteInput: boolean,
-	settings?: Settings
+	rollDisplay?: RollDisplay
 ) {
-	const guildId = source.guild?.id;
-	const hide = guildId && settings?.get(guildId, "rollDisplay")?.hideReplyMention;
+	const hide = rollDisplay?.hideReplyMention;
 	const replied =
 		source instanceof Djs.Message ? !deleteInput && source.author.id : source.user.id;
 	return hide && replied === authorId ? undefined : authorId;
@@ -308,7 +309,7 @@ async function replyToSource(
 	}
 	const content: string | undefined = resultAsText.onMessageSend(
 		idMessage,
-		shownAuthor(source, authorId, deleteInput, settings)
+		shownAuthor(source, authorId, deleteInput, resultAsText.rollDisplay)
 	);
 	const replyOptions: Djs.MessageCreateOptions = {
 		allowedMentions: { repliedUser: true },

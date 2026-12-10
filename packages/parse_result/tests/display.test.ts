@@ -143,7 +143,12 @@ describe("ResultAsText with display settings", () => {
 	});
 });
 
-function header(rollDisplay: RollDisplay, comment?: string, charName = "aria") {
+function header(
+	rollDisplay: RollDisplay,
+	comment?: string,
+	charName = "aria",
+	requireAuthor = true
+) {
 	const res = { ...rollUntil("1d20"), comment };
 	const text = new ResultAsText(
 		res,
@@ -151,6 +156,7 @@ function header(rollDisplay: RollDisplay, comment?: string, charName = "aria") {
 		undefined,
 		charName
 	);
+	text.requireAuthor = requireAuthor;
 	return text.onMessageSend(undefined, "42").split("\n");
 }
 
@@ -204,6 +210,14 @@ describe("roll header", () => {
 		expect(
 			header({ advanced: true, template: "{{character}}: {{total}}" }, undefined, "")[0]
 		).toMatch(/^<@42>: \[\d+\]$/);
+		expect(
+			header(
+				{ advanced: true, template: "{{character}}: {{total}}" },
+				undefined,
+				"",
+				false
+			)[0]
+		).toMatch(/^: \[\d+\]$|^\[\d+\]$/);
 	});
 
 	it("edits the comment where the template puts it", () => {

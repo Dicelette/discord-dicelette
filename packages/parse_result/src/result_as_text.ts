@@ -74,6 +74,12 @@ export class ResultAsText {
 	private commentMark = "";
 	/** Stats found in a message roll (`[__Vitalité × Combat__]`), shown as `{{stat}}` by a template. */
 	private statInfo?: string;
+	/** Adds the author to a template header without them: comment edits and critical counts need it, on servers only. */
+	requireAuthor = true;
+
+	get rollDisplay() {
+		return this.data.config?.rollDisplay;
+	}
 
 	constructor(
 		result: Resultat | undefined,
@@ -174,7 +180,7 @@ export class ResultAsText {
 				: this.commentMark,
 		});
 		const header = renderHeader(format, values(bold, bold));
-		if (!authorId || header.includes(authorId)) return header;
+		if (!authorId || !this.requireAuthor || header.includes(authorId)) return header;
 		const link = (text: string) => `[${text}](https://discord.com/users/${authorId})`;
 		return renderHeader(
 			format,
