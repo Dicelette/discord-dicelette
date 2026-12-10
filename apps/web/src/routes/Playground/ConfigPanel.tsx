@@ -1,10 +1,8 @@
-import { SortOrder } from "@dicelette/core";
 import { Add, Casino, DeleteOutlined, ExpandMore } from "@mui/icons-material";
 import {
 	Accordion,
 	AccordionDetails,
 	AccordionSummary,
-	Autocomplete,
 	Box,
 	Button,
 	Checkbox,
@@ -18,17 +16,16 @@ import {
 	Tooltip,
 	Typography,
 } from "@mui/material";
-import { type ComparisonSign, SIGN_OPTIONS, TransWithLink, useI18n } from "@shared";
 import {
-	type Dispatch,
-	type ReactNode,
-	type SetStateAction,
-	useCallback,
-	useMemo,
-} from "react";
+	type ComparisonSign,
+	SIGN_OPTIONS,
+	SortOrderSelect,
+	TransWithLink,
+	useI18n,
+} from "@shared";
+import { type Dispatch, type ReactNode, type SetStateAction, useCallback } from "react";
 import RollDisplayFields from "../../features/guild-config/ui/RollDisplayFields";
 import { AttributeRow } from "../../features/user-config";
-import { SORT_OPTIONS } from "./constants";
 import { summarySx, summaryTitleSx } from "./styles";
 import type { CustomCriticalEntry, PlaygroundOptions, SectionKey } from "./types";
 import { newCustomCritical, withStat } from "./utils";
@@ -111,10 +108,6 @@ export default function ConfigPanel({
 		}));
 		setPendingStat({ name: "", value: "" });
 	};
-	const sortOrders = useMemo(
-		() => SORT_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) })),
-		[t]
-	);
 
 	const section = (key: SectionKey, children: ReactNode) => (
 		<Accordion
@@ -158,24 +151,7 @@ export default function ConfigPanel({
 						}
 						fullWidth
 					/>
-					<Autocomplete
-						fullWidth
-						size="small"
-						options={sortOrders}
-						getOptionLabel={(s) => s.label}
-						value={sortOrders.find((s) => s.value === sortOrder) ?? null}
-						onChange={(_, v) => update("sortOrder", v?.value ?? SortOrder.None)}
-						renderInput={(params) => (
-							<TextField
-								{...params}
-								label={t("config.fields.sortOrder")}
-								slotProps={{
-									...params.slotProps,
-									htmlInput: { ...params.slotProps.htmlInput, readOnly: true },
-								}}
-							/>
-						)}
-					/>
+					<SortOrderSelect value={sortOrder} onChange={(v) => update("sortOrder", v)} />
 				</>
 			)}
 

@@ -1,4 +1,3 @@
-import { userApi } from "@dicelette/api";
 import {
 	getUserOption,
 	getUserOptionsBySection,
@@ -8,6 +7,7 @@ import {
 } from "@dicelette/types";
 import { useI18n } from "@shared";
 import { useCallback, useMemo, useState } from "react";
+import type { UserConfigApi } from "../api";
 
 export type OptionValue = string | boolean;
 
@@ -23,7 +23,7 @@ export function generalValues(config?: Partial<UserSettingsData> | null) {
 }
 
 export function useGeneralState(
-	guildId: string,
+	configApi: UserConfigApi,
 	initialConfig?: Partial<UserSettingsData> | null
 ) {
 	const { t } = useI18n();
@@ -62,13 +62,13 @@ export function useGeneralState(
 		if (Object.keys(newErrors).length > 0) return false;
 		setSaveError(null);
 		try {
-			await userApi.updateUserConfig(guildId, values);
+			await configApi.update(values);
 			return true;
 		} catch {
 			setSaveError(t("userConfig.saveError"));
 			return false;
 		}
-	}, [guildId, values, validate, t]);
+	}, [configApi, values, validate, t]);
 
 	const reset = useCallback((next: Record<string, OptionValue>) => {
 		setValues(next);

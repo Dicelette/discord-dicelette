@@ -1,20 +1,19 @@
-import { SortOrder } from "@dicelette/core";
 import type { ApiGuildData } from "@dicelette/types";
 import { Autocomplete, TextField } from "@mui/material";
-import { type Channel, ChannelSelect, SectionTitle, useI18n } from "@shared";
-import { memo, useMemo } from "react";
+import {
+	type Channel,
+	ChannelSelect,
+	SectionTitle,
+	SortOrderSelect,
+	useI18n,
+} from "@shared";
+import { memo } from "react";
 import { type Control, Controller } from "react-hook-form";
 
 const DISCORD_LOCALES = [
 	{ value: "en-US", label: "English" },
 	{ value: "fr", label: "Français" },
 ];
-
-const SORT_ORDERS: { value: NonNullable<ApiGuildData["sortOrder"]>; labelKey: string }[] =
-	[
-		{ value: SortOrder.Ascending, labelKey: "config.sort.options.ascending" },
-		{ value: SortOrder.Descending, labelKey: "config.sort.options.descending" },
-	];
 
 interface Props {
 	control: Control<ApiGuildData>;
@@ -24,11 +23,6 @@ interface Props {
 
 function General({ control, textChannels, allChannels }: Props) {
 	const { t } = useI18n();
-
-	const sortOrders = useMemo(
-		() => SORT_ORDERS.map((order) => ({ value: order.value, label: t(order.labelKey) })),
-		[t]
-	);
 
 	return (
 		<>
@@ -68,32 +62,9 @@ function General({ control, textChannels, allChannels }: Props) {
 				<Controller
 					name="sortOrder"
 					control={control}
-					render={({ field }) => {
-						const selected = sortOrders.find((s) => s.value === field.value) ?? null;
-						return (
-							<Autocomplete
-								fullWidth
-								size="small"
-								options={sortOrders}
-								getOptionLabel={(s) => s.label}
-								value={selected}
-								onChange={(_, newValue) =>
-									field.onChange(newValue?.value ?? SortOrder.None)
-								}
-								renderInput={(params) => (
-									<TextField
-										{...params}
-										label={t("config.fields.sortOrder")}
-										slotProps={{
-											...params.slotProps,
-											input: { ...params.slotProps.input },
-											htmlInput: { ...params.slotProps.htmlInput, readOnly: true },
-										}}
-									/>
-								)}
-							/>
-						);
-					}}
+					render={({ field }) => (
+						<SortOrderSelect value={field.value} onChange={field.onChange} />
+					)}
 				/>
 				<Controller
 					name="logs"

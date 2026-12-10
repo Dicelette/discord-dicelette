@@ -1,5 +1,5 @@
 import LogoutIcon from "@mui/icons-material/Logout";
-import PaletteIcon from "@mui/icons-material/Palette";
+import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import { Avatar, Box, ListItemIcon, Menu, MenuItem, Typography } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -50,14 +50,14 @@ export default function UserAvatarMenu({ username, avatarUrl, onLogout }: Props)
 			>
 				<MenuItem
 					onClick={() => {
-						navigate("/display");
+						navigate("/account");
 						setAnchorEl(null);
 					}}
 				>
 					<ListItemIcon>
-						<PaletteIcon fontSize="small" />
+						<ManageAccountsIcon fontSize="small" />
 					</ListItemIcon>
-					{t("userDisplay.menu")}
+					{t("account.menu")}
 				</MenuItem>
 				<MenuItem
 					onClick={() => {

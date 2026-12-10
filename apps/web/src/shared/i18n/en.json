@@ -206,9 +206,28 @@
 			}
 		}
 	},
+	"account": {
+		"menu": "My account",
+		"title": "My account",
+		"loadError": "Could not load your account settings.",
+		"tabs": {
+			"display": "Roll display",
+			"player": "Player",
+			"data": "My data"
+		},
+		"player": {
+			"description": "Options are defaults everywhere, including servers where you didn't set them. Dice sorting, snippets and attributes only apply outside servers with the bot (direct messages, group chats, bot added to your account)."
+		},
+		"data": {
+			"description": "Download everything the bot keeps about you (account settings, per-server settings and critical statistics), or delete it. Character sheets belong to the servers and are not affected.",
+			"export": "Export my data",
+			"delete": "Delete my data",
+			"confirmTitle": "Delete your data?",
+			"confirmText": "Your account settings, your settings on each server (snippets, attributes, options) and your critical statistics will be permanently deleted.",
+			"deleted": "Your data has been deleted."
+		}
+	},
 	"userDisplay": {
-		"menu": "My display",
-		"title": "My roll display",
 		"description": "Used when you roll with the bot added to your account: in direct messages, group chats or on a server without the bot. On a server with the bot, the server's display always applies.",
 		"loadError": "Could not load your display."
 	},

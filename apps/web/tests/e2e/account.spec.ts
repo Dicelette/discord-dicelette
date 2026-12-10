@@ -1,14 +1,23 @@
 import type { RollDisplay } from "@dicelette/types";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { languages, mockAuthMe, mockGuilds } from "./fixtures/api-mocks";
 
 const { fr } = languages;
 
+async function openAccount(page: Page, tab?: string) {
+	await mockAuthMe(page);
+	await mockGuilds(page);
+	await page.addInitScript(() => localStorage.setItem("dicelette-locale", "fr"));
+	await page.goto("/");
+	await page.locator("header .MuiAvatar-root").click();
+	await page.getByRole("menuitem", { name: fr.account.menu }).click();
+	await expect(page.getByRole("heading", { name: fr.account.title })).toBeVisible();
+	if (tab) await page.getByRole("tab", { name: tab }).click();
+}
+
 test("l'affichage personnel s'ouvre depuis le menu du compte et s'enregistre", async ({
 	page,
 }) => {
-	await mockAuthMe(page);
-	await mockGuilds(page);
 	let saved: RollDisplay | undefined;
 	await page.route("**/api/auth/display", async (route) => {
 		if (route.request().method() === "PUT") {
@@ -16,12 +25,7 @@ test("l'affichage personnel s'ouvre depuis le menu du compte et s'enregistre", a
 			await route.fulfill({ json: { rollDisplay: saved } });
 		} else await route.fulfill({ json: { rollDisplay: {} } });
 	});
-	await page.addInitScript(() => localStorage.setItem("dicelette-locale", "fr"));
-	await page.goto("/");
-
-	await page.locator("header .MuiAvatar-root").click();
-	await page.getByRole("menuitem", { name: fr.userDisplay.menu }).click();
-	await expect(page.getByText(fr.userDisplay.title)).toBeVisible();
+	await openAccount(page);
 
 	const preview = page.getByText(fr.config.rollDisplay.preview).locator("../..");
 	await expect(preview).toContainText("1d20+3");
@@ -30,4 +34,43 @@ test("l'affichage personnel s'ouvre depuis le menu du compte et s'enregistre", a
 
 	await page.getByRole("button", { name: fr.common.save }).click();
 	await expect.poll(() => saved).toEqual({ hideNotation: true });
+});
+
+test("les paramètres joueur du compte s'enregistrent", async ({ page }) => {
+	const patches: Record<string, unknown>[] = [];
+	await page.route("**/api/account", async (route) => {
+		if (route.request().method() === "PATCH") {
+			patches.push(route.request().postDataJSON());
+			await route.fulfill({ json: { settings: {} } });
+		} else await route.fulfill({ json: { settings: { customFormula: "$" } } });
+	});
+	await openAccount(page, fr.account.tabs.player);
+
+	await expect(page.getByLabel(fr.userConfig.customFormula.label)).toHaveValue("$");
+	await expect(page.getByText(fr.userConfig.sections.attributes)).toBeVisible();
+	await expect(page.getByText(fr.userConfig.sections.template)).toHaveCount(0);
+
+	await page.getByLabel(fr.config.fields.sortOrder).click();
+	await page.getByRole("option", { name: "Décroissant" }).click();
+	await page.getByRole("button", { name: fr.common.save }).click();
+	await expect.poll(() => patches).toContainEqual({ sortOrder: "sd" });
+});
+
+test("les données du compte se suppriment après confirmation", async ({ page }) => {
+	let deleted = false;
+	await page.route("**/api/account/data", async (route) => {
+		if (route.request().method() === "DELETE") deleted = true;
+		await route.fulfill({ json: { ok: true } });
+	});
+	await openAccount(page, fr.account.tabs.data);
+
+	await page.getByRole("button", { name: fr.account.data.delete }).click();
+	await expect(page.getByText(fr.account.data.confirmTitle)).toBeVisible();
+	expect(deleted).toBe(false);
+	await page
+		.getByRole("dialog")
+		.getByRole("button", { name: fr.account.data.delete })
+		.click();
+	await expect(page.getByText(fr.account.data.deleted)).toBeVisible();
+	expect(deleted).toBe(true);
 });

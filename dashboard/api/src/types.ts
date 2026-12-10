@@ -1,5 +1,6 @@
 import type { StatisticalTemplate } from "@dicelette/core";
 import type {
+	AccountSettings,
 	ApiGuildData,
 	ApiKarmaEntry,
 	ApiKarmaLeaderboard,
@@ -48,6 +49,10 @@ export interface ApiValidationResult {
 
 export interface ApiFavorites {
 	favoris: string[];
+}
+
+export interface ApiAccountSettings {
+	settings: AccountSettings;
 }
 
 export interface ApiUserDisplay {

@@ -1,13 +1,13 @@
-import { userApi } from "@dicelette/api";
 import { useI18n } from "@shared";
 import { useCallback, useMemo, useState } from "react";
+import type { UserConfigApi } from "../api";
 import type { SnippetsState } from "../types";
 import { useEditableEntriesState } from "./useEditableEntriesState";
 import { useValidatedEntryActions } from "./useValidatedEntryActions";
 
 // Encapsulates all snippet-related state and actions for the user-config form.
 export function useSnippetsState(
-	guildId: string,
+	configApi: UserConfigApi,
 	initialSnippets: Record<string, string>,
 	attributes: Record<string, number | string>,
 	replaceUnknownForValidation: string | undefined
@@ -19,8 +19,7 @@ export function useSnippetsState(
 
 	const validateSnippets = useCallback(
 		async (nextEntries: Record<string, unknown>) => {
-			const res = await userApi.validateEntries(
-				guildId,
+			const res = await configApi.validate(
 				"snippets",
 				nextEntries,
 				attributes,
@@ -31,7 +30,7 @@ export function useSnippetsState(
 				errors: res.data.errors as Record<string, unknown>,
 			};
 		},
-		[guildId, attributes, replaceUnknownForValidation]
+		[configApi, attributes, replaceUnknownForValidation]
 	);
 
 	const { onAdd, onImportChange } = useValidatedEntryActions<string>({
@@ -140,7 +139,7 @@ export function useSnippetsState(
 				return false;
 			}
 
-			await userApi.updateUserConfig(guildId, { snippets: validSnippets });
+			await configApi.update({ snippets: validSnippets });
 
 			if (errCount > 0) {
 				setWarningState(t("userConfig.savePartial", { ok: okCount, err: errCount }));
@@ -161,7 +160,7 @@ export function useSnippetsState(
 		entries.actions.setSaving,
 		entries.actions.setError,
 		entries.actions.setSuccess,
-		guildId,
+		configApi,
 		t,
 	]);
 

@@ -206,9 +206,28 @@
 			}
 		}
 	},
+	"account": {
+		"menu": "Mon compte",
+		"title": "Mon compte",
+		"loadError": "Impossible de charger les paramètres de votre compte.",
+		"tabs": {
+			"display": "Affichage des jets",
+			"player": "Joueur",
+			"data": "Mes données"
+		},
+		"player": {
+			"description": "Les options servent de valeurs par défaut partout, y compris sur les serveurs où vous ne les avez pas définies. Le tri des dés, les snippets et les attributs ne s'appliquent qu'en dehors des serveurs qui ont le bot (messages privés, groupes, bot ajouté à votre compte)."
+		},
+		"data": {
+			"description": "Téléchargez tout ce que le bot conserve sur vous (paramètres du compte, paramètres et statistiques de critiques par serveur), ou supprimez-le. Les fiches de personnage appartiennent aux serveurs et ne sont pas concernées.",
+			"export": "Exporter mes données",
+			"delete": "Supprimer mes données",
+			"confirmTitle": "Supprimer vos données ?",
+			"confirmText": "Vos paramètres de compte, vos paramètres sur chaque serveur (snippets, attributs, options) et vos statistiques de critiques seront supprimés définitivement.",
+			"deleted": "Vos données ont été supprimées."
+		}
+	},
 	"userDisplay": {
-		"menu": "Mon affichage",
-		"title": "Mon affichage des jets",
 		"description": "Utilisé quand vous lancez des dés avec le bot ajouté à votre compte : en messages privés, en groupe ou sur un serveur où le bot n'est pas installé. Sur un serveur qui a le bot, c'est toujours l'affichage du serveur qui s'applique.",
 		"loadError": "Impossible de charger votre affichage."
 	},

@@ -1,10 +1,10 @@
-import type { ApiUserConfig } from "@dicelette/api";
-import { userApi } from "@dicelette/api";
-import type { TemplateResult } from "@dicelette/types";
+import type { SortOrder } from "@dicelette/core";
+import type { AccountSettings, TemplateResult, UserSettingsData } from "@dicelette/types";
 import Stack from "@mui/material/Stack";
-import { ConfigFormFooter } from "@shared";
-import { useCallback, useState } from "react";
+import { ConfigFormFooter, SortOrderSelect } from "@shared";
+import { useCallback, useMemo, useState } from "react";
 import "uniformize";
+import { accountConfigApi, guildConfigApi } from "../api";
 import {
 	generalValues,
 	useAttributesState,
@@ -16,34 +16,40 @@ import { DEFAULT_TEMPLATE } from "../utils";
 import { Attributes, General, Links, Snippets } from "./sections";
 
 interface Props {
-	guildId: string;
-	initialConfig: ApiUserConfig["userConfig"];
+	/** Without a server, edits the account settings (used outside servers). */
+	guildId?: string;
+	initialConfig: (Partial<UserSettingsData> & AccountSettings) | null;
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export default function UserConfigForm({ guildId, initialConfig }: Props) {
-	const general = useGeneralState(guildId, initialConfig);
+	const configApi = useMemo(
+		() => (guildId ? guildConfigApi(guildId) : accountConfigApi),
+		[guildId]
+	);
+	const general = useGeneralState(configApi, initialConfig);
 	const attrs = useAttributesState(
-		guildId,
+		configApi,
 		initialConfig?.attributes ?? {},
 		initialConfig?.ignoreNotfound ?? ""
 	);
 	const snippets = useSnippetsState(
-		guildId,
+		configApi,
 		initialConfig?.snippets ?? {},
 		attrs.data,
 		attrs.replaceUnknownForValidation
 	);
 	const saveFn = useCallback(
-		(template: TemplateResult) =>
-			userApi.updateUserConfig(guildId, { createLinkTemplate: template }),
-		[guildId]
+		(template: TemplateResult) => configApi.update({ createLinkTemplate: template }),
+		[configApi]
 	);
 	const template = useTemplateState(initialConfig?.createLinkTemplate, saveFn);
 
+	const [sortOrder, setSortOrder] = useState(initialConfig?.sortOrder);
 	const [saved, setSaved] = useState(() => ({
 		general: generalValues(initialConfig),
+		sortOrder: initialConfig?.sortOrder,
 		attributes: initialConfig?.attributes ?? {},
 		ignoreNotfound: initialConfig?.ignoreNotfound ?? "",
 		snippets: initialConfig?.snippets ?? {},
@@ -54,6 +60,7 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 
 	const dirty = {
 		general: !same(general.values, saved.general),
+		sortOrder: sortOrder !== saved.sortOrder,
 		attributes:
 			!same(attrs.data, saved.attributes) ||
 			attrs.replaceUnknown !== saved.ignoreNotfound,
@@ -71,6 +78,14 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 		if (dirty.general) {
 			if (await general.onSave()) next.general = general.values;
 			else ok = false;
+		}
+		if (dirty.sortOrder) {
+			try {
+				await configApi.update({ sortOrder: sortOrder ?? null });
+				next.sortOrder = sortOrder;
+			} catch {
+				ok = false;
+			}
 		}
 		if (dirty.attributes) {
 			if (await attrs.onSave()) {
@@ -93,6 +108,7 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 
 	const onReset = () => {
 		general.reset(saved.general);
+		setSortOrder(saved.sortOrder);
 		attrs.reset(saved.attributes, saved.ignoreNotfound);
 		snippets.reset(saved.snippets);
 		template.setValue(saved.template);
@@ -100,10 +116,17 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 
 	return (
 		<Stack spacing={2}>
-			<General state={general} />
+			<General state={general}>
+				{!guildId && (
+					<SortOrderSelect
+						value={sortOrder}
+						onChange={(value: SortOrder) => setSortOrder(value)}
+					/>
+				)}
+			</General>
 			<Snippets state={snippets} />
 			<Attributes state={attrs} />
-			<Links state={template} />
+			{guildId && <Links state={template} />}
 			<ConfigFormFooter
 				isDirty={isDirty}
 				saving={saving}

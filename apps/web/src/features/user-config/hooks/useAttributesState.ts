@@ -1,6 +1,6 @@
-import { userApi } from "@dicelette/api";
 import { useI18n } from "@shared";
 import { useCallback, useMemo, useState } from "react";
+import type { UserConfigApi } from "../api";
 import type { AttributesState } from "../types";
 import { useEditableEntriesState } from "./useEditableEntriesState";
 import { useValidatedEntryActions } from "./useValidatedEntryActions";
@@ -16,7 +16,7 @@ export interface AttributesStateWithExtras extends AttributesState {
  * Also exposes derived values needed by the snippets hook.
  */
 export function useAttributesState(
-	guildId: string,
+	configApi: UserConfigApi,
 	initialAttributes: Record<string, number | string>,
 	initialReplaceUnknown: string
 ): AttributesStateWithExtras {
@@ -29,13 +29,13 @@ export function useAttributesState(
 
 	const validateAttributes = useCallback(
 		async (nextEntries: Record<string, unknown>) => {
-			const res = await userApi.validateEntries(guildId, "attributes", nextEntries);
+			const res = await configApi.validate("attributes", nextEntries);
 			return {
 				valid: res.data.valid as Record<string, number | string>,
 				errors: res.data.errors as Record<string, unknown>,
 			};
 		},
-		[guildId]
+		[configApi]
 	);
 
 	const { onAdd, onImportChange } = useValidatedEntryActions<number | string>({
@@ -91,7 +91,7 @@ export function useAttributesState(
 		entries.actions.setSaving(true);
 		entries.actions.setError(null);
 		try {
-			await userApi.updateUserConfig(guildId, {
+			await configApi.update({
 				attributes: entries.state.data,
 				ignoreNotfound: normalizedReplaceUnknown,
 			});
@@ -104,7 +104,7 @@ export function useAttributesState(
 			entries.actions.setSaving(false);
 		}
 	}, [
-		guildId,
+		configApi,
 		entries.state.data,
 		normalizedReplaceUnknown,
 		entries.actions.setSaving,

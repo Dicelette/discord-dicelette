@@ -7,11 +7,6 @@ export const FAKE_SAVE_CHANNEL = "2".repeat(18);
 export const FAKE_GUILD = "1".repeat(18);
 export const FAKE_MESSAGEID = "3".repeat(18);
 
-export const SORT_OPTIONS: { value: SortOrder; labelKey: string }[] = [
-	{ value: SortOrder.Ascending, labelKey: "config.sort.options.ascending" },
-	{ value: SortOrder.Descending, labelKey: "config.sort.options.descending" },
-];
-
 export const DEFAULT_OPTIONS: PlaygroundOptions = {
 	expression: "1d20+5>=15",
 	pseudo: "",

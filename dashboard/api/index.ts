@@ -1,3 +1,4 @@
+export { accountApi } from "./src/account.api";
 export { authApi } from "./src/auth.api";
 export { charactersApi } from "./src/characters.api";
 export { api } from "./src/client";
