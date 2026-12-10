@@ -2,7 +2,7 @@ import { t } from "@dicelette/localization";
 import { ADMIN } from "./admin";
 import { deleteChar } from "./admin/delete_char";
 import { PRIVATES_COMMANDS } from "./private";
-import { GLOBAL_CMD, mjRoll, ROLL_AUTO, ROLL_CMDLIST } from "./roll";
+import { GLOBAL_CMD, mjRoll, ROLL_AUTO } from "./roll";
 import snippets from "./roll/snippets";
 import { commandHelp, GIMMICK, getCount, help, math, newScene } from "./tools";
 import { userSettings } from "./userSettings";
@@ -18,7 +18,6 @@ export const AUTOCOMPLETE_COMMANDS = [
 ];
 export const COMMANDS_GLOBAL = [
 	...ADMIN,
-	...ROLL_CMDLIST,
 	deleteChar,
 	commandHelp,
 	help,

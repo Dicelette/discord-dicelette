@@ -216,7 +216,7 @@
 			"data": "Mes données"
 		},
 		"player": {
-			"description": "Les options servent de valeurs par défaut partout, y compris sur les serveurs où vous ne les avez pas définies. Le tri des dés, les snippets et les attributs ne s'appliquent qu'en dehors des serveurs qui ont le bot (messages privés, groupes, bot ajouté à votre compte)."
+			"description": "Les options servent de valeurs par défaut partout, y compris sur les serveurs où vous ne les avez pas définies. Le tri des dés, les snippets et les attributs ne s'appliquent qu'en dehors des serveurs qui ont le bot (messages privés, groupes, bot ajouté à votre compte). L'édition des commentaires par réponse ne fonctionne que sur les serveurs qui ont le bot : ailleurs, Discord ne lui transmet pas les messages."
 		},
 		"data": {
 			"description": "Téléchargez tout ce que le bot conserve sur vous (paramètres du compte, paramètres et statistiques de critiques par serveur), ou supprimez-le. Les fiches de personnage appartiennent aux serveurs et ne sont pas concernées.",
