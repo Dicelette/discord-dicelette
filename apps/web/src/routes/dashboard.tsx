@@ -21,15 +21,7 @@ import {
 	Person,
 	Settings,
 } from "@mui/icons-material";
-import {
-	Alert,
-	Box,
-	Button,
-	CircularProgress,
-	Drawer,
-	IconButton,
-	Tooltip,
-} from "@mui/material";
+import { Alert, Box, Button, CircularProgress, IconButton, Tooltip } from "@mui/material";
 import { GuildHeader, useI18n } from "@shared";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -44,7 +36,7 @@ import {
 } from "../features";
 import { GuildConfigProvider } from "../features/guild-config/context";
 import { useAuth, useToast } from "../providers";
-import DashboardNav, { type DashboardNavGroup } from "./DashboardNav";
+import { type DashboardNavGroup, NavLayout } from "./DashboardNav";
 import { type ActiveTab, useDashboard } from "./hooks/useDashboard";
 
 const ModelConfigForm = lazy(() => import("../features/template-config/ModelConfigForm"));
@@ -53,18 +45,6 @@ const TemplateReadOnly = lazy(
 );
 
 const navIconSx = { fontSize: 20 } as const;
-const sidebarBoxSx = {
-	display: { xs: "none", md: "block" },
-	width: 232,
-	flexShrink: 0,
-} as const;
-const drawerPaperSx = { width: 260, pt: 1 } as const;
-const layoutRowSx = {
-	display: "flex",
-	gap: { md: 4 },
-	alignItems: "flex-start",
-} as const;
-const contentBoxSx = { flex: 1, minWidth: 0 } as const;
 
 function TabPanel({
 	value,
@@ -317,98 +297,91 @@ export default function Dashboard() {
 					{error}
 				</Alert>
 			)}
-			<Box sx={layoutRowSx}>
-				<Box component="nav" sx={sidebarBoxSx}>
-					<DashboardNav groups={navGroups} current={tab} onSelect={selectTab} />
-				</Box>
-				<Drawer
-					anchor="left"
-					open={drawerOpen}
-					onClose={() => setDrawerOpen(false)}
-					slotProps={{ paper: { sx: drawerPaperSx } }}
-				>
-					<DashboardNav groups={navGroups} current={tab} onSelect={selectTab} />
-				</Drawer>
-				<Box sx={contentBoxSx}>
-					{isAdmin &&
-						config &&
-						(["admin", "display"] as const).map((page) => (
-							<TabPanel key={page} value={page} current={tab} mounted={mountedTabs}>
-								<GuildConfigProvider
-									config={config}
-									channels={channels}
-									roles={roles}
-									isStrictAdmin={isStrictAdmin}
-									saving={saving}
-									saveSuccess={saveSuccess}
-									onSave={handleSave}
-								>
-									<GuildConfigForm page={page === "admin" ? "server" : "display"} />
-								</GuildConfigProvider>
-							</TabPanel>
-						))}
-					{isAdmin && config && (
-						<TabPanel value="template" current={tab} mounted={mountedTabs}>
-							<Suspense fallback={<CircularProgress />}>
-								<ModelConfigForm
-									config={config}
-									guildId={guildId!}
-									onSave={handleSave}
-									saving={saving}
-									channels={channels}
-									roles={roles}
-									onTemplateChange={refetchConfig}
-									onCharactersDeleted={handleCharactersRefresh}
-								/>
-							</Suspense>
+			<NavLayout
+				groups={navGroups}
+				current={tab}
+				onSelect={selectTab}
+				drawerOpen={drawerOpen}
+				onDrawerClose={() => setDrawerOpen(false)}
+			>
+				{isAdmin &&
+					config &&
+					(["admin", "display"] as const).map((page) => (
+						<TabPanel key={page} value={page} current={tab} mounted={mountedTabs}>
+							<GuildConfigProvider
+								config={config}
+								channels={channels}
+								roles={roles}
+								isStrictAdmin={isStrictAdmin}
+								saving={saving}
+								saveSuccess={saveSuccess}
+								onSave={handleSave}
+							>
+								<GuildConfigForm page={page === "admin" ? "server" : "display"} />
+							</GuildConfigProvider>
 						</TabPanel>
-					)}
-					{!isAdmin && hasTemplate && (
-						<TabPanel value="template" current={tab} mounted={mountedTabs}>
-							<Suspense fallback={<CircularProgress />}>
-								<TemplateReadOnly guildId={guildId!} />
-							</Suspense>
-						</TabPanel>
-					)}
-					<TabPanel value="user" current={tab} mounted={mountedTabs}>
-						<UserConfigForm guildId={guildId!} initialConfig={userConfigData} />
-					</TabPanel>
-					{userCharCount > 0 && (
-						<TabPanel value="characters" current={tab} mounted={mountedTabs}>
-							<CharactersTab guildId={guildId!} refreshToken={charactersRefreshToken} />
-						</TabPanel>
-					)}
-					{isAdmin && config?.templateID?.channelId && (
-						<TabPanel value="server-characters" current={tab} mounted={mountedTabs}>
-							<ServerCharactersTab
+					))}
+				{isAdmin && config && (
+					<TabPanel value="template" current={tab} mounted={mountedTabs}>
+						<Suspense fallback={<CircularProgress />}>
+							<ModelConfigForm
+								config={config}
 								guildId={guildId!}
-								refreshToken={charactersRefreshToken}
+								onSave={handleSave}
+								saving={saving}
+								channels={channels}
+								roles={roles}
+								onTemplateChange={refetchConfig}
+								onCharactersDeleted={handleCharactersRefresh}
 							/>
-						</TabPanel>
-					)}
-					<TabPanel value="karma-server" current={tab} mounted={mountedTabs}>
-						<KarmaServerTab
+						</Suspense>
+					</TabPanel>
+				)}
+				{!isAdmin && hasTemplate && (
+					<TabPanel value="template" current={tab} mounted={mountedTabs}>
+						<Suspense fallback={<CircularProgress />}>
+							<TemplateReadOnly guildId={guildId!} />
+						</Suspense>
+					</TabPanel>
+				)}
+				<TabPanel value="user" current={tab} mounted={mountedTabs}>
+					<UserConfigForm guildId={guildId!} initialConfig={userConfigData} />
+				</TabPanel>
+				{userCharCount > 0 && (
+					<TabPanel value="characters" current={tab} mounted={mountedTabs}>
+						<CharactersTab guildId={guildId!} refreshToken={charactersRefreshToken} />
+					</TabPanel>
+				)}
+				{isAdmin && config?.templateID?.channelId && (
+					<TabPanel value="server-characters" current={tab} mounted={mountedTabs}>
+						<ServerCharactersTab
 							guildId={guildId!}
-							overview={karmaOverview.overview}
-							loading={karmaOverview.loading}
-							error={karmaOverview.error}
+							refreshToken={charactersRefreshToken}
 						/>
 					</TabPanel>
-					<TabPanel value="karma-me" current={tab} mounted={mountedTabs}>
-						<KarmaPersonalTab
-							guildId={guildId!}
-							currentUserId={user!.id}
-							currentUserName={user!.global_name ?? user!.username}
-							currentUserHandle={`@${user!.username}`}
-							isAdmin={isAdmin}
-							overview={karmaOverview.overview}
-							loading={karmaOverview.loading}
-							error={karmaOverview.error}
-							onReset={karmaOverview.reload}
-						/>
-					</TabPanel>
-				</Box>
-			</Box>
+				)}
+				<TabPanel value="karma-server" current={tab} mounted={mountedTabs}>
+					<KarmaServerTab
+						guildId={guildId!}
+						overview={karmaOverview.overview}
+						loading={karmaOverview.loading}
+						error={karmaOverview.error}
+					/>
+				</TabPanel>
+				<TabPanel value="karma-me" current={tab} mounted={mountedTabs}>
+					<KarmaPersonalTab
+						guildId={guildId!}
+						currentUserId={user!.id}
+						currentUserName={user!.global_name ?? user!.username}
+						currentUserHandle={`@${user!.username}`}
+						isAdmin={isAdmin}
+						overview={karmaOverview.overview}
+						loading={karmaOverview.loading}
+						error={karmaOverview.error}
+						onReset={karmaOverview.reload}
+					/>
+				</TabPanel>
+			</NavLayout>
 		</Box>
 	);
 }

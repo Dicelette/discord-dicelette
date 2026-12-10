@@ -11,8 +11,13 @@ async function openAccount(page: Page, tab?: string) {
 	await page.goto("/");
 	await page.locator("header .MuiAvatar-root").click();
 	await page.getByRole("menuitem", { name: fr.account.menu }).click();
-	await expect(page.getByRole("heading", { name: fr.account.title })).toBeVisible();
-	if (tab) await page.getByRole("tab", { name: tab }).click();
+	await expect(
+		page.getByRole("heading", { name: fr.account.tabs.display, level: 1 })
+	).toBeVisible();
+	if (tab) {
+		await page.locator("nav").getByRole("button", { name: tab }).click();
+		await expect(page.getByRole("heading", { name: tab, level: 1 })).toBeVisible();
+	}
 }
 
 test("l'affichage personnel s'ouvre depuis le menu du compte et s'enregistre", async ({

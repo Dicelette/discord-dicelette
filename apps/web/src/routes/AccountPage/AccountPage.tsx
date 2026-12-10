@@ -1,41 +1,90 @@
-import { Container, Stack, Tab, Tabs, Typography } from "@mui/material";
+import {
+	ArrowBack,
+	ManageAccounts,
+	Menu as MenuIcon,
+	Palette,
+	Person,
+	Storage,
+} from "@mui/icons-material";
+import { Box, Button, IconButton, Typography } from "@mui/material";
 import { useI18n } from "@shared";
-import { useSearchParams } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { type DashboardNavGroup, NavLayout } from "../DashboardNav";
 import DataSection from "./DataSection";
 import DisplaySection from "./DisplaySection";
 import PlayerSection from "./PlayerSection";
 
-const TABS = {
-	display: DisplaySection,
-	player: PlayerSection,
-	data: DataSection,
+const SECTIONS = {
+	display: { Component: DisplaySection, Icon: Palette },
+	player: { Component: PlayerSection, Icon: Person },
+	data: { Component: DataSection, Icon: Storage },
 } as const;
 
-type TabKey = keyof typeof TABS;
+type SectionKey = keyof typeof SECTIONS;
+
+const isSection = (value: string | null): value is SectionKey =>
+	!!value && value in SECTIONS;
 
 /** Account settings, used where no server with the bot applies its own. */
 export default function AccountPage() {
 	const { t } = useI18n();
+	const navigate = useNavigate();
 	const [params, setParams] = useSearchParams();
-	const tab =
-		(params.get("tab") as TabKey) in TABS ? (params.get("tab") as TabKey) : "display";
-	const Section = TABS[tab];
+	const [drawerOpen, setDrawerOpen] = useState(false);
+	const tabParam = params.get("tab");
+	const current: SectionKey = isSection(tabParam) ? tabParam : "display";
+	const { Component } = SECTIONS[current];
+
+	const groups: DashboardNavGroup<SectionKey>[] = [
+		{
+			id: "account",
+			label: t("account.title"),
+			icon: <ManageAccounts sx={{ fontSize: 20 }} />,
+			items: (Object.keys(SECTIONS) as SectionKey[]).map((key) => {
+				const { Icon } = SECTIONS[key];
+				return {
+					value: key,
+					label: t(`account.tabs.${key}`),
+					icon: <Icon sx={{ fontSize: 20 }} />,
+				};
+			}),
+		},
+	];
+
+	const select = (value: SectionKey) => {
+		setDrawerOpen(false);
+		setParams({ tab: value }, { replace: true });
+	};
 
 	return (
-		<Container maxWidth="md" className="py-6">
-			<Stack spacing={2}>
-				<Typography variant="h5">{t("account.title")}</Typography>
-				<Tabs
-					value={tab}
-					onChange={(_, value: TabKey) => setParams({ tab: value }, { replace: true })}
-					variant="scrollable"
+		<Box sx={{ maxWidth: "72rem", mx: "auto", px: { xs: 2, sm: 3 }, py: 3 }}>
+			<Box
+				sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
+			>
+				<Button startIcon={<ArrowBack />} onClick={() => navigate("/")} sx={{ mb: 3 }}>
+					{t("common.back")}
+				</Button>
+				<IconButton
+					onClick={() => setDrawerOpen(true)}
+					sx={{ display: { xs: "inline-flex", md: "none" }, mb: 3 }}
+					aria-label={t("dashboard.openNav")}
 				>
-					{(Object.keys(TABS) as TabKey[]).map((key) => (
-						<Tab key={key} value={key} label={t(`account.tabs.${key}`)} />
-					))}
-				</Tabs>
-				<Section />
-			</Stack>
-		</Container>
+					<MenuIcon />
+				</IconButton>
+			</Box>
+			<Typography variant="h5" component="h1" sx={{ mb: 3 }}>
+				{t(`account.tabs.${current}`)}
+			</Typography>
+			<NavLayout
+				groups={groups}
+				current={current}
+				onSelect={select}
+				drawerOpen={drawerOpen}
+				onDrawerClose={() => setDrawerOpen(false)}
+			>
+				<Component />
+			</NavLayout>
+		</Box>
 	);
 }

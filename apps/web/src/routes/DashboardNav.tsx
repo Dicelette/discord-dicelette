@@ -2,6 +2,7 @@ import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import {
 	Box,
 	Collapse,
+	Drawer,
 	List,
 	ListItemButton,
 	ListItemIcon,
@@ -11,17 +12,17 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import type { ActiveTab } from "./hooks/useDashboard";
 
-export interface DashboardNavItem {
-	value: ActiveTab;
+export interface DashboardNavItem<T extends string = ActiveTab> {
+	value: T;
 	label: string;
 	icon: ReactNode;
 }
 
-export interface DashboardNavGroup {
+export interface DashboardNavGroup<T extends string = ActiveTab> {
 	id: string;
 	label: string;
 	icon: ReactNode;
-	items: DashboardNavItem[];
+	items: DashboardNavItem<T>[];
 }
 
 const groupButtonSx = { borderRadius: 1.5, mb: 0.25 } as const;
@@ -30,13 +31,17 @@ const groupLabelSx = { primary: { sx: { fontWeight: 600 } } } as const;
 const subItemSx = { borderRadius: 1.5, mb: 0.25, pl: 5 } as const;
 const subItemIconSx = { minWidth: 32 } as const;
 
-interface Props {
-	groups: DashboardNavGroup[];
-	current: ActiveTab;
-	onSelect: (value: ActiveTab) => void;
+interface Props<T extends string> {
+	groups: DashboardNavGroup<T>[];
+	current: T;
+	onSelect: (value: T) => void;
 }
 
-export default function DashboardNav({ groups, current, onSelect }: Props) {
+export default function DashboardNav<T extends string>({
+	groups,
+	current,
+	onSelect,
+}: Props<T>) {
 	const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
 	const toggleGroup = (id: string) => {
@@ -81,5 +86,43 @@ export default function DashboardNav({ groups, current, onSelect }: Props) {
 				);
 			})}
 		</List>
+	);
+}
+
+const sidebarBoxSx = {
+	display: { xs: "none", md: "block" },
+	width: 232,
+	flexShrink: 0,
+} as const;
+const drawerPaperSx = { width: 260, pt: 1 } as const;
+const layoutRowSx = {
+	display: "flex",
+	gap: { md: 4 },
+	alignItems: "flex-start",
+} as const;
+const contentBoxSx = { flex: 1, minWidth: 0 } as const;
+
+/** Sidebar on desktop, drawer on mobile, content on the right. */
+export function NavLayout<T extends string>({
+	drawerOpen,
+	onDrawerClose,
+	children,
+	...nav
+}: Props<T> & { drawerOpen: boolean; onDrawerClose: () => void; children: ReactNode }) {
+	return (
+		<Box sx={layoutRowSx}>
+			<Box component="nav" sx={sidebarBoxSx}>
+				<DashboardNav {...nav} />
+			</Box>
+			<Drawer
+				anchor="left"
+				open={drawerOpen}
+				onClose={onDrawerClose}
+				slotProps={{ paper: { sx: drawerPaperSx } }}
+			>
+				<DashboardNav {...nav} />
+			</Drawer>
+			<Box sx={contentBoxSx}>{children}</Box>
+		</Box>
 	);
 }
