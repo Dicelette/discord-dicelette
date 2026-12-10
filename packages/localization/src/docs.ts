@@ -31,5 +31,11 @@ function readDocs(lng: string, tree: DocTree): DocTree {
 	);
 }
 
-for (const lng of Object.keys(i18next.store.data))
-	i18next.addResourceBundle(lng, "translation", readDocs(lng, DOCS), true);
+function loadDocs() {
+	for (const lng of Object.keys(i18next.store.data))
+		i18next.addResourceBundle(lng, "translation", readDocs(lng, DOCS), true);
+}
+
+// The import order can run this before the localization init has finished.
+if (i18next.isInitialized) loadDocs();
+else i18next.on("initialized", loadDocs);
