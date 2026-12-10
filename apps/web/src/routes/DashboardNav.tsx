@@ -20,8 +20,9 @@ export interface DashboardNavItem<T extends string = ActiveTab> {
 
 export interface DashboardNavGroup<T extends string = ActiveTab> {
 	id: string;
-	label: string;
-	icon: ReactNode;
+	/** Without a label, the items are listed directly, without a foldable header. */
+	label?: string;
+	icon?: ReactNode;
 	items: DashboardNavItem<T>[];
 }
 
@@ -29,6 +30,7 @@ const groupButtonSx = { borderRadius: 1.5, mb: 0.25 } as const;
 const groupIconSx = { minWidth: 36 } as const;
 const groupLabelSx = { primary: { sx: { fontWeight: 600 } } } as const;
 const subItemSx = { borderRadius: 1.5, mb: 0.25, pl: 5 } as const;
+const flatItemSx = { borderRadius: 1.5, mb: 0.25 } as const;
 const subItemIconSx = { minWidth: 32 } as const;
 
 interface Props<T extends string> {
@@ -59,6 +61,19 @@ export default function DashboardNav<T extends string>({
 	return (
 		<List sx={{ py: 0 }} component="nav">
 			{groups.map((group) => {
+				const items = (sx: typeof flatItemSx) =>
+					group.items.map((item) => (
+						<ListItemButton
+							key={item.value}
+							selected={current === item.value}
+							onClick={() => onSelect(item.value)}
+							sx={sx}
+						>
+							<ListItemIcon sx={subItemIconSx}>{item.icon}</ListItemIcon>
+							<ListItemText primary={item.label} />
+						</ListItemButton>
+					));
+				if (!group.label) return <Box key={group.id}>{items(flatItemSx)}</Box>;
 				const isOpen = !collapsedGroups.has(group.id);
 				return (
 					<Box key={group.id}>
@@ -69,17 +84,7 @@ export default function DashboardNav<T extends string>({
 						</ListItemButton>
 						<Collapse in={isOpen} timeout="auto">
 							<List component="div" disablePadding>
-								{group.items.map((item) => (
-									<ListItemButton
-										key={item.value}
-										selected={current === item.value}
-										onClick={() => onSelect(item.value)}
-										sx={subItemSx}
-									>
-										<ListItemIcon sx={subItemIconSx}>{item.icon}</ListItemIcon>
-										<ListItemText primary={item.label} />
-									</ListItemButton>
-								))}
+								{items(subItemSx)}
 							</List>
 						</Collapse>
 					</Box>

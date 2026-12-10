@@ -209,7 +209,6 @@
 	},
 	"account": {
 		"menu": "Mon compte",
-		"title": "Mon compte",
 		"loadError": "Impossible de charger les paramètres de votre compte.",
 		"tabs": {
 			"display": "Affichage des jets",

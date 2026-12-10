@@ -209,7 +209,6 @@
 	},
 	"account": {
 		"menu": "My account",
-		"title": "My account",
 		"loadError": "Could not load your account settings.",
 		"tabs": {
 			"display": "Roll display",

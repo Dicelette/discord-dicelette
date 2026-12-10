@@ -1,6 +1,5 @@
 import {
 	ArrowBack,
-	ManageAccounts,
 	Menu as MenuIcon,
 	Palette,
 	Person,
@@ -39,8 +38,6 @@ export default function AccountPage() {
 	const groups: DashboardNavGroup<SectionKey>[] = [
 		{
 			id: "account",
-			label: t("account.title"),
-			icon: <ManageAccounts sx={{ fontSize: 20 }} />,
 			items: (Object.keys(SECTIONS) as SectionKey[]).map((key) => {
 				const { Icon } = SECTIONS[key];
 				return {
