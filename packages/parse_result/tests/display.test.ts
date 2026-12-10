@@ -2,7 +2,7 @@ import type { RollDisplay, UserData } from "@dicelette/types";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { isRolling } from "../src/dice_extractor";
-import { renderHeader, rollFormat } from "../src/display";
+import { defaultTemplate, renderHeader, rollFormat } from "../src/display";
 import { replaceRollComment } from "../src/edit_comment";
 import { ResultAsText } from "../src/result_as_text";
 import { rollUntil } from "./helpers";
@@ -123,6 +123,16 @@ describe("ResultAsText with display settings", () => {
 	it("keeps the simple display while the advanced mode is off", () => {
 		const text = render("1d20>=10", { template: "{{player}} : {{total}}" });
 		expect(text).toBe("*<@42>* (`⩾ 10`)\n **Failure** — `1d20` ⟶ `[4]` = `[4] ⩽ 10`");
+	});
+
+	it("renders the default template like the simple display", () => {
+		const res = { ...rollUntil("4#1d100>25"), comment: "coucou" };
+		const text = (rollDisplay: RollDisplay) =>
+			new ResultAsText(res, {
+				lang: Djs.Locale.EnglishUS,
+				config: { rollDisplay },
+			}).onMessageSend(undefined, "42");
+		expect(text({ advanced: true, template: defaultTemplate() })).toBe(text({}));
 	});
 
 	it("repeats the roll lines for each result and drops empty values", () => {

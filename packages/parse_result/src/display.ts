@@ -113,7 +113,7 @@ const EMPTIED = {
 		"g"
 	),
 	start: new RegExp(
-		`^(${LINE_START})(?:[ \\t]*${EMPTY})+[ \\t]*(?:${SEPARATOR}[ \\t]*)?`
+		`^([ \\t]*${LINE_START})(?:[ \\t]*${EMPTY})+[ \\t]*(?:${SEPARATOR}[ \\t]*)?`
 	),
 };
 
@@ -192,10 +192,11 @@ export function defaultTemplate(display: RollDisplay = {}): string {
 	]
 		.filter(Boolean)
 		.join(" ⟶ ");
+	// Same indentation as the simple display.
 	return [
 		inline ? `${player} — *{{comment}}*` : player,
-		inline ? "[__{{stat}}__]" : "[__{{stat}}__] *{{comment}}*",
-		`**{{verdict}}** — ${details ? `${details} = ` : ""}\`{{total}}\``,
+		inline ? " [__{{stat}}__]" : " [__{{stat}}__] *{{comment}}*",
+		`${inline ? " " : "  "}**{{verdict}}** — ${details ? `${details} = ` : ""}\`{{total}}\``,
 	].join("\n");
 }
 
