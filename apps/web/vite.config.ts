@@ -5,9 +5,11 @@ import { defineConfig } from "vite";
 
 loadEnvFile(path.resolve(import.meta.dirname, "..", "..", ".env"));
 
+const allowedHosts = process.env.ALLOWED_HOSTS?.split(",").map((host) => host.trim());
+
 export default defineConfig({
 	plugins: [react()],
-	preview: { allowedHosts: [".ts.net"] },
+	preview: { allowedHosts },
 	resolve: {
 		alias: [
 			{
@@ -94,7 +96,7 @@ export default defineConfig({
 		},
 		host: true,
 		port: process.env.WEB_PORT ? Number(process.env.WEB_PORT) : 5173,
-		allowedHosts: [".ts.net"],
+		allowedHosts,
 		proxy: {
 			"/api": {
 				target: `http://localhost:${process.env.DASHBOARD_PORT ?? 3001}`,
