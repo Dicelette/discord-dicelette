@@ -268,6 +268,48 @@ describe("roll header", () => {
 	});
 });
 
+describe("opposition in the advanced mode", () => {
+	it("keeps the chained comparisons out of the total's markdown", () => {
+		const res = rollUntil("1d20>=5", (r) => (r.total ?? 0) >= 10);
+		const opposition = { sign: ">=", value: 10 } as const;
+		const text = (rollDisplay?: RollDisplay) =>
+			new ResultAsText(
+				res,
+				{ lang: Djs.Locale.French, config: { rollDisplay } },
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				opposition
+			).onMessageSend(undefined, "42");
+		const simple = text().split("\n").at(-1);
+		const advanced = text({ advanced: true, template: defaultTemplate() })
+			.split("\n")
+			.at(-1);
+		expect(advanced).toBe(simple?.replace(/(\S) {2,}/g, "$1 "));
+		expect(advanced).toMatch(/` \(__opposition__\) +& `⩾ 5` \(__base__\)$/);
+	});
+});
+
+describe("comment edit in the advanced mode", () => {
+	it("keeps the italics and skips an author-only header", () => {
+		const display = { advanced: true, template: defaultTemplate() };
+		expect(
+			replaceRollComment("*<@42>*\n *atk*\n  **Succès** — `[14]`", "neu", display)
+		).toBe("*<@42>*\n *neu*\n  **Succès** — `[14]`");
+	});
+
+	it("finds an inline comment when the time is hidden", () => {
+		const display = {
+			advanced: true,
+			template: defaultTemplate({ commentPosition: "inline" }),
+		};
+		expect(
+			replaceRollComment("*<@42>* (`⩾ 10`) — *atk*\n **Succès** — `[14]`", "neu", display)
+		).toBe("*<@42>* (`⩾ 10`) — *neu*\n **Succès** — `[14]`");
+	});
+});
+
 describe("templateAuthor", () => {
 	const template =
 		"**{{stat}}** *{{comment}}*\n**{{verdict}}** ⟵ ` {{total}} `\n↪ {{player}}";

@@ -87,13 +87,40 @@ export function rawValues(values: RollValues): RollValues {
 	) as RollValues;
 }
 
-/** Fills the placeholders found in `values`, leaving the others; an empty one is marked for {@link renderHeader}. */
-export function fillTemplate(text: string, values: Record<string, string | undefined>) {
-	return text.replace(PLACEHOLDER, (match, key: string) => {
-		if (!(key in values)) return match;
-		const value = values[key];
-		return value ? match.replace(/\{\{\s*\w+\s*\}\}/, () => value) : EMPTY;
-	});
+/** Splits a total into its main comparison and the chained ones (`` (__base__) & `⩾ 5` ``). */
+export function splitTotal(total?: string): [string | undefined, string] {
+	const chained = total && /^(`[^`]*`)(.+)$/s.exec(total);
+	return chained ? [chained[1], chained[2]] : [total, ""];
+}
+
+/** Markdown closing a placeholder, before the chained comparisons of `{{total}}`: a code span may hold spaces. */
+const CLOSING = "(?:[ \\t]*`|[*_~|'\"”’)\\]])*";
+/** Comparisons chained after a total by the bot (oppositions, base), with their labels. */
+const CHAIN =
+	"(?:\\s*\\(__[^_\\n]+__\\))?(?:\\s*&\\s*`[^`\\n]*`(?:\\s*\\(__[^_\\n]+__\\))?)+";
+const AFTER = "\u0002";
+
+/** Fills the placeholders found in `values`, leaving the others; an empty one is marked for {@link renderHeader}.
+ * `after` goes behind a filled placeholder and the markdown closing it. */
+export function fillTemplate(
+	text: string,
+	values: Record<string, string | undefined>,
+	after: Record<string, string> = {}
+) {
+	for (const key of Object.keys(after))
+		text = text.replace(
+			new RegExp(`\\{\\{\\s*${key}\\s*\\}\\}${CLOSING}`, "g"),
+			(match) => `${match}${AFTER}${key}${AFTER}`
+		);
+	return text
+		.replace(PLACEHOLDER, (match, key: string) => {
+			if (!(key in values)) return match;
+			const value = values[key];
+			return value ? match.replace(/\{\{\s*\w+\s*\}\}/, () => value) : EMPTY;
+		})
+		.replace(new RegExp(`${AFTER}(\\w+)${AFTER}`, "g"), (_m, key: string) =>
+			key in values && values[key] ? (after[key] ?? "") : ""
+		);
 }
 
 /** Rules of {@link renderHeader}, applied in order. */
@@ -188,12 +215,29 @@ const literal = (token: string) =>
 		.map((word) => RegExp.escape(word))
 		.join("\\s*");
 
+const TOTAL = /\{\{\s*total\s*\}\}/;
+
+/** Pattern of template tokens (literals at even indexes); a literal after `{{total}}` may hold its chained comparisons. */
+function tokensPattern(
+	tokens: string[],
+	placeholder: (token: string, i: number) => string,
+	offset = 0
+) {
+	return tokens
+		.map((token, i) => {
+			if ((i + offset) % 2) return placeholder(token, i);
+			if (!TOTAL.test(tokens[i - 1] ?? "")) return literal(token);
+			const close = new RegExp(`^${CLOSING}`).exec(token)?.[0] ?? "";
+			return [literal(close), `(?:${CHAIN})?`, literal(token.slice(close.length))]
+				.filter(Boolean)
+				.join("\\s*");
+		})
+		.join("\\s*");
+}
+
 /** Pattern of the tokens before a value; optional when a placeholder in them may have vanished with its separator. */
 function prefixPattern(tokens: string[], greedy?: boolean) {
-	const before = tokens.map((token, i) =>
-		i % 2 ? (greedy ? ".*" : ".*?") : literal(token)
-	);
-	const pattern = before.join("\\s*");
+	const pattern = tokensPattern(tokens, () => (greedy ? ".*" : ".*?"));
 	return greedy && tokens.length === 1 ? pattern : `(?:${pattern}|\\s*)`;
 }
 
@@ -207,13 +251,30 @@ function buildLinePattern(
 	if (!found) return undefined;
 	const { line, tokens, at } = found;
 	if (strict && !line.replace(/\{\{\s*\w+\s*\}\}/g, "").trim()) return undefined;
-	const after = tokens
-		.slice(at)
-		.map((token, i) => (i % 2 ? literal(token) : i ? ".*?" : "(?<value>.+?)"))
-		.join("\\s*");
-	// Everything before the value can vanish with its separator when empty (`{{player}} | {{verdict}}` → `Succès`).
-	const before = prefixPattern(tokens.slice(0, at), anchored);
-	return new RegExp(`${anchored ? "^\\s*" : ""}${before}\\s*${after}$`, "d");
+	// Everything before the value can vanish with its separator when empty (`{{player}} | {{verdict}}` → `Succès`),
+	// but not the markdown opening the value (` [__{{stat}}__] *{{comment}}*` → ` *atk*`).
+	const beforeTokens = tokens.slice(0, at);
+	const open = /[[(*_~|`'"“‘]*$/.exec(beforeTokens[at - 1])?.[0] ?? "";
+	beforeTokens[at - 1] = beforeTokens[at - 1].slice(
+		0,
+		beforeTokens[at - 1].length - open.length
+	);
+	const before = `${prefixPattern(beforeTokens, anchored)}\\s*${literal(open)}`;
+	// In italics, the value can't hold a bare `*`: a header in italics isn't the comment.
+	const valuePattern = open.endsWith("*")
+		? "(?<value>(?:\\\\\\*|[^*\\n])+?)"
+		: "(?<value>.+?)";
+	// Anchored: only the text right after the value bounds it, as later values may have vanished.
+	const next = tokensPattern(tokens.slice(at, at + 2), () => "", 1).slice(3);
+	const after =
+		anchored && next
+			? `(?<value>.+?)(?:\\s*${next}|\\s*$)`
+			: tokensPattern(tokens.slice(at), (_token, i) => (i ? ".*?" : valuePattern), 1);
+	// Anchored lines may go on after the value's line.
+	return new RegExp(
+		`${anchored ? "^\\s*" : ""}${before}\\s*${after}${anchored ? "" : "$"}`,
+		"d"
+	);
 }
 
 const AUTHOR_KEYS = ["name", "player", "character"] as const;

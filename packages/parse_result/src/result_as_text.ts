@@ -30,6 +30,7 @@ import {
 	renderHeader,
 	rollFormat,
 	splitTemplate,
+	splitTotal,
 	withBlockPrefix,
 } from "./display";
 import type { Server } from "./interfaces";
@@ -232,7 +233,10 @@ export class ResultAsText {
 		const template = messageTemplate(this.data.config?.rollDisplay);
 		if (!template) return rollFormat(this.data.config?.rollDisplay);
 		const { block = "" } = splitTemplate(template);
-		return (values) => fillTemplate(block, rawValues(values));
+		return (values) => {
+			const [total, chained] = splitTotal(values.total);
+			return fillTemplate(block, rawValues({ ...values, total }), { total: chained });
+		};
 	}
 
 	private compareHint() {

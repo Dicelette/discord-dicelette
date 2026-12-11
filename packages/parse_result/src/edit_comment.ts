@@ -6,6 +6,7 @@ import {
 	LINE_KEYS,
 	messageTemplate,
 	renderHeader,
+	templateAuthor,
 	templateLinePattern,
 } from "./display";
 
@@ -33,9 +34,11 @@ export function replaceRollComment(
 	);
 	if (template) {
 		const pattern = templateLinePattern(template, "comment", true);
+		const author = templateAuthor(content, template);
 		for (const [i, line] of lines.entries()) {
 			const span = pattern?.exec(line)?.indices?.groups?.value;
-			if (!span) continue;
+			// The header can look like a comment line when the author is its only value.
+			if (!span || (author && line.slice(...span).includes(author))) continue;
 			lines[i] = `${line.slice(0, span[0])}${sanitized}${line.slice(span[1])}`;
 			return lines.join("\n");
 		}
