@@ -31,9 +31,7 @@ export const DEFAULT_OPTIONS: PlaygroundOptions = {
 	open: {
 		general: false,
 		character: false,
-		statistics: false,
 		criticals: false,
-		display: false,
 	},
 	panelOpen: true,
 };

@@ -12,7 +12,9 @@ export type CustomCriticalEntry = {
 };
 
 /** The collapsible option sections. */
-export type SectionKey = "general" | "character" | "statistics" | "criticals" | "display";
+export type SectionKey = "general" | "character" | "criticals";
+
+export type SubPage = "statistics" | "customCriticals" | "display";
 
 /**
  * Every persisted playground option in a single object — mirrors the dashboard's

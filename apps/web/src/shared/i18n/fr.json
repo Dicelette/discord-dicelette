@@ -285,7 +285,11 @@
 		"subtitleGeneric": "Une erreur est survenue lors de l'authentification Discord. Veuillez réessayer."
 	},
 	"playground": {
+		"customCriticals": {
+			"empty": "Aucun critique personnalisé. Ajoutez-en un pour le tester sur vos jets."
+		},
 		"config": {
+			"back": "Retour à la configuration",
 			"collapse": "Masquer la configuration",
 			"expand": "Afficher la configuration",
 			"reset": "Réinitialiser"
@@ -341,6 +345,7 @@
 			"character": "Personnage",
 			"contextLinks": "Liens de contexte",
 			"criticals": "Critiques",
+			"customCriticals": "Critiques personnalisés",
 			"display": "Affichage",
 			"general": "Générale",
 			"statistics": "Statistiques"
