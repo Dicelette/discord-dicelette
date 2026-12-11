@@ -335,7 +335,11 @@
 		"subtitleGeneric": "An error occurred during Discord authentication. Please try again."
 	},
 	"playground": {
+		"customCriticals": {
+			"empty": "No custom critical yet. Add one to test it on your rolls."
+		},
 		"config": {
+			"back": "Back to configuration",
 			"collapse": "Hide configuration",
 			"expand": "Show configuration",
 			"reset": "Reset"
@@ -391,6 +395,7 @@
 			"character": "Character",
 			"contextLinks": "Context links",
 			"criticals": "Criticals",
+			"customCriticals": "Custom criticals",
 			"display": "Display",
 			"general": "General",
 			"statistics": "Statistics"
