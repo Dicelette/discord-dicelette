@@ -204,6 +204,31 @@
 				"line": "Roll line",
 				"logs": "Logs",
 				"verdict": "Verdict"
+			},
+			"flags": {
+				"title": "Dice symbols",
+				"hidden": "Hidden",
+				"none": "Struck",
+				"hide": "Hide this symbol",
+				"show": "Show this symbol",
+				"names": {
+					"compound": "Compounded",
+					"explode": "Exploded",
+					"explode-matching-batch": "Batch explosion",
+					"explode-matching-batch-failure": "Batch explosion failure",
+					"critical-failure": "Critical failure",
+					"critical-success": "Critical success",
+					"drop": "Dropped",
+					"max": "Capped (max)",
+					"min": "Floored (min)",
+					"penetrate": "Penetrating",
+					"re-roll": "Re-rolled",
+					"re-roll-once": "Re-rolled once",
+					"target-failure": "Failure (target)",
+					"target-success": "Success (target)",
+					"unique": "Unique",
+					"unique-once": "Unique once"
+				}
 			}
 		}
 	},
@@ -310,7 +335,11 @@
 		"subtitleGeneric": "An error occurred during Discord authentication. Please try again."
 	},
 	"playground": {
+		"customCriticals": {
+			"empty": "No custom critical yet. Add one to test it on your rolls."
+		},
 		"config": {
+			"back": "Back to configuration",
 			"collapse": "Hide configuration",
 			"expand": "Show configuration",
 			"reset": "Reset"
@@ -366,9 +395,12 @@
 			"character": "Character",
 			"contextLinks": "Context links",
 			"criticals": "Criticals",
+			"customCriticals": "Custom criticals",
 			"display": "Display",
 			"general": "General",
-			"statistics": "Statistics"
+			"statistics": "Statistics",
+			"flagSymbols": "Dice symbols",
+			"links": "Links and logs"
 		},
 		"statistics": {
 			"helper": "Define statistics, then reference them in your dice with $name (e.g. 1d20+$strength)."

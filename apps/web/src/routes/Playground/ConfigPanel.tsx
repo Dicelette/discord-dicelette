@@ -1,15 +1,24 @@
-import { Add, Casino, DeleteOutlined, ExpandMore } from "@mui/icons-material";
+import {
+	Add,
+	ArrowBack,
+	Casino,
+	ChevronRight,
+	DeleteOutlined,
+	ExpandMore,
+} from "@mui/icons-material";
 import {
 	Accordion,
 	AccordionDetails,
 	AccordionSummary,
 	Box,
 	Button,
+	ButtonBase,
 	Checkbox,
-	Divider,
+	Chip,
 	FormControlLabel,
 	IconButton,
 	MenuItem,
+	Paper,
 	Stack,
 	Switch,
 	TextField,
@@ -23,11 +32,33 @@ import {
 	TransWithLink,
 	useI18n,
 } from "@shared";
-import { type Dispatch, type ReactNode, type SetStateAction, useCallback } from "react";
-import RollDisplayFields from "../../features/guild-config/ui/RollDisplayFields";
+import {
+	type Dispatch,
+	type ReactNode,
+	type SetStateAction,
+	useCallback,
+	useState,
+} from "react";
+import FlagSymbolsFields from "../../features/guild-config/ui/FlagSymbolsFields";
+import RollDisplayFields, {
+	groupTitleSx,
+} from "../../features/guild-config/ui/RollDisplayFields";
 import { AttributeRow } from "../../features/user-config";
-import { summarySx, summaryTitleSx } from "./styles";
-import type { CustomCriticalEntry, PlaygroundOptions, SectionKey } from "./types";
+import {
+	navListSx,
+	navRowSx,
+	slideSx,
+	subPageHeaderSx,
+	subPageSx,
+	summarySx,
+	summaryTitleSx,
+} from "./styles";
+import type {
+	CustomCriticalEntry,
+	PlaygroundOptions,
+	SectionKey,
+	SubPage,
+} from "./types";
 import { newCustomCritical, withStat } from "./utils";
 
 export type PendingStat = { name: string; value: string };
@@ -46,6 +77,12 @@ export default function ConfigPanel({
 	setPendingStat,
 }: Props) {
 	const { t } = useI18n();
+	const [page, setPage] = useState<SubPage | null>(null);
+	const [direction, setDirection] = useState<"forward" | "back" | null>(null);
+	const openPage = (next: SubPage | null) => {
+		setDirection(next ? "forward" : "back");
+		setPage(next);
+	};
 	const {
 		pseudo,
 		criticalSuccess,
@@ -131,8 +168,232 @@ export default function ConfigPanel({
 		/>
 	);
 
+	const subPages: Record<SubPage, ReactNode> = {
+		statistics: (
+			<>
+				<Typography variant="body2" sx={{ color: "text.secondary" }}>
+					{t("playground.statistics.helper")}
+				</Typography>
+				{Object.entries(statistics).map(([name, value]) => (
+					<AttributeRow
+						key={name}
+						name={name}
+						value={value}
+						allData={statistics}
+						onRename={renameStat}
+						onValueChange={setStatValue}
+						onDelete={deleteStat}
+					/>
+				))}
+				<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+					<TextField
+						label={t("template.name")}
+						value={pendingStat.name}
+						onChange={(e) => setPendingStat((p) => ({ ...p, name: e.target.value }))}
+						onKeyDown={(e) => e.key === "Enter" && addStat()}
+						size="small"
+						sx={{ flex: 2 }}
+					/>
+					<TextField
+						label={t("userConfig.attrValue")}
+						value={pendingStat.value}
+						onChange={(e) => setPendingStat((p) => ({ ...p, value: e.target.value }))}
+						onKeyDown={(e) => e.key === "Enter" && addStat()}
+						size="small"
+						sx={{ flex: 1 }}
+					/>
+					<Tooltip title={t("common.add")}>
+						<span>
+							<IconButton onClick={addStat} disabled={!pendingStat.name.trim()}>
+								<Add fontSize="small" />
+							</IconButton>
+						</span>
+					</Tooltip>
+				</Stack>
+			</>
+		),
+		customCriticals: (
+			<>
+				{customCriticals.length === 0 && (
+					<Typography variant="body2" sx={{ color: "text.secondary" }}>
+						{t("playground.customCriticals.empty")}
+					</Typography>
+				)}
+				{customCriticals.map((cc) => (
+					<Stack
+						key={cc.id}
+						spacing={1}
+						sx={{ pb: 1, borderBottom: 1, borderColor: "divider" }}
+					>
+						<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+							<TextField
+								label={t("template.name")}
+								value={cc.name}
+								onChange={(e) => updateCustomCritical(cc.id, { name: e.target.value })}
+								size="small"
+								sx={{ flex: 1 }}
+							/>
+							<Tooltip title={t("playground.onNaturalDice")}>
+								<Checkbox
+									checked={cc.onNaturalDice}
+									onChange={(e) =>
+										updateCustomCritical(cc.id, { onNaturalDice: e.target.checked })
+									}
+									icon={<Casino fontSize="small" color="disabled" />}
+									checkedIcon={<Casino fontSize="small" color="primary" />}
+								/>
+							</Tooltip>
+							<IconButton
+								aria-label={t("template.delete")}
+								onClick={() =>
+									setOptions((o) => ({
+										...o,
+										customCriticals: o.customCriticals.filter((c) => c.id !== cc.id),
+									}))
+								}
+							>
+								<DeleteOutlined fontSize="small" />
+							</IconButton>
+						</Stack>
+						<Stack direction="row" spacing={1}>
+							<TextField
+								select
+								label={t("template.sign")}
+								value={cc.sign}
+								onChange={(e) =>
+									updateCustomCritical(cc.id, {
+										sign: e.target.value as ComparisonSign,
+									})
+								}
+								size="small"
+								sx={{ minWidth: 80 }}
+							>
+								{SIGN_OPTIONS.map((s) => (
+									<MenuItem key={s} value={s}>
+										{s}
+									</MenuItem>
+								))}
+							</TextField>
+							<TextField
+								label={t("template.formula")}
+								value={cc.formula}
+								onChange={(e) => updateCustomCritical(cc.id, { formula: e.target.value })}
+								size="small"
+								sx={{ flex: 1 }}
+							/>
+						</Stack>
+					</Stack>
+				))}
+			</>
+		),
+		display: (
+			<>
+				<RollDisplayFields
+					compact
+					value={rollDisplay}
+					onChange={(value) => update("rollDisplay", value)}
+					hideLabels={disableCompare}
+					compareToggle={switchRow(
+						t("playground.options.disableCompare"),
+						disableCompare,
+						(v) => update("disableCompare", v)
+					)}
+					hideFlagSymbols
+				/>
+			</>
+		),
+		flagSymbols: (
+			<FlagSymbolsFields
+				expanded
+				compact
+				value={rollDisplay.flagSymbols}
+				onChange={(flagSymbols) => update("rollDisplay", { ...rollDisplay, flagSymbols })}
+			/>
+		),
+		links: (
+			<>
+				<Typography variant="subtitle2" sx={groupTitleSx}>
+					{t("config.rollDisplay.groups.logs")}
+				</Typography>
+				{switchRow(t("playground.options.timestamp"), timestamp, (v) =>
+					update("timestamp", v)
+				)}
+				<Typography variant="subtitle2" sx={groupTitleSx}>
+					{t("playground.sections.contextLinks")}
+				</Typography>
+				{switchRow(t("playground.options.context"), showContext, (v) =>
+					setOptions((o) => ({
+						...o,
+						showContext: v,
+						showSaveLink: v ? false : o.showSaveLink,
+					}))
+				)}
+				{switchRow(t("playground.options.saveLink"), showSaveLink, (v) =>
+					setOptions((o) => ({
+						...o,
+						showSaveLink: v,
+						showContext: v ? false : o.showContext,
+					}))
+				)}
+			</>
+		),
+	};
+
+	const navRow = (key: SubPage, count?: number) => (
+		<ButtonBase key={key} onClick={() => openPage(key)} sx={[summarySx, navRowSx]}>
+			<Typography sx={[summaryTitleSx, { flex: 1 }]}>
+				{t(`playground.sections.${key}`)}
+			</Typography>
+			{!!count && <Chip size="small" label={count} sx={{ mr: 1 }} />}
+			<ChevronRight />
+		</ButtonBase>
+	);
+
+	const subPageAction: Partial<Record<SubPage, ReactNode>> = {
+		customCriticals: (
+			<Button
+				size="small"
+				startIcon={<Add />}
+				onClick={() =>
+					setOptions((o) => ({
+						...o,
+						customCriticals: [...o.customCriticals, newCustomCritical()],
+					}))
+				}
+			>
+				{t("common.add")}
+			</Button>
+		),
+	};
+
+	if (page)
+		return (
+			<Paper key={page} sx={[subPageSx, slideSx(direction)]}>
+				<Stack spacing={2}>
+					<Box>
+						<Button
+							size="small"
+							color="inherit"
+							startIcon={<ArrowBack fontSize="small" />}
+							onClick={() => openPage(null)}
+							sx={{ ml: -1 }}
+						>
+							{t("playground.config.back")}
+						</Button>
+						<Box sx={subPageHeaderSx}>
+							<Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+								{t(`playground.sections.${page}`)}
+							</Typography>
+							{subPageAction[page]}
+						</Box>
+					</Box>
+					{subPages[page]}
+				</Stack>
+			</Paper>
+		);
+
 	return (
-		<Stack spacing={1.5}>
+		<Stack key="main" spacing={1.5} sx={slideSx(direction)}>
 			{section(
 				"general",
 				<>
@@ -184,51 +445,6 @@ export default function ConfigPanel({
 			)}
 
 			{section(
-				"statistics",
-				<>
-					<Typography variant="body2" sx={{ color: "text.secondary" }}>
-						{t("playground.statistics.helper")}
-					</Typography>
-					{Object.entries(statistics).map(([name, value]) => (
-						<AttributeRow
-							key={name}
-							name={name}
-							value={value}
-							allData={statistics}
-							onRename={renameStat}
-							onValueChange={setStatValue}
-							onDelete={deleteStat}
-						/>
-					))}
-					<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-						<TextField
-							label={t("template.name")}
-							value={pendingStat.name}
-							onChange={(e) => setPendingStat((p) => ({ ...p, name: e.target.value }))}
-							onKeyDown={(e) => e.key === "Enter" && addStat()}
-							size="small"
-							sx={{ flex: 2 }}
-						/>
-						<TextField
-							label={t("userConfig.attrValue")}
-							value={pendingStat.value}
-							onChange={(e) => setPendingStat((p) => ({ ...p, value: e.target.value }))}
-							onKeyDown={(e) => e.key === "Enter" && addStat()}
-							size="small"
-							sx={{ flex: 1 }}
-						/>
-						<Tooltip title={t("common.add")}>
-							<span>
-								<IconButton onClick={addStat} disabled={!pendingStat.name.trim()}>
-									<Add fontSize="small" />
-								</IconButton>
-							</span>
-						</Tooltip>
-					</Stack>
-				</>
-			)}
-
-			{section(
 				"criticals",
 				<>
 					<Stack direction="row" spacing={1}>
@@ -255,136 +471,15 @@ export default function ConfigPanel({
 					>
 						{t("playground.onNaturalDice")}
 					</Typography>
-					<Box
-						sx={{
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "space-between",
-						}}
-					>
-						<Typography variant="subtitle2">{t("template.customCritical")}</Typography>
-						<Button
-							size="small"
-							startIcon={<Add />}
-							onClick={() =>
-								setOptions((o) => ({
-									...o,
-									customCriticals: [...o.customCriticals, newCustomCritical()],
-								}))
-							}
-						>
-							{t("common.add")}
-						</Button>
-					</Box>
-					{customCriticals.map((cc) => (
-						<Stack
-							key={cc.id}
-							spacing={1}
-							sx={{ pb: 1, borderBottom: 1, borderColor: "divider" }}
-						>
-							<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-								<TextField
-									label={t("template.name")}
-									value={cc.name}
-									onChange={(e) => updateCustomCritical(cc.id, { name: e.target.value })}
-									size="small"
-									sx={{ flex: 1 }}
-								/>
-								<Tooltip title={t("playground.onNaturalDice")}>
-									<Checkbox
-										checked={cc.onNaturalDice}
-										onChange={(e) =>
-											updateCustomCritical(cc.id, { onNaturalDice: e.target.checked })
-										}
-										icon={<Casino fontSize="small" color="disabled" />}
-										checkedIcon={<Casino fontSize="small" color="primary" />}
-									/>
-								</Tooltip>
-								<IconButton
-									aria-label={t("template.delete")}
-									onClick={() =>
-										setOptions((o) => ({
-											...o,
-											customCriticals: o.customCriticals.filter((c) => c.id !== cc.id),
-										}))
-									}
-								>
-									<DeleteOutlined fontSize="small" />
-								</IconButton>
-							</Stack>
-							<Stack direction="row" spacing={1}>
-								<TextField
-									select
-									label={t("template.sign")}
-									value={cc.sign}
-									onChange={(e) =>
-										updateCustomCritical(cc.id, {
-											sign: e.target.value as ComparisonSign,
-										})
-									}
-									size="small"
-									sx={{ minWidth: 80 }}
-								>
-									{SIGN_OPTIONS.map((s) => (
-										<MenuItem key={s} value={s}>
-											{s}
-										</MenuItem>
-									))}
-								</TextField>
-								<TextField
-									label={t("template.formula")}
-									value={cc.formula}
-									onChange={(e) =>
-										updateCustomCritical(cc.id, { formula: e.target.value })
-									}
-									size="small"
-									sx={{ flex: 1 }}
-								/>
-							</Stack>
-						</Stack>
-					))}
 				</>
 			)}
-
-			{section(
-				"display",
-				<>
-					<RollDisplayFields
-						compact
-						value={rollDisplay}
-						onChange={(value) => update("rollDisplay", value)}
-						hideLabels={disableCompare}
-						compareToggle={switchRow(
-							t("playground.options.disableCompare"),
-							disableCompare,
-							(v) => update("disableCompare", v)
-						)}
-						timestampToggle={switchRow(
-							t("playground.options.timestamp"),
-							timestamp,
-							(v) => update("timestamp", v)
-						)}
-					/>
-					<Divider />
-					<Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
-						{t("playground.sections.contextLinks")}
-					</Typography>
-					{switchRow(t("playground.options.context"), showContext, (v) =>
-						setOptions((o) => ({
-							...o,
-							showContext: v,
-							showSaveLink: v ? false : o.showSaveLink,
-						}))
-					)}
-					{switchRow(t("playground.options.saveLink"), showSaveLink, (v) =>
-						setOptions((o) => ({
-							...o,
-							showSaveLink: v,
-							showContext: v ? false : o.showContext,
-						}))
-					)}
-				</>
-			)}
+			<Paper sx={navListSx}>
+				{navRow("statistics", Object.keys(statistics).length)}
+				{navRow("customCriticals", customCriticals.length)}
+				{navRow("display")}
+				{navRow("flagSymbols", Object.keys(rollDisplay.flagSymbols ?? {}).length)}
+				{navRow("links")}
+			</Paper>
 		</Stack>
 	);
 }

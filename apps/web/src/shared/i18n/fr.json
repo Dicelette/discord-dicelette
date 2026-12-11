@@ -204,6 +204,31 @@
 				"line": "Ligne du jet",
 				"logs": "Logs",
 				"verdict": "Verdict"
+			},
+			"flags": {
+				"title": "Symboles des dés",
+				"hidden": "Masqué",
+				"none": "Barré",
+				"hide": "Masquer ce symbole",
+				"show": "Afficher ce symbole",
+				"names": {
+					"compound": "Explosion cumulée",
+					"explode": "Explosion",
+					"explode-matching-batch": "Explosion par lot",
+					"explode-matching-batch-failure": "Échec d'explosion par lot",
+					"critical-failure": "Échec critique",
+					"critical-success": "Succès critique",
+					"drop": "Dé écarté",
+					"max": "Plafonné (max)",
+					"min": "Plancher (min)",
+					"penetrate": "Explosion pénétrante",
+					"re-roll": "Relancé",
+					"re-roll-once": "Relancé une fois",
+					"target-failure": "Échec (cible)",
+					"target-success": "Succès (cible)",
+					"unique": "Unique",
+					"unique-once": "Unique une fois"
+				}
 			}
 		}
 	},
@@ -310,7 +335,11 @@
 		"subtitleGeneric": "Une erreur est survenue lors de l'authentification Discord. Veuillez réessayer."
 	},
 	"playground": {
+		"customCriticals": {
+			"empty": "Aucun critique personnalisé. Ajoutez-en un pour le tester sur vos jets."
+		},
 		"config": {
+			"back": "Retour à la configuration",
 			"collapse": "Masquer la configuration",
 			"expand": "Afficher la configuration",
 			"reset": "Réinitialiser"
@@ -366,9 +395,12 @@
 			"character": "Personnage",
 			"contextLinks": "Liens de contexte",
 			"criticals": "Critiques",
+			"customCriticals": "Critiques personnalisés",
 			"display": "Affichage",
 			"general": "Générale",
-			"statistics": "Statistiques"
+			"statistics": "Statistiques",
+			"flagSymbols": "Symboles des dés",
+			"links": "Liens et logs"
 		},
 		"statistics": {
 			"helper": "Définissez des statistiques, puis utilisez-les dans vos dés avec $nom (ex. 1d20+$force)."

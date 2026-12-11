@@ -1,4 +1,4 @@
-import type { Critical, CustomCritical, SortOrder } from "@dicelette/core";
+import type { Critical, CustomCritical, FlagSymbols, SortOrder } from "@dicelette/core";
 import type * as Djs from "discord.js";
 import type { UserOptionValues } from "./userOptions";
 
@@ -84,6 +84,8 @@ export interface RollDisplay {
 	player?: "both" | "character" | "mention";
 	/** Comment on its own line under the player (default) or on the same line. */
 	commentPosition?: "line" | "inline";
+	/** Die flag symbols overriding the Discord defaults (`DISCORD_FLAG_DEFAULTS`); `""` hides one. */
+	flagSymbols?: FlagSymbols;
 }
 
 export interface TemplateResult {
