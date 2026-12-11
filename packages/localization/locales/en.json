@@ -685,6 +685,7 @@
 		"sign": "The used sign is invalid.\nSigns accepted are : `>`, `>=`, `<`, `<=`, `==`, `!=`, `+`, `-`, `*`, `/`, `%`.\nYou used: `{{-sign}}`.",
 		"stats": {
 			"char": "{{- char}} cannot be found.\nYou must select the user with this character to roll on `{{- stat}}`.",
+			"duplicate": "These statistics use the same variable name: {{- stats}}. Rename one of them.",
 			"empty": "This combination is invalid: no statistics exist!",
 			"excluded": "This statistic is excluded: you cannot roll for it.",
 			"noneToDisplay": "No statistic can be displayed: the template was probably updated since this sheet was created.",

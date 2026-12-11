@@ -74,6 +74,10 @@ export function lDiceError(
 			} else if (mess.includes("TooManyDice")) errorMessage.push(ul("error.tooMuchDice"));
 			else if (mess.includes("TooManyStats"))
 				errorMessage.push(ul("error.stats.tooMuch"));
+			else if (mess.startsWith("DuplicateStats;"))
+				errorMessage.push(
+					ul("error.stats.duplicate", { stats: mess.split(";")[1].trim() })
+				);
 			else errorMessage.push(mess);
 		}
 		if (errorMessage.length === 0) return ul("error.generic.withWarning", { e });
@@ -112,6 +116,8 @@ export function diceTypeError(
 	if (error.cause === "no_dice_type") return ul("error.noDiceType");
 	if (error.cause === "unknown_stats")
 		return ul("error.invalidDice.stats", { stats: error.message });
+	if (error.cause === "duplicate_stats")
+		return ul("error.stats.duplicate", { stats: error.message });
 	if (error.message === "testDiceRegistered")
 		return ul("error.noRollResult", {
 			dice: error.dice,
