@@ -154,7 +154,10 @@ export async function handleCommentEditReply(
 	const originalText = getRollMessageText(original);
 	if (!originalText) return false;
 
-	const rollAuthorId = getAuthor(original, originalText);
+	const display = message.guild
+		? client.settings.get(message.guild.id, "rollDisplay")
+		: undefined;
+	const rollAuthorId = getAuthor(original, display, originalText);
 	if (!rollAuthorId) return false;
 
 	if (rollAuthorId !== message.author.id) {
@@ -165,11 +168,7 @@ export async function handleCommentEditReply(
 		return true;
 	}
 
-	const updated = replaceRollComment(
-		originalText,
-		newComment,
-		message.guild ? client.settings.get(message.guild.id, "rollDisplay") : undefined
-	);
+	const updated = replaceRollComment(originalText, newComment, display);
 	if (!updated) return true;
 
 	await applyCommentEdit(original, updated);

@@ -6,7 +6,7 @@ import {
 	defaultTemplate,
 	renderHeader,
 	rollFormat,
-	templateIssues,
+	templateAuthor,
 } from "../src/display";
 import { replaceRollComment } from "../src/edit_comment";
 import { ResultAsText } from "../src/result_as_text";
@@ -268,11 +268,30 @@ describe("roll header", () => {
 	});
 });
 
-describe("templateIssues", () => {
-	it("flags a comment placed before the author", () => {
-		expect(templateIssues("{{comment}} {{player}}\n{{verdict}}").commentFirst).toBe(true);
-		expect(templateIssues("{{player}} {{comment}}\n{{verdict}}").commentFirst).toBe(
-			false
+describe("templateAuthor", () => {
+	const template =
+		"**{{stat}}** *{{comment}}*\n**{{verdict}}** ⟵ ` {{total}} `\n↪ {{player}}";
+
+	it("reads the author on its template line, not in the comment", () => {
+		const content = "**Force** *<@222>*\n**Succès** ⟵ ` 17 `\n↪ <@111>";
+		expect(templateAuthor(content, template)).toBe("111");
+	});
+
+	it("takes the last author line when the comment comes first", () => {
+		const content = "*attaque\n↪ <@222>*\n**Succès** ⟵ ` 17 `\n↪ <@111>";
+		expect(templateAuthor(content, template)).toBe("111");
+	});
+
+	it("reads a character link and a name with its mention", () => {
+		expect(
+			templateAuthor("[Aria](https://discord.com/users/5) • x", "{{name}} • {{time}}")
+		).toBe("5");
+		expect(templateAuthor("*x* — **__Aria__** (<@6>)", "{{comment}} — {{name}}")).toBe(
+			"6"
 		);
+	});
+
+	it("is undefined when no line matches", () => {
+		expect(templateAuthor("*<@222>*", template)).toBeUndefined();
 	});
 });

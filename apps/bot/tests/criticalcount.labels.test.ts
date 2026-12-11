@@ -56,6 +56,25 @@ describe("criticalcount verdicts", () => {
 		expect(count).toMatchObject({ success: 1, failure: 1 });
 	});
 
+	it("ignores a verdict written in a comment on the verdict line", () => {
+		const count = getTypeFromMessage(
+			message("Pour | Succès ` [9] ` ⟵ **x** | Échec ` [4] ⩽ 10 ` ⟵ **[4]**"),
+			{
+				advanced: true,
+				template: "{{comment}} | {{verdict}} ` {{total}} ` ⟵ **{{dice}}**",
+			}
+		);
+		expect(count).toMatchObject({ success: 0, failure: 1 });
+	});
+
+	it("finds the author from the message template", () => {
+		const display = {
+			advanced: true,
+			template: "*{{comment}}*\n{{verdict}}\n↪ {{player}}",
+		};
+		expect(getAuthor(message("*<@222>*\nSuccès\n↪ <@111>"), display)).toBe("111");
+	});
+
 	it("finds the author of a reply without mention", () => {
 		const reply = {
 			content: "**Succès** — `[17]`",

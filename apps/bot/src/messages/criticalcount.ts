@@ -1,6 +1,10 @@
 import type { EClient } from "@dicelette/client";
 import { findln } from "@dicelette/localization";
-import { messageTemplate, templateLinePattern } from "@dicelette/parse_result";
+import {
+	messageTemplate,
+	templateAuthor,
+	templateLinePattern,
+} from "@dicelette/parse_result";
 import {
 	type Count,
 	type CriticalCount,
@@ -48,7 +52,7 @@ export function getTypeFromMessage(
 	if (!message.content) return count;
 	if (message.content.includes(IGNORE_COUNT_KEY.emoji)) return count;
 	const template = messageTemplate(display);
-	const pattern = template && templateLinePattern(template, "verdict");
+	const pattern = template && templateLinePattern(template, "verdict", false, true);
 	for (const line of message.content.split("\n")) {
 		const words = pattern
 			? [pattern.exec(line.replace(/^\s*[※◈✓✕]\s*/, ""))?.groups?.value ?? ""]
@@ -77,15 +81,21 @@ export function getTypeFromMessage(
 	return count;
 }
 
-/** Author of a roll message: its mention, else the replied user or the command user (mention hidden on replies). */
+/** Author of a roll message: read where the server's message template puts it, else its first mention,
+ * else the replied user or the command user (mention hidden on replies). */
 export function getAuthor(
 	message: Djs.Message | Djs.PartialMessage,
+	display?: RollDisplay,
 	text = message.content
 ): string | undefined {
-	const mentioned = text ? ROLL_MENTION_PATTERN.exec(text)?.groups?.id : undefined;
+	const template = messageTemplate(display);
+	const mentioned =
+		text &&
+		((template && templateAuthor(text, template)) ??
+			ROLL_MENTION_PATTERN.exec(text)?.groups?.id);
 	return (
-		mentioned ??
-		message.mentions?.repliedUser?.id ??
+		mentioned ||
+		message.mentions?.repliedUser?.id ||
 		message.interactionMetadata?.user?.id
 	);
 }
@@ -200,8 +210,9 @@ export function saveCount(
 	client: EClient,
 	type: "add" | "remove" = "add"
 ) {
-	const count = getTypeFromMessage(message, client.settings.get(guildId, "rollDisplay"));
-	let userId = getAuthor(message);
+	const display = client.settings.get(guildId, "rollDisplay");
+	const count = getTypeFromMessage(message, display);
+	let userId = getAuthor(message, display);
 	if (!userId) return;
 
 	// Fall back to the bot's own ID if the author can't be resolved from cache.

@@ -153,42 +153,105 @@ const indentOf = (line: string) => /^[ \t]*/.exec(line)?.[0] ?? "";
 const linePatterns = new Map<string, RegExp | undefined>();
 const MAX_LINE_PATTERNS = 500;
 
-/** Matches a rendered line of `template` holding `key`, capturing its value as the `value` group. */
+/** Matches a rendered line of `template` holding `key`, capturing its value as the `value` group.
+ * `anchored`: the line must start like the template's, and the text before the value is taken greedily,
+ * so a comment written before the value can't stand in for it. */
 export function templateLinePattern(
 	template: string,
 	key: string,
-	strict?: boolean
+	strict?: boolean,
+	anchored?: boolean
 ): RegExp | undefined {
-	const id = `${key}\u0000${strict ? 1 : 0}\u0000${template}`;
+	const id = `${key}\u0000${strict ? 1 : 0}${anchored ? 1 : 0}\u0000${template}`;
 	if (linePatterns.has(id)) return linePatterns.get(id);
 	if (linePatterns.size >= MAX_LINE_PATTERNS) linePatterns.clear();
-	const pattern = buildLinePattern(template, key, strict);
+	const pattern = buildLinePattern(template, key, strict, anchored);
 	linePatterns.set(id, pattern);
 	return pattern;
 }
 
-function buildLinePattern(template: string, key: string, strict?: boolean) {
-	const placeholder = new RegExp(`\\{\\{\\s*${key}\\s*\\}\\}`);
+const PLACEHOLDER_TOKEN = /(\{\{\s*\w+\s*\}\})/;
+
+/** Template line holding `key`, split into literals (even indexes) and placeholders, with the index of `key`. */
+function lineTokens(template: string, keys: readonly string[]) {
+	const placeholder = new RegExp(`\\{\\{\\s*(?:${keys.join("|")})\\s*\\}\\}`);
 	const line = template.split("\n").find((l) => placeholder.test(l));
 	if (!line) return undefined;
+	const tokens = line.split(PLACEHOLDER_TOKEN);
+	return { line, tokens, at: tokens.findIndex((token) => placeholder.test(token)) };
+}
+
+const literal = (token: string) =>
+	token
+		.trim()
+		.split(/\s+/)
+		.map((word) => RegExp.escape(word))
+		.join("\\s*");
+
+/** Pattern of the tokens before a value; optional when a placeholder in them may have vanished with its separator. */
+function prefixPattern(tokens: string[], greedy?: boolean) {
+	const before = tokens.map((token, i) =>
+		i % 2 ? (greedy ? ".*" : ".*?") : literal(token)
+	);
+	const pattern = before.join("\\s*");
+	return greedy && tokens.length === 1 ? pattern : `(?:${pattern}|\\s*)`;
+}
+
+function buildLinePattern(
+	template: string,
+	key: string,
+	strict?: boolean,
+	anchored?: boolean
+) {
+	const found = lineTokens(template, [key]);
+	if (!found) return undefined;
+	const { line, tokens, at } = found;
 	if (strict && !line.replace(/\{\{\s*\w+\s*\}\}/g, "").trim()) return undefined;
-	const tokens = line.split(/(\{\{\s*\w+\s*\}\})/);
-	const at = tokens.findIndex((token) => placeholder.test(token));
-	const toPattern = (part: string[], offset: number) =>
-		part
-			.map((token, i) => {
-				if ((i + offset) % 2 === 0)
-					return token
-						.trim()
-						.split(/\s+/)
-						.map((word) => RegExp.escape(word))
-						.join("\\s*");
-				return placeholder.test(token) ? "(?<value>.+?)" : ".*?";
-			})
-			.join("\\s*");
+	const after = tokens
+		.slice(at)
+		.map((token, i) => (i % 2 ? literal(token) : i ? ".*?" : "(?<value>.+?)"))
+		.join("\\s*");
 	// Everything before the value can vanish with its separator when empty (`{{player}} | {{verdict}}` → `Succès`).
-	const before = toPattern(tokens.slice(0, at), 0);
-	return new RegExp(`(?:${before}|\\s*)\\s*${toPattern(tokens.slice(at), at)}$`, "d");
+	const before = prefixPattern(tokens.slice(0, at), anchored);
+	return new RegExp(`${anchored ? "^\\s*" : ""}${before}\\s*${after}$`, "d");
+}
+
+const AUTHOR_KEYS = ["name", "player", "character"] as const;
+/** Author value: a mention, `Name (<@id>)`, or a link to the profile. */
+const AUTHOR_VALUE =
+	"(?:[^\\n(]*\\()?[*_~`'\"]*(?:<@!?(?<id>\\d+)>|\\[[^\\]\\n]*\\]\\(<?https:\\/\\/discord\\.com\\/users\\/(?<link>\\d+))";
+const authorPatterns = new Map<string, { pattern: RegExp; last: boolean } | undefined>();
+
+/** Author of a message rendered by `template`, read on the line of its first author placeholder:
+ * the last matching line when `{{comment}}` comes before it, so a comment can't stand in for the author. */
+export function templateAuthor(content: string, template: string): string | undefined {
+	if (!authorPatterns.has(template)) {
+		if (authorPatterns.size >= MAX_LINE_PATTERNS) authorPatterns.clear();
+		authorPatterns.set(template, buildAuthorPattern(template));
+	}
+	const author = authorPatterns.get(template);
+	if (!author) return undefined;
+	const lines = content.split("\n").map((line) => line.replace(/^\s*[※◈✓✕]\s*/, ""));
+	if (author.last) lines.reverse();
+	for (const line of lines) {
+		const groups = author.pattern.exec(line)?.groups;
+		if (groups) return groups.id ?? groups.link;
+	}
+	return undefined;
+}
+
+function buildAuthorPattern(template: string) {
+	const found = lineTokens(template, AUTHOR_KEYS);
+	if (!found) return undefined;
+	const { tokens, at } = found;
+	const authorAt = template.indexOf(tokens[at]);
+	const commentAt = template.search(/\{\{\s*comment\s*\}\}/);
+	return {
+		pattern: new RegExp(
+			`^\\s*${prefixPattern(tokens.slice(0, at), true)}\\s*${AUTHOR_VALUE}`
+		),
+		last: commentAt >= 0 && commentAt < authorAt,
+	};
 }
 
 /** Message template reproducing the simple options, a start for the advanced mode. */
@@ -215,18 +278,14 @@ export const HELP_GROUPS = [
 	{ group: "rollGroup", keys: LINE_KEYS },
 ] as const;
 
-/** Problems of a message template: `author`/`commentFirst`/`roll` block saving, `verdict` only stops the critical counts.
- * `commentFirst`: a mention in the comment would be read as the author. */
+/** Problems of a message template: `author`/`roll` block saving, `verdict` only stops the critical counts. */
 export function templateIssues(template?: string) {
 	if (!template?.trim()) return {};
-	const at = (keys: readonly string[]) =>
-		template.search(new RegExp(`\\{\\{\\s*(?:${keys.join("|")})\\s*\\}\\}`));
-	const author = at(["name", "player", "character"]);
-	const comment = at(["comment"]);
+	const has = (keys: readonly string[]) =>
+		new RegExp(`\\{\\{\\s*(?:${keys.join("|")})\\s*\\}\\}`).test(template);
 	return {
-		author: author < 0,
-		commentFirst: comment >= 0 && author >= 0 && comment < author,
-		roll: at(LINE_KEYS) < 0,
-		verdict: at(["verdict"]) < 0,
+		author: !has(AUTHOR_KEYS),
+		roll: !has(LINE_KEYS),
+		verdict: !has(["verdict"]),
 	};
 }

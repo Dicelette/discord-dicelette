@@ -40,9 +40,9 @@ export function cleanRollDisplay(value: unknown): RollDisplay | undefined | fals
 	}
 	const { advanced, template } = clean;
 	if (advanced) {
-		// The header must name the author first, so comment edits and critical counts can find them.
+		// The header must name the author, so comment edits and critical counts can find them.
 		const issues = templateIssues(template);
-		if (!template || issues.author || issues.commentFirst || issues.roll) return false;
+		if (!template || issues.author || issues.roll) return false;
 	}
 	for (const [key, values] of Object.entries(CHOICES) as [
 		keyof typeof CHOICES,
