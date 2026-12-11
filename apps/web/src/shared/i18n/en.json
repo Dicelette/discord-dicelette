@@ -194,6 +194,7 @@
 			},
 			"templateNoVerdict": "Without {{verdict}}, successes and failures will no longer be counted in the critical statistics.",
 			"templateNoAuthor": "The template must contain {{name}}, {{player}} or {{character}}.",
+			"templateCommentFirst": "{{comment}} must come after {{name}}, {{player}} or {{character}}: a mention in the comment would be read as the author.",
 			"templateNoRoll": "The template must contain at least one roll variable ({{total}}, {{verdict}}…).",
 			"hideReplyMention": "Hide the player mention",
 			"resetTemplate": "Reset",

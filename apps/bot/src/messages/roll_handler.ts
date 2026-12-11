@@ -4,11 +4,10 @@ import { ResultAsText } from "@dicelette/parse_result";
 import {
 	DEFAULT_DELETE_AFTER,
 	type DiscordTextChannel,
-	type RollDisplay,
 	type Settings,
 	type Translation,
 } from "@dicelette/types";
-import { COMPILED_COMMENTS, logger } from "@dicelette/utils";
+import { COMPILED_COMMENTS, logger, ROLL_MENTION_PATTERN } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import { deleteAfter, findMessageBefore, sendLogs, threadToSend } from "messages";
 import { createCacheKey } from "../commands";
@@ -250,7 +249,7 @@ export async function handleRollResult(
 					const idMessage = msgToEdit.url;
 					const contentWithUrl = resultAsText.onMessageSend(
 						idMessage,
-						shownAuthor(source, author.id, deleteInput, resultAsText.rollDisplay)
+						shownAuthor(source, author.id, deleteInput, resultAsText)
 					);
 					if (source instanceof Djs.CommandInteraction) {
 						await source.editReply({
@@ -274,17 +273,21 @@ export async function handleRollResult(
 	return reply;
 }
 
-/** Author mentioned in a direct reply: left out when the display allows it and the reply already shows them. */
+/** Author mentioned in a direct reply: left out when the display allows it and the reply already shows them,
+ * unless the text mentions someone else, who would then be read as the author. */
 function shownAuthor(
 	source: Djs.Message | Djs.CommandInteraction,
 	authorId: string,
 	deleteInput: boolean,
-	rollDisplay?: RollDisplay
+	resultAsText: ResultAsText
 ) {
-	const hide = rollDisplay?.hideReplyMention;
 	const replied =
 		source instanceof Djs.Message ? !deleteInput && source.author.id : source.user.id;
-	return hide && replied === authorId ? undefined : authorId;
+	const hide =
+		resultAsText.rollDisplay?.hideReplyMention &&
+		replied === authorId &&
+		!ROLL_MENTION_PATTERN.test(resultAsText.onMessageSend());
+	return hide ? undefined : authorId;
 }
 
 /** Sends the rendered roll result to the source (Message or CommandInteraction): components-v2 for 2-4k chars,
@@ -309,7 +312,7 @@ async function replyToSource(
 	}
 	const content: string | undefined = resultAsText.onMessageSend(
 		idMessage,
-		shownAuthor(source, authorId, deleteInput, resultAsText.rollDisplay)
+		shownAuthor(source, authorId, deleteInput, resultAsText)
 	);
 	const replyOptions: Djs.MessageCreateOptions = {
 		allowedMentions: { repliedUser: true },

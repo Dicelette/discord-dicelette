@@ -35,6 +35,7 @@ const warningSx = { "& .MuiFormHelperText-root": { color: "warning.main" } } as 
 export function templateError(template?: string) {
 	const issues = templateIssues(template);
 	if (issues.author) return "config.rollDisplay.templateNoAuthor";
+	if (issues.commentFirst) return "config.rollDisplay.templateCommentFirst";
 	if (issues.roll) return "config.rollDisplay.templateNoRoll";
 	return undefined;
 }

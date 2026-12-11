@@ -2,7 +2,12 @@ import type { RollDisplay, UserData } from "@dicelette/types";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { isRolling } from "../src/dice_extractor";
-import { defaultTemplate, renderHeader, rollFormat } from "../src/display";
+import {
+	defaultTemplate,
+	renderHeader,
+	rollFormat,
+	templateIssues,
+} from "../src/display";
 import { replaceRollComment } from "../src/edit_comment";
 import { ResultAsText } from "../src/result_as_text";
 import { rollUntil } from "./helpers";
@@ -259,6 +264,15 @@ describe("roll header", () => {
 		const bare = header(display).join("\n");
 		expect(replaceRollComment(bare, "new", display)?.split("\n")[0]).toBe(
 			"**__Aria__** (*<@42>*) — *new*"
+		);
+	});
+});
+
+describe("templateIssues", () => {
+	it("flags a comment placed before the author", () => {
+		expect(templateIssues("{{comment}} {{player}}\n{{verdict}}").commentFirst).toBe(true);
+		expect(templateIssues("{{player}} {{comment}}\n{{verdict}}").commentFirst).toBe(
+			false
 		);
 	});
 });

@@ -215,14 +215,18 @@ export const HELP_GROUPS = [
 	{ group: "rollGroup", keys: LINE_KEYS },
 ] as const;
 
-/** Problems of a message template: `author`/`roll` block saving, `verdict` only stops the critical counts. */
+/** Problems of a message template: `author`/`commentFirst`/`roll` block saving, `verdict` only stops the critical counts.
+ * `commentFirst`: a mention in the comment would be read as the author. */
 export function templateIssues(template?: string) {
 	if (!template?.trim()) return {};
-	const has = (keys: readonly string[]) =>
-		new RegExp(`\\{\\{\\s*(?:${keys.join("|")})\\s*\\}\\}`).test(template);
+	const at = (keys: readonly string[]) =>
+		template.search(new RegExp(`\\{\\{\\s*(?:${keys.join("|")})\\s*\\}\\}`));
+	const author = at(["name", "player", "character"]);
+	const comment = at(["comment"]);
 	return {
-		author: !has(["name", "player", "character"]),
-		roll: !has(LINE_KEYS),
-		verdict: !has(["verdict"]),
+		author: author < 0,
+		commentFirst: comment >= 0 && author >= 0 && comment < author,
+		roll: at(LINE_KEYS) < 0,
+		verdict: at(["verdict"]) < 0,
 	};
 }

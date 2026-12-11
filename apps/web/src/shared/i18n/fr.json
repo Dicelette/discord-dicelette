@@ -194,6 +194,7 @@
 			},
 			"templateNoVerdict": "Sans {{verdict}}, les succès et échecs ne seront plus comptés dans les statistiques de critiques.",
 			"templateNoAuthor": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
+			"templateCommentFirst": "{{comment}} doit venir après {{name}}, {{player}} ou {{character}} : une mention dans le commentaire serait lue comme l’auteur.",
 			"templateNoRoll": "Le modèle doit contenir au moins une variable de jet ({{total}}, {{verdict}}…).",
 			"hideReplyMention": "Masquer la mention du joueur",
 			"resetTemplate": "Réinitialiser",

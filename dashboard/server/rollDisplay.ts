@@ -1,4 +1,5 @@
 import { SortOrder } from "@dicelette/core";
+import { templateIssues } from "@dicelette/parse_result";
 import type { RollDisplay, VerdictLabel } from "@dicelette/types";
 
 const VERDICT_LABELS: VerdictLabel[] = [
@@ -9,9 +10,6 @@ const VERDICT_LABELS: VerdictLabel[] = [
 ];
 const MAX_LABEL = 64;
 const MAX_TEMPLATE = 600;
-/** The header must name the author, so comment edits and critical counts can find them. */
-const AUTHOR_PLACEHOLDER = /\{\{\s*(?:name|player|character)\s*\}\}/;
-const ROLL_PLACEHOLDER = /\{\{\s*(?:verdict|notation|details|dice|total)\s*\}\}/;
 /** Allowed values, the default first (not stored). */
 const CHOICES = {
 	player: ["both", "character", "mention"],
@@ -41,11 +39,11 @@ export function cleanRollDisplay(value: unknown): RollDisplay | undefined | fals
 		if (template.trim()) clean.template = template;
 	}
 	const { advanced, template } = clean;
-	if (
-		advanced &&
-		!(template && AUTHOR_PLACEHOLDER.test(template) && ROLL_PLACEHOLDER.test(template))
-	)
-		return false;
+	if (advanced) {
+		// The header must name the author first, so comment edits and critical counts can find them.
+		const issues = templateIssues(template);
+		if (!template || issues.author || issues.commentFirst || issues.roll) return false;
+	}
 	for (const [key, values] of Object.entries(CHOICES) as [
 		keyof typeof CHOICES,
 		string[],
