@@ -208,7 +208,7 @@
 			"flags": {
 				"title": "Dice symbols",
 				"hidden": "Hidden",
-				"none": "None (struck through)",
+				"none": "Struck",
 				"hide": "Hide this symbol",
 				"show": "Show this symbol",
 				"names": {
@@ -398,7 +398,9 @@
 			"customCriticals": "Custom criticals",
 			"display": "Display",
 			"general": "General",
-			"statistics": "Statistics"
+			"statistics": "Statistics",
+			"flagSymbols": "Dice symbols",
+			"links": "Links and logs"
 		},
 		"statistics": {
 			"helper": "Define statistics, then reference them in your dice with $name (e.g. 1d20+$strength)."

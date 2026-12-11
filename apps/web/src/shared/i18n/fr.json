@@ -208,7 +208,7 @@
 			"flags": {
 				"title": "Symboles des dés",
 				"hidden": "Masqué",
-				"none": "Aucun (barré)",
+				"none": "Barré",
 				"hide": "Masquer ce symbole",
 				"show": "Afficher ce symbole",
 				"names": {
@@ -398,7 +398,9 @@
 			"customCriticals": "Critiques personnalisés",
 			"display": "Affichage",
 			"general": "Générale",
-			"statistics": "Statistiques"
+			"statistics": "Statistiques",
+			"flagSymbols": "Symboles des dés",
+			"links": "Liens et logs"
 		},
 		"statistics": {
 			"helper": "Définissez des statistiques, puis utilisez-les dans vos dés avec $nom (ex. 1d20+$force)."

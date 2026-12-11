@@ -40,7 +40,7 @@ export function templateError(template?: string) {
 	return undefined;
 }
 
-const groupTitleSx = { color: "text.secondary", fontWeight: 600, mt: 1 } as const;
+export const groupTitleSx = { color: "text.secondary", fontWeight: 600, mt: 1 } as const;
 
 interface Props {
 	value?: RollDisplay;
@@ -55,6 +55,8 @@ interface Props {
 	timestampToggle?: ReactNode;
 	/** Sort order of the dice results. */
 	sortField?: ReactNode;
+	/** Leaves the dice symbols out, when shown elsewhere. */
+	hideFlagSymbols?: boolean;
 }
 
 /** Roll display settings shared by the dashboard and the playground, grouped by message area. */
@@ -66,6 +68,7 @@ export default function RollDisplayFields({
 	compareToggle,
 	timestampToggle,
 	sortField,
+	hideFlagSymbols,
 }: Props) {
 	const { t } = useI18n();
 	const advanced = !!value.advanced;
@@ -210,17 +213,20 @@ export default function RollDisplayFields({
 				</>
 			)}
 
-			{group(
-				t("config.rollDisplay.groups.dice"),
-				<>
-					{sortField && <Box>{sortField}</Box>}
-					<FlagSymbolsFields
-						value={value.flagSymbols}
-						onChange={(flagSymbols) => set("flagSymbols", flagSymbols)}
-						compact={compact}
-					/>
-				</>
-			)}
+			{(sortField || !hideFlagSymbols) &&
+				group(
+					t("config.rollDisplay.groups.dice"),
+					<>
+						{sortField && <Box>{sortField}</Box>}
+						{!hideFlagSymbols && (
+							<FlagSymbolsFields
+								value={value.flagSymbols}
+								onChange={(flagSymbols) => set("flagSymbols", flagSymbols)}
+								compact={compact}
+							/>
+						)}
+					</>
+				)}
 
 			{timestampToggle &&
 				group(t("config.rollDisplay.groups.logs"), <Box>{timestampToggle}</Box>)}

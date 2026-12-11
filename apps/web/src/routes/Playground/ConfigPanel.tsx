@@ -15,7 +15,6 @@ import {
 	ButtonBase,
 	Checkbox,
 	Chip,
-	Divider,
 	FormControlLabel,
 	IconButton,
 	MenuItem,
@@ -40,7 +39,10 @@ import {
 	useCallback,
 	useState,
 } from "react";
-import RollDisplayFields from "../../features/guild-config/ui/RollDisplayFields";
+import FlagSymbolsFields from "../../features/guild-config/ui/FlagSymbolsFields";
+import RollDisplayFields, {
+	groupTitleSx,
+} from "../../features/guild-config/ui/RollDisplayFields";
 import { AttributeRow } from "../../features/user-config";
 import {
 	navListSx,
@@ -296,12 +298,27 @@ export default function ConfigPanel({
 						disableCompare,
 						(v) => update("disableCompare", v)
 					)}
-					timestampToggle={switchRow(t("playground.options.timestamp"), timestamp, (v) =>
-						update("timestamp", v)
-					)}
+					hideFlagSymbols
 				/>
-				<Divider />
-				<Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
+			</>
+		),
+		flagSymbols: (
+			<FlagSymbolsFields
+				expanded
+				compact
+				value={rollDisplay.flagSymbols}
+				onChange={(flagSymbols) => update("rollDisplay", { ...rollDisplay, flagSymbols })}
+			/>
+		),
+		links: (
+			<>
+				<Typography variant="subtitle2" sx={groupTitleSx}>
+					{t("config.rollDisplay.groups.logs")}
+				</Typography>
+				{switchRow(t("playground.options.timestamp"), timestamp, (v) =>
+					update("timestamp", v)
+				)}
+				<Typography variant="subtitle2" sx={groupTitleSx}>
 					{t("playground.sections.contextLinks")}
 				</Typography>
 				{switchRow(t("playground.options.context"), showContext, (v) =>
@@ -460,6 +477,8 @@ export default function ConfigPanel({
 				{navRow("statistics", Object.keys(statistics).length)}
 				{navRow("customCriticals", customCriticals.length)}
 				{navRow("display")}
+				{navRow("flagSymbols", Object.keys(rollDisplay.flagSymbols ?? {}).length)}
+				{navRow("links")}
 			</Paper>
 		</Stack>
 	);

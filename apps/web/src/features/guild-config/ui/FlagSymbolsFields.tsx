@@ -17,10 +17,17 @@ interface Props {
 	value?: FlagSymbols;
 	onChange: (value: FlagSymbols | undefined) => void;
 	compact?: boolean;
+	/** Always shown, without the toggle button. */
+	expanded?: boolean;
 }
 
 /** Symbols shown after each die (critical, target, exploded…); `""` hides one. */
-export default function FlagSymbolsFields({ value = {}, onChange, compact }: Props) {
+export default function FlagSymbolsFields({
+	value = {},
+	onChange,
+	compact,
+	expanded,
+}: Props) {
 	const { t } = useI18n();
 	const changed = Object.keys(value).length;
 	const [open, setOpen] = useState(changed > 0);
@@ -33,15 +40,17 @@ export default function FlagSymbolsFields({ value = {}, onChange, compact }: Pro
 
 	return (
 		<Box>
-			<Button
-				size="small"
-				onClick={() => setOpen(!open)}
-				endIcon={open ? <ExpandLess /> : <ExpandMore />}
-			>
-				{t("config.rollDisplay.flags.title")}
-				{changed ? ` (${changed})` : ""}
-			</Button>
-			<Collapse in={open}>
+			{!expanded && (
+				<Button
+					size="small"
+					onClick={() => setOpen(!open)}
+					endIcon={open ? <ExpandLess /> : <ExpandMore />}
+				>
+					{t("config.rollDisplay.flags.title")}
+					{changed ? ` (${changed})` : ""}
+				</Button>
+			)}
+			<Collapse in={expanded || open}>
 				<div className={`grid grid-cols-2 ${compact ? "" : "md:grid-cols-4"} gap-2 pt-2`}>
 					{FLAGS.map((flag) => {
 						const hidden = value[flag] === "";
