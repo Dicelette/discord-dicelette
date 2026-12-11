@@ -2,6 +2,11 @@
 
 import type { SortOrder } from "@dicelette/core";
 import {
+	COMPARE_POINT_MODIFIER,
+	DICE_NOTATION,
+	DISPLAY_SIGN,
+	FAILED_SIGN,
+	FORMULA_BLOCK,
 	generateStatsDice,
 	isNumber,
 	MIN_THRESHOLD_MATCH,
@@ -13,7 +18,7 @@ import { DICE_COMPILED_PATTERNS, logger } from "@dicelette/utils";
 import { evaluate } from "mathjs";
 import moment from "moment";
 import { parseOpposition } from "./custom_critical";
-import { FORMULA_BLOCK_PATTERN, findStatInDiceFormula, getRoll } from "./dice_extractor";
+import { findStatInDiceFormula, getRoll } from "./dice_extractor";
 import type { AsciiSign } from "./interfaces";
 
 /** Gets or creates a cached regex for stats filtering. */
@@ -196,16 +201,25 @@ export function extractOpposition(
 	const mask = (block: string) => "0".repeat(block.length);
 	const masked = dice
 		.replace(REMOVER_PATTERN.CRITICAL_BLOCK, mask)
-		.replace(FORMULA_BLOCK_PATTERN, mask);
+		.replace(FORMULA_BLOCK, mask);
 	const match = DICE_COMPILED_PATTERNS.OPPOSITION.exec(masked);
 	if (!match?.groups) return undefined;
 	const { first, second } = match.groups;
 	const start = match.index + match[0].length - second.length;
+	const beforeSign = [masked.slice(0, match.index), masked.slice(0, start)];
+	if (beforeSign.some((text) => COMPARE_POINT_MODIFIER.test(text))) return undefined;
+	if (isPoolChain(first, second)) return undefined;
 	return {
 		dice: `${dice.slice(0, start)}${dice.slice(start + second.length)}`.trim(),
 		first: dice.slice(match.index, match.index + first.length),
 		second: dice.slice(start, start + second.length),
 	};
+}
+
+/** Library compare points chained in a pool, not an opposition: a dice term after the first point
+ * (`2d10>=8+3d10>=8`), or a `:`/`#` modifier after the second (`4d10>=6=10:2#2`). */
+function isPoolChain(first: string, second: string) {
+	return first.search(DICE_NOTATION) >= 0 || /[:#]/.test(second);
 }
 
 export function parseComparator(
@@ -231,32 +245,11 @@ export function isNotADice(content: string) {
 }
 
 export function asciiSign(sign: string) {
-	if (sign === "!=") return "≠";
-	if (sign === "==") return "=";
-	if (sign === ">=") return "⩾";
-	if (sign === "<=") return "⩽";
-	return sign;
+	return DISPLAY_SIGN[sign] ?? sign;
 }
 
 export function goodSign(sign: string): AsciiSign {
-	switch (sign) {
-		case "<":
-			return ">";
-		case ">":
-			return "<";
-		case ">=":
-			return "⩽";
-		case "<=":
-			return "⩾";
-		case "=":
-			return "!=";
-		case "!=":
-			return "==";
-		case "==":
-			return "!=";
-		default:
-			return "";
-	}
+	return (FAILED_SIGN[sign] ?? "") as AsciiSign;
 }
 
 export function goodSignToAscii(sign: string) {

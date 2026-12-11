@@ -25,15 +25,20 @@ export function snakeCase(str: string) {
 export const hasKey = (key: string, lng = "en", context?: string) =>
 	i18next.exists(key, { context, fallbackLng: false, lng });
 
+type SpecTranslation = (key: string, options?: Record<string, unknown>) => string;
+
+/** Spec keys are built at runtime: `checkedSlashEntries` validates them at startup. */
+export const specT = (t: Translation) => t as unknown as SpecTranslation;
+
 /** Translated group name, or the option key in snake_case when no translation exists. */
 export function groupName(key: string, spec: SlashSpec, t: Translation) {
-	return hasKey(spec.group) ? t(spec.group) : snakeCase(key);
+	return hasKey(spec.group) ? specT(t)(spec.group) : snakeCase(key);
 }
 
 export function displayedCommandName(key: string, spec: SlashSpec, t: Translation) {
 	const defaultName = `userSettings.${key}.title`;
-	if (hasKey(spec.group)) return t(spec.group);
-	if (hasKey(defaultName)) return t(defaultName);
+	if (hasKey(spec.group)) return specT(t)(spec.group);
+	if (hasKey(defaultName)) return specT(t)(defaultName);
 	return snakeCase(key);
 }
 

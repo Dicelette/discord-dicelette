@@ -1,3 +1,4 @@
+import { FORMULA_BLOCK } from "@dicelette/core";
 // Pre-compiled regex patterns for better performance
 
 export const QUERY_URL_PATTERNS = {
@@ -14,14 +15,11 @@ export const DICE_PATTERNS = {
 	BRACKET_ROLL: /\[(.*)\]/,
 	BRACKETED_CONTENT: /^\[(.*)\]$/,
 	DETECT_DICE_MESSAGE: /([\w.()]+|(\{.*\})) (.*)/i,
-	DICE_VALUE: /^(\d+)?#?d\S+|\{.*\}/i,
+	DICE_VALUE: /^(\d+)?#?d\S+|^\(.*?\)d\d|\{.*\}/i,
 	GLOBAL_COMMENTS: /(?:^|\s)# ?(.*)/,
 	GLOBAL_COMMENTS_GROUP: /(?:^|\s)# ?(?<comment>.*)/,
 	INFO_STATS_COMMENTS: /%%(\[__.*__\])%%/,
 } as const;
-
-/** Source of a `{{…}}` formula block, allowing one level of nested single braces (`{cs:…}`). */
-export const FORMULA_BLOCK_SOURCE = "\\{\\{((?:[^{}]|\\{[^{}]*\\})*)\\}\\}";
 
 /** `DETECT_DICE_MESSAGE` with capture indices, so a match found on a masked copy can be sliced out of the original. */
 const DETECT_DICE_MESSAGE_INDICES = new RegExp(
@@ -32,9 +30,8 @@ const DETECT_DICE_MESSAGE_INDICES = new RegExp(
 /** Replaces every `{{…}}` formula block with a same-length, space-free stand-in, preserving offsets. */
 function maskFormulaBlocks(content: string): string {
 	// Global, but only ever used through `replace`, which resets `lastIndex` itself.
-	return content.replace(FORMULA_BLOCK_MASK, maskRun);
+	return content.replace(FORMULA_BLOCK, maskRun);
 }
-const FORMULA_BLOCK_MASK = new RegExp(FORMULA_BLOCK_SOURCE, "g");
 /** Same-length stand-in, so a match found on a masked copy maps 1:1 onto the original. */
 const maskRun = (block: string) => "0".repeat(block.length);
 
@@ -90,7 +87,6 @@ export const DICE_COMPILED_PATTERNS = {
 	COMPARATOR_SIMPLE: /(([><=]|!=)+)(.+)/,
 	DICE_EXPRESSION: /\{exp( ?\|\| ?(?<default>\d+))?\}/gi,
 	/** Matches dice notation (e.g. `1d6`, `d20`, `2d10`) within a larger expression. Used for search-and-replace inside `{{...}}` formula blocks. */
-	DICE_IN_FORMULA: /\b\d*d\d+\b/gi,
 	DOUBLE_TARGET: /^\{2}(?<dice>.*?)\{{2}(?<comments>(?:^|\s)# ?(.*))?$/,
 	/** Two comparators on the SAME dice (e.g. `1d20>15>20`); also works in shared dice. */
 	OPPOSITION:
@@ -106,39 +102,17 @@ export const DICE_COMPILED_PATTERNS = {
 
 export const PARSE_RESULT_PATTERNS = {
 	allSharedSymbols: /[✓✕◈※]/,
-	beforeArrow: /^(?:※\s|◈\s[^—]+—\s)?/,
 	commentBracket: /\[([^\]]+)\]/,
-	/** Tail of a segment the engine judged: `20<=65` → total, sign, compared value. */
-	comparedTail:
-		/^(?<total>-?\d+(?:\.\d+)?)(?<sign>[<>=!]=|[<>=])(?<value>-?\d+(?:\.\d+)?)$/,
-	/**
-	 * A comparator closing a displayed dice (`1d100<=65`, `[1d6]+2>5`). The lookbehind mirrors
-	 * the core's `SIGN_REGEX` so an exploding-success notation (`2d6!>>4`) is never amputated.
-	 */
-	compareSuffix: /(?<![!<>])([<>=!]=|[<>=])-?\d+(?:\.\d+)?(?=:|$)/g,
-	diceResultPattern: /(?<entry>\S+) ⟶ (?<calc>.*) =/,
-	dynamicDice: /(\d+d\([^)]+\))/,
 	extractInfo: /%%(.*)%%/,
-	formulaDiceSymbols: /^[✕✓]/,
-	mathsSigns: /[<>]=?|!?==|[+\-*/]/,
 	naturalDice: /\[(\d+)\]/gi,
-	parenExpression: /\(([^)]+)\)/,
-	resultEquals: / = (\S+)/g,
-	sharedStartSymbol: /^([※◈])\s*/,
-	/** A `__comment__ — ` header the engine embeds at the start of a shared roll's main line. */
-	sharedCommentHeader: /^__.+?__\s*—\s*/,
-	sharedSymbol: /^([※◈])/,
-	successSymbol: /^◈\s+\*\*/,
-	/** A line's trailing italic span as `comment` (`undefined` if none), plus whatever precedes it as `prefix`.
-	 * Callers must rule out dice-result lines (which can contain `**bold**`) themselves. */
-	trailingComment: /^(?<prefix>.*?)(?:\*(?<comment>.*)\*)?$/,
 } as const;
 
 export const CHARACTER_DETECTION = / @([\p{L}\p{M}._-]+)/u;
 export const MENTION_ID_DETECTION = /<[@#]&?(\d+)>>?/;
 export const COMPILED_COMMENTS = /^(_ _|\s+)?(?<comment>\*.*?\*)$/gm;
-/** The `*<@id>*` (or `<@id>*`/`*<@id>`) mention embedded in a rendered roll-result message. */
-export const ROLL_MENTION_PATTERN = /\*<?@(?<id>\d+)>?\*/;
+/** The roll author in a rendered roll-result message: the first mention, or the profile link on the character name. */
+export const ROLL_MENTION_PATTERN =
+	/(?:<@!?|\]\(<?https:\/\/discord\.com\/users\/)(?<id>\d+)/;
 /** A Discord message link, as produced by `createUrl()` (`https://discord.com/channels/g/c/m`). */
 export const MESSAGE_LINK_PATTERN =
 	/https:\/\/discord\.com\/channels\/(?<guildId>\d+)\/(?<channelId>\d+)\/(?<messageId>\d+)/;

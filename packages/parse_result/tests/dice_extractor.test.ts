@@ -1,4 +1,4 @@
-import { REMOVER_PATTERN } from "@dicelette/core";
+import { FORMULA_BLOCK, REMOVER_PATTERN } from "@dicelette/core";
 import { DICE_COMPILED_PATTERNS } from "@dicelette/utils";
 import { describe, expect, it } from "vitest";
 import type { DiceData } from "../../types";
@@ -8,7 +8,6 @@ import {
 	applyCustomFormula,
 	applySemiDirectCustomFormula,
 	extractDiceData,
-	FORMULA_BLOCK_PATTERN,
 	getRoll,
 	hasValidDice,
 	isRolling,
@@ -481,7 +480,7 @@ describe("dice_extractor", () => {
 		it("getRoll: formula whose {cs} block ends the formula stays rollable", () => {
 			const dice = applyCustomFormula("1d100<=[100]", "$<=85?$:85{cs:<=5+($-85)}");
 			expect(dice).toBe("1d100<={{(100)<=85?(100):85{cs:<=5+((100)-85)}}}");
-			expect(dice.replace(FORMULA_BLOCK_PATTERN, "0")).toBe("1d100<=0");
+			expect(dice.replace(FORMULA_BLOCK, "0")).toBe("1d100<=0");
 			const result = getRoll(dice);
 			expect(result?.compare).toEqual({ sign: "<=", value: 85 });
 		});
@@ -489,12 +488,13 @@ describe("dice_extractor", () => {
 		it("getRoll: formula with {cs} in false branch keeps plain threshold", () => {
 			// formula: $>=85?69{cs:<=5+($-85)}:$  — stat=50, condition false
 			const dice = applyCustomFormula("1d100<=[50]", "$>=85?69{cs:<=5+($-85)}:$");
-			// {{(50)>=85?69{cs:<=5+((50)-85)}:(50)}} → 50{cs:<=-30} → 1d100<=50
+			// {{(50)>=85?69{cs:<=5+((50)-85)}:(50)}} → 50: the {cs} of the untaken branch is dropped
 			const result = getRoll(dice);
 			expect(result).toBeDefined();
 			expect(result!.compare).toBeDefined();
 			expect(result!.compare!.sign).toBe("<=");
 			expect(result!.compare!.value).toBe(50);
+			expect(result!.dice).not.toContain("cs:");
 		});
 	});
 });

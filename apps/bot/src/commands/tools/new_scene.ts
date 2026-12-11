@@ -1,6 +1,7 @@
 import type { EClient } from "@dicelette/client";
 import { getInteractionContext as getLangAndConfig } from "@dicelette/helpers";
 import { t } from "@dicelette/localization";
+import { DEFAULT_DELETE_AFTER } from "@dicelette/types";
 import * as Djs from "discord.js";
 import { deleteAfter, setTags } from "messages";
 import moment from "moment";
@@ -119,7 +120,8 @@ export default {
 			const msgReply = await interaction.botReply({
 				content: ul("scene.interaction", { scene: threadMention }),
 			});
-			const time = client.settings.get(interaction.guild.id, "deleteAfter") ?? 180000;
+			const time =
+				client.settings.get(interaction.guild.id, "deleteAfter") ?? DEFAULT_DELETE_AFTER;
 			await deleteAfter(msgReply, time);
 			const rollID = allCommands.findKey((command) => command.name === "roll");
 			const msgToEdit = await newThread.send("_ _");

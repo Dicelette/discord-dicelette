@@ -1,3 +1,4 @@
+import { Locale } from "discord-api-types/v10";
 import type { Channel } from "./types";
 
 function getChannelMap(channels: readonly Channel[]) {
@@ -59,4 +60,9 @@ export function formatDuration(seconds: number) {
 	const hours = Math.floor(minutes / 60);
 	const remainingMinutes = minutes % 60;
 	return remainingMinutes ? `${hours}h ${remainingMinutes}min` : `${hours}h`;
+}
+
+/** Maps the web UI locale to the Discord `Locale` the bot's translations expect. */
+export function toDiscordLocale(locale: "en" | "fr"): Locale {
+	return locale === "en" ? Locale.EnglishUS : Locale.French;
 }

@@ -1,4 +1,9 @@
-import type { ComparedValue, CustomCritical, Resultat } from "@dicelette/core";
+import type {
+	ComparedValue,
+	CustomCritical,
+	Resultat,
+	StatVariables,
+} from "@dicelette/core";
 import type * as Djs from "discord.js";
 
 export interface DiceExtractionResult {
@@ -35,4 +40,5 @@ export type RollOptions = {
 	statsPerSegment?: string[];
 	/** Optional comment to attach to the result without going through the dice string */
 	comment?: string;
+	variables?: StatVariables;
 };

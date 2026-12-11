@@ -182,7 +182,7 @@ const TemplateForm: FC<TemplateFormProps> = ({
 	formId,
 	activeTab,
 }) => {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	// Single media-query call: all button children read this via CompactContext.
 	const theme = useTheme();
 	const isNarrow = useMediaQuery(theme.breakpoints.down("xl"));
@@ -199,12 +199,12 @@ const TemplateForm: FC<TemplateFormProps> = ({
 			try {
 				await onSave(dataFormToTemplate(values));
 			} catch (error) {
-				onError(errorCode(error, t));
+				onError(errorCode(error, t, locale));
 			} finally {
 				setSubmitting(false);
 			}
 		},
-		[onSave, onError, t]
+		[onSave, onError, t, locale]
 	);
 
 	return (

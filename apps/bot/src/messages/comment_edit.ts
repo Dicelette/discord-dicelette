@@ -1,14 +1,11 @@
 import type { EClient } from "@dicelette/client";
+import { getUserSettings } from "@dicelette/helpers";
 import { replaceRollComment } from "@dicelette/parse_result";
 import type { DiscordTextChannel, Translation } from "@dicelette/types";
 import { COMMENT_EDIT_PREFIX } from "@dicelette/types";
-import {
-	createRegexFromText,
-	MESSAGE_LINK_PATTERN,
-	ROLL_MENTION_PATTERN,
-	regexTest,
-} from "@dicelette/utils";
+import { createRegexFromText, MESSAGE_LINK_PATTERN, regexTest } from "@dicelette/utils";
 import * as Djs from "discord.js";
+import { getAuthor } from "./criticalcount";
 import { embedError } from "./embeds";
 
 const COPY_WARNING_COOLDOWN_MS = 90 * 24 * 60 * 60 * 1000;
@@ -83,7 +80,13 @@ async function syncThreadCopy(
 			if (channel?.isTextBased()) {
 				const copy = await channel.messages.fetch(link.messageId);
 				const copyText = getRollMessageText(copy);
-				const copyUpdated = copyText && replaceRollComment(copyText, newComment);
+				const copyUpdated =
+					copyText &&
+					replaceRollComment(
+						copyText,
+						newComment,
+						client.settings.get(guild.id, "rollDisplay")
+					);
 				if (copyUpdated) {
 					await applyCommentEdit(copy, copyUpdated);
 					copySynced = true;
@@ -116,10 +119,11 @@ export async function handleCommentEditReply(
 	if (!message.reference?.messageId) return false;
 
 	const trimmed = message.content.trimStart();
-	const prefix = client.userSettings.get(
-		message.guild?.id ?? "",
+	const prefix = getUserSettings(
+		client,
+		message.guild?.id,
 		message.author.id
-	)?.prefixEditComment;
+	).prefixEditComment;
 	//3 cas :
 	// - undefined (=> on retourne sur COMMENT_EDIT_PREFIX)
 	// - regex (commence et termine par /)
@@ -150,7 +154,10 @@ export async function handleCommentEditReply(
 	const originalText = getRollMessageText(original);
 	if (!originalText) return false;
 
-	const rollAuthorId = ROLL_MENTION_PATTERN.exec(originalText)?.groups?.id;
+	const display = message.guild
+		? client.settings.get(message.guild.id, "rollDisplay")
+		: undefined;
+	const rollAuthorId = getAuthor(original, display, originalText);
 	if (!rollAuthorId) return false;
 
 	if (rollAuthorId !== message.author.id) {
@@ -161,7 +168,7 @@ export async function handleCommentEditReply(
 		return true;
 	}
 
-	const updated = replaceRollComment(originalText, newComment);
+	const updated = replaceRollComment(originalText, newComment, display);
 	if (!updated) return true;
 
 	await applyCommentEdit(original, updated);

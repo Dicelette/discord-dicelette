@@ -1,3 +1,4 @@
+export { default as AccountPage } from "./AccountPage/AccountPage";
 export { default as AppLayout } from "./AppLayout";
 export { default as CharDetailPage } from "./CharPage/CharDetails";
 export { default as CharPage } from "./CharPage/CharPage";

@@ -12,6 +12,7 @@ export {
 	getUserOptionsBySection,
 	parseUserOption,
 	SLASH_USER_OPTION_KEYS,
+	storeAt,
 	storeUserOption,
 	USER_OPTION_KEYS,
 } from "./usage";

@@ -118,6 +118,11 @@ export async function getPublicKarmaEntry(
 	} satisfies ApiKarmaEntry;
 }
 
+function publicGuildInfo(guildId: string, botGuilds: DashboardDeps["botGuilds"]) {
+	const guild = botGuilds.get(guildId);
+	return guild ? { name: guild.name, icon: guild.icon } : null;
+}
+
 export function createKarmaRouter(deps: DashboardDeps) {
 	const { criticalCount, botGuilds, settings } = deps;
 	const router = Router({ mergeParams: true });
@@ -162,7 +167,7 @@ export function createKarmaRouter(deps: DashboardDeps) {
 	router.get("/public", async (req: Request, res: Response) => {
 		const guildId = req.params.guildId as string;
 		const users = await getPublicLeaderboardUsers(guildId, deps);
-		sendNoStoreJson(res, { users });
+		sendNoStoreJson(res, { users, guild: publicGuildInfo(guildId, botGuilds) });
 	});
 
 	// GET /:guildId/karma/public/:userId — public, read-only karma for a single
@@ -181,7 +186,7 @@ export function createKarmaRouter(deps: DashboardDeps) {
 			return;
 		}
 
-		sendNoStoreJson(res, entry);
+		sendNoStoreJson(res, { ...entry, guild: publicGuildInfo(guildId, botGuilds) });
 	});
 
 	// POST /:guildId/karma/reset — resets the current user's own karma.

@@ -2,6 +2,9 @@ import type { Critical, CustomCritical, SortOrder } from "@dicelette/core";
 import type * as Djs from "discord.js";
 import type { UserOptionValues } from "./userOptions";
 
+/** Delay before roll results are deleted when `deleteAfter` is unset (ms); `0` keeps them. */
+export const DEFAULT_DELETE_AFTER = 180000;
+
 export interface GuildData {
 	lang?: Djs.Locale;
 	/** Channel ID for sheet-edit logs. */
@@ -10,6 +13,8 @@ export interface GuildData {
 	rollChannel?: string;
 	/** Disables thread creation for rolls (also disables the roll channel and auto-deletion). */
 	disableThread?: boolean;
+	/** Keeps the message of a lone roll and replies to it, instead of deleting it (Rollem-like); the mention is left out. */
+	keepInput?: boolean;
 	/** `true` hides gmroll results (sent by DM instead); a string sends them to that channel/thread ID instead. */
 	hiddenRoll?: boolean | string;
 	/** Default channel for character sheets. */
@@ -49,8 +54,36 @@ export interface GuildData {
 	sortOrder?: SortOrder;
 	/** Role IDs granted dashboard admin access (Administrator still works too). Dashboard-only, no effect on the bot. */
 	dashboardAccess?: string[];
+	/** How roll results are displayed. */
+	rollDisplay?: RollDisplay;
 	/** Server-wide mathjs formula for the `[expr]` roll syntax (`$` = bracket content); takes priority over the per-user formula. */
 	customFormula?: string;
+}
+
+export type VerdictLabel = "success" | "failure" | "criticalSuccess" | "criticalFailure";
+
+export interface RollDisplay {
+	/** Hides the dice notation (`1d20+3`). */
+	hideNotation?: boolean;
+	/** Hides the rolled dice (`[4]+3`). */
+	hideDetails?: boolean;
+	/** Hides the comparison next to the user (`(⩾ 10)`). */
+	hideHeaderCompare?: boolean;
+	/** Leaves the player mention out when the bot replies to the roller (input kept, or slash command). */
+	hideReplyMention?: boolean;
+	/** Replaces the verdict words. */
+	labels?: Partial<Record<VerdictLabel, string>>;
+	/** Uses `template` instead of the simple options; the template is kept when turned off. */
+	advanced?: boolean;
+	/** Advanced template of the whole message, with raw values (markdown is written in the template),
+	 * overriding every option but `labels`. Lines with roll placeholders (`{{verdict}}`, `{{notation}}`,
+	 * `{{details}}`, `{{total}}`) repeat for each result; header placeholders: `{{name}}`, `{{character}}`,
+	 * `{{player}}`, `{{compare}}`, `{{time}}`, `{{stat}}`, `{{comment}}`. */
+	template?: string;
+	/** Who is named in the header: character and mention (default), character only, or mention only. */
+	player?: "both" | "character" | "mention";
+	/** Comment on its own line under the player (default) or on the same line. */
+	commentPosition?: "line" | "inline";
 }
 
 export interface TemplateResult {
@@ -161,4 +194,13 @@ export type UserSettingsData = {
 
 export type UserPreferences = {
 	favoris?: string[];
-};
+	/** Roll display outside servers with the bot (account install, DMs). */
+	rollDisplay?: RollDisplay;
+} & AccountSettings;
+
+/** Account settings: options are defaults everywhere, the rest applies only outside servers. */
+export type AccountSettings = {
+	sortOrder?: SortOrder;
+	snippets?: Snippets;
+	attributes?: Record<string, number | string>;
+} & Partial<UserOptionValues>;

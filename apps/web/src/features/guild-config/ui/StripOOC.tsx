@@ -14,7 +14,6 @@ import {
 	getChannelPathById,
 	millisecondsToSeconds,
 	NumberField,
-	SectionTitle,
 	secondsToMilliseconds,
 	useI18n,
 } from "@shared";
@@ -76,7 +75,6 @@ function StripOOC({ control, channels, textChannels }: Props) {
 
 	return (
 		<>
-			<SectionTitle>{t("config.stripOOC.title")}</SectionTitle>
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 				<FormControlLabel
 					control={
@@ -231,7 +229,7 @@ function StripOOC({ control, channels, textChannels }: Props) {
 								value={field.value}
 								channels={textChannels}
 								allChannels={channels}
-								onChange={(v) => field.onChange(v || undefined)}
+								onChange={(v) => field.onChange(v ?? "")}
 							/>
 						)}
 					/>
@@ -243,7 +241,7 @@ function StripOOC({ control, channels, textChannels }: Props) {
 								control={
 									<Switch
 										checked={!!field.value}
-										onChange={(e) => field.onChange(e.target.checked || undefined)}
+										onChange={(e) => field.onChange(e.target.checked)}
 									/>
 								}
 								label={t("config.fields.stripOocThreadMode")}

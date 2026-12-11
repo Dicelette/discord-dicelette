@@ -1,4 +1,4 @@
-import type { ApiGuildData } from "@dicelette/types";
+import { type ApiGuildData, DEFAULT_DELETE_AFTER } from "@dicelette/types";
 import { Box, FormControlLabel, Switch } from "@mui/material";
 import {
 	type Channel,
@@ -11,7 +11,7 @@ import {
 	useI18n,
 } from "@shared";
 import { memo } from "react";
-import { type Control, Controller, useWatch } from "react-hook-form";
+import { type Control, Controller, useController, useWatch } from "react-hook-form";
 
 const deleteBoxSx = { mt: 3 } as const;
 
@@ -24,6 +24,7 @@ interface Props {
 function Results({ control, textChannels, allChannels }: Props) {
 	const { t } = useI18n();
 	const disableThread = useWatch({ control, name: "disableThread" });
+	const { field: rollChannel } = useController({ control, name: "rollChannel" });
 
 	const savingActive = !disableThread;
 
@@ -39,7 +40,10 @@ function Results({ control, textChannels, allChannels }: Props) {
 							control={
 								<Switch
 									checked={!!field.value}
-									onChange={(e) => field.onChange(e.target.checked || false)}
+									onChange={(e) => {
+										field.onChange(e.target.checked);
+										if (e.target.checked) rollChannel.onChange("");
+									}}
 								/>
 							}
 							label={t("config.fields.disableThread")}
@@ -47,17 +51,27 @@ function Results({ control, textChannels, allChannels }: Props) {
 					)}
 				/>
 
+				<ChannelSelect
+					label={t("config.fields.rollChannel")}
+					value={rollChannel.value}
+					channels={textChannels}
+					allChannels={allChannels}
+					disabled={!!disableThread}
+					onChange={(v) => rollChannel.onChange(v ?? "")}
+				/>
+
 				<Controller
-					name="rollChannel"
+					name="keepInput"
 					control={control}
 					render={({ field }) => (
-						<ChannelSelect
-							label={t("config.fields.rollChannel")}
-							value={field.value}
-							channels={textChannels}
-							allChannels={allChannels}
-							disabled={!!disableThread}
-							onChange={(v) => field.onChange(v || undefined)}
+						<FormControlLabel
+							control={
+								<Switch
+									checked={!!field.value}
+									onChange={(e) => field.onChange(e.target.checked)}
+								/>
+							}
+							label={t("config.fields.keepInput")}
 						/>
 					)}
 				/>
@@ -102,7 +116,9 @@ function Results({ control, textChannels, allChannels }: Props) {
 					name="deleteAfter"
 					control={control}
 					render={({ field }) => {
-						const secondsValue = millisecondsToSeconds(field.value);
+						const secondsValue = millisecondsToSeconds(
+							field.value ?? DEFAULT_DELETE_AFTER
+						);
 
 						return (
 							<NumberField
@@ -112,9 +128,13 @@ function Results({ control, textChannels, allChannels }: Props) {
 								min={0}
 								max={3600}
 								disabled={!savingActive}
-								helperText={t("config.fields.deleteAfterHelper", {
-									duration: formatDuration(secondsValue),
-								})}
+								helperText={
+									secondsValue
+										? t("config.fields.deleteAfterHelper", {
+												duration: formatDuration(secondsValue),
+											})
+										: t("config.fields.deleteAfterDisabled")
+								}
 								onValueChange={(value) => {
 									field.onChange(secondsToMilliseconds(value));
 								}}

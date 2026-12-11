@@ -1,11 +1,15 @@
 import {
 	type ComparedValue,
 	type CustomCritical,
+	createStatVariables,
 	DiceTypeError,
 	generateStatsDice,
+	generateStatsVariables,
+	inlineStatVariables,
 	isNumber,
 	MIN_THRESHOLD_MATCH,
 	type SortOrder,
+	type StatVariables,
 } from "@dicelette/core";
 import type { CustomCriticalRoll, Translation } from "@dicelette/types";
 import {
@@ -48,6 +52,23 @@ export function parseCustomCritical(
 	};
 }
 
+/** Resolves stats in a critical/opposition value as library variables when stats are known. */
+function withStats(
+	value: string,
+	statistics?: Record<string, number>,
+	dollarValue?: string
+): { value: string; variables?: StatVariables } {
+	if (!statistics || Object.keys(statistics).length === 0)
+		return {
+			value: generateStatsDice(value, statistics, MIN_THRESHOLD_MATCH, dollarValue),
+		};
+	const variables = createStatVariables(statistics);
+	return {
+		value: generateStatsVariables(value, variables, MIN_THRESHOLD_MATCH, dollarValue),
+		variables,
+	};
+}
+
 export function parseOpposition(
 	opposition: string,
 	diceComparator: string,
@@ -55,19 +76,26 @@ export function parseOpposition(
 	dollarValue?: string,
 	sort?: SortOrder
 ): ComparedValue | undefined {
-	const replaced = generateStatsDice(
+	const { value: replaced, variables } = withStats(
 		opposition,
 		userStatistique,
-		MIN_THRESHOLD_MATCH,
 		dollarValue
 	);
 	const signRegex = /(?<sign>[><=!]+)(?<comparator>(.+))/;
 	const match = signRegex.exec(replaced);
-	const comparator = match?.groups?.comparator || replaced;
+	const comparator = inlineStatVariables(
+		match?.groups?.comparator || replaced,
+		variables
+	);
 	const comp = signRegex.exec(diceComparator);
 	let sign = match?.groups?.sign || comp?.groups?.sign;
 	if (!sign || !comparator) return;
-	const rolledValue = getRoll(comparator, undefined, sort);
+	const rolledValue = getRoll(
+		match?.groups?.comparator || replaced,
+		undefined,
+		sort,
+		variables
+	);
 	if (sign === "=") sign = "==";
 	if (rolledValue?.total !== undefined) {
 		return {
@@ -87,8 +115,12 @@ export function parseOpposition(
 	};
 }
 
-function rollOneCustomCritical(critical: CustomCritical, sort?: SortOrder) {
-	const rolledValue = getRoll(critical.value, undefined, sort);
+function rollOneCustomCritical(
+	critical: CustomCritical,
+	sort?: SortOrder,
+	variables?: StatVariables
+) {
+	const rolledValue = getRoll(critical.value, undefined, sort, variables);
 	if (rolledValue?.total !== undefined)
 		return {
 			affectSkill: critical.affectSkill,
@@ -104,7 +136,7 @@ function rollOneCustomCritical(critical: CustomCritical, sort?: SortOrder) {
 		affectSkill: critical.affectSkill,
 		onNaturalDice: critical.onNaturalDice,
 		sign: critical.sign,
-		value: evaluate(critical.value).toString(),
+		value: evaluate(inlineStatVariables(critical.value, variables)).toString(),
 	};
 }
 
@@ -117,14 +149,13 @@ export function rollCustomCritical(
 	if (!custom) return undefined;
 	const customCritical: Record<string, CustomCriticalRoll> = {};
 	for (const [name, value] of Object.entries(custom)) {
-		value.value = generateStatsDice(
-			value.value,
-			statistics,
-			MIN_THRESHOLD_MATCH,
-			statValue?.toString()
+		const resolved = withStats(value.value, statistics, statValue?.toString());
+		if (inlineStatVariables(resolved.value, resolved.variables).includes("$")) continue;
+		customCritical[name] = rollOneCustomCritical(
+			{ ...value, value: resolved.value },
+			sort,
+			resolved.variables
 		);
-		if (value.value.includes("$")) continue;
-		customCritical[name] = rollOneCustomCritical(value, sort);
 	}
 	return customCritical;
 }
@@ -140,7 +171,7 @@ export function mergeCustomCriticals(
 }
 
 /** Filters custom criticals that affect skills: kept as-is if their value has no `$` and no `dollarsValue` is
- * given, otherwise substituted via `generateStatsDice` and rolled. */
+ * given, otherwise resolved with the stats and rolled. */
 export function skillCustomCritical(
 	customCritical?: Record<string, CustomCritical>,
 	statistics?: Record<string, number>,
@@ -153,13 +184,12 @@ export function skillCustomCritical(
 		if (!value.affectSkill) continue;
 		if (!dollarsValue && !value.value.includes("$")) customCriticalFiltered[name] = value;
 		else if (dollarsValue && value.value.includes("$")) {
-			value.value = generateStatsDice(
-				value.value,
-				statistics,
-				MIN_THRESHOLD_MATCH,
-				dollarsValue.toString()
+			const resolved = withStats(value.value, statistics, dollarsValue.toString());
+			customCriticalFiltered[name] = rollOneCustomCritical(
+				{ ...value, value: resolved.value },
+				sort,
+				resolved.variables
 			);
-			customCriticalFiltered[name] = rollOneCustomCritical(value, sort);
 		}
 	}
 	if (Object.keys(customCriticalFiltered).length === 0) return undefined;

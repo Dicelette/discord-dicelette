@@ -1,6 +1,7 @@
 import { reverseLookup } from "./src/reverse_lookup";
 import { resources } from "./src/types";
 
+export type { DocsResources } from "./src/docs";
 export * from "./src/flattenJson";
 export { findln } from "./src/reverse_lookup";
 export * from "./src/translate";

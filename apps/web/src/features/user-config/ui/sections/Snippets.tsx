@@ -1,13 +1,5 @@
-import { Add, FileDownload, FileUpload } from "@mui/icons-material";
-import {
-	Alert,
-	Box,
-	Button,
-	CircularProgress,
-	TextField,
-	Tooltip,
-	Typography,
-} from "@mui/material";
+import { FileDownload, FileUpload } from "@mui/icons-material";
+import { Alert, Box, Button, TextField, Tooltip, Typography } from "@mui/material";
 import { useI18n } from "@shared";
 import { memo, useMemo } from "react";
 import { List, type RowComponentProps } from "react-window";
@@ -15,7 +7,8 @@ import type { SnippetsState } from "../..";
 import { useShake } from "../../hooks";
 import { exportJson } from "../../utils.ts";
 import { FormAccordion, SnippetRow } from "../atoms";
-import { useAutoScrollToNewItem, useListStyle, useSaveSuccessToast } from "./hooks";
+import AddEntryButton from "./AddEntryButton.tsx";
+import { useAutoScrollToNewItem, useListStyle } from "./hooks";
 import {
 	actionsBoxSx,
 	addRowBoxSx,
@@ -81,8 +74,6 @@ function Snippets({ state }: Props) {
 		addError,
 		error,
 		warning,
-		success,
-		saving,
 		importRef,
 		setNewName,
 		setNewValue,
@@ -93,7 +84,6 @@ function Snippets({ state }: Props) {
 		onValueChange,
 		onDelete,
 		onAdd,
-		onSave,
 		onImportChange,
 	} = state;
 
@@ -107,7 +97,6 @@ function Snippets({ state }: Props) {
 	);
 
 	const listStyle = useListStyle(entries.length);
-	useSaveSuccessToast(success);
 
 	const listRef = useAutoScrollToNewItem(entries.length);
 
@@ -173,14 +162,11 @@ function Snippets({ state }: Props) {
 					slotProps={codeInputSlotProps}
 					onKeyDown={(e) => e.key === "Enter" && onAdd()}
 				/>
-				<Button
-					variant="outlined"
-					startIcon={adding ? <CircularProgress size={16} /> : <Add />}
+				<AddEntryButton
+					adding={adding}
+					disabled={!newName.trim() || !newValue.trim()}
 					onClick={onAdd}
-					disabled={adding || !newName.trim() || !newValue.trim()}
-				>
-					{t("common.add")}
-				</Button>
+				/>
 			</Box>
 			{addError && (
 				<Alert
@@ -202,14 +188,6 @@ function Snippets({ state }: Props) {
 				</Alert>
 			)}
 			<Box sx={actionsBoxSx}>
-				<Button
-					variant="contained"
-					onClick={onSave}
-					disabled={saving}
-					startIcon={saving ? <CircularProgress size={16} /> : undefined}
-				>
-					{saving ? t("common.saving") : t("common.save")}
-				</Button>
 				<Tooltip title={t("userConfig.exportTooltip")}>
 					<span>
 						<Button

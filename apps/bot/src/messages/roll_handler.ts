@@ -1,8 +1,13 @@
 import type { EClient } from "@dicelette/client";
 import type { ComparedValue, Critical, CustomCritical, Resultat } from "@dicelette/core";
 import { ResultAsText } from "@dicelette/parse_result";
-import type { DiscordTextChannel, Settings, Translation } from "@dicelette/types";
-import { COMPILED_COMMENTS, logger } from "@dicelette/utils";
+import {
+	DEFAULT_DELETE_AFTER,
+	type DiscordTextChannel,
+	type Settings,
+	type Translation,
+} from "@dicelette/types";
+import { COMPILED_COMMENTS, logger, ROLL_MENTION_PATTERN } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import { deleteAfter, findMessageBefore, sendLogs, threadToSend } from "messages";
 import { createCacheKey } from "../commands";
@@ -96,9 +101,14 @@ export async function handleRollResult(
 		statsPerSegment,
 	} = opts;
 
+	const author = user ?? (source instanceof Djs.Message ? source.author : source.user);
+	// A server with the bot always uses its own display; the player's applies elsewhere (account install, DMs).
+	const rollDisplay = source.guild
+		? client.settings.get(source.guild.id, "rollDisplay")
+		: client.userPreferences.get(author.id)?.rollDisplay;
 	const resultAsText = new ResultAsText(
 		result,
-		{ lang },
+		{ lang, config: { rollDisplay } },
 		serverCritical,
 		charName,
 		typeof infoRoll === "string"
@@ -108,7 +118,7 @@ export async function handleRollResult(
 		opposition,
 		statsPerSegment
 	);
-	const author = user ?? (source instanceof Djs.Message ? source.author : source.user);
+	resultAsText.requireAuthor = !!source.guild;
 
 	const enableCache = source.guild
 		? client.settings.get(source.guild.id, "pity")
@@ -208,7 +218,8 @@ export async function handleRollResult(
 
 	const msgWithContext = resultAsText.onMessageSend(context, author.id);
 	const linkToLogs = client.settings.get(guild.id, "linkToLogs");
-	const deleteTimer = client.settings.get(guild.id, "deleteAfter") ?? 180000;
+	const deleteTimer =
+		client.settings.get(guild.id, "deleteAfter") ?? DEFAULT_DELETE_AFTER;
 
 	// Reply to user first, then find thread in background
 	const reply = await replyToSource(
@@ -236,7 +247,10 @@ export async function handleRollResult(
 		linkToLogs
 			? (async () => {
 					const idMessage = msgToEdit.url;
-					const contentWithUrl = resultAsText.onMessageSend(idMessage, author.id);
+					const contentWithUrl = resultAsText.onMessageSend(
+						idMessage,
+						shownAuthor(source, author.id, deleteInput, resultAsText)
+					);
 					if (source instanceof Djs.CommandInteraction) {
 						await source.editReply({
 							allowedMentions: { repliedUser: true },
@@ -259,6 +273,23 @@ export async function handleRollResult(
 	return reply;
 }
 
+/** Author mentioned in a direct reply: left out when the display allows it and the reply already shows them,
+ * unless the text mentions someone else, who would then be read as the author. */
+function shownAuthor(
+	source: Djs.Message | Djs.CommandInteraction,
+	authorId: string,
+	deleteInput: boolean,
+	resultAsText: ResultAsText
+) {
+	const replied =
+		source instanceof Djs.Message ? !deleteInput && source.author.id : source.user.id;
+	const hide =
+		resultAsText.rollDisplay?.hideReplyMention &&
+		replied === authorId &&
+		!ROLL_MENTION_PATTERN.test(resultAsText.onMessageSend());
+	return hide ? undefined : authorId;
+}
+
 /** Sends the rendered roll result to the source (Message or CommandInteraction): components-v2 for 2-4k chars,
  * a file attachment + summary line above 4k, ephemeral if `hideResult`, or a new message if `deleteInput`. */
 async function replyToSource(
@@ -279,7 +310,10 @@ async function replyToSource(
 			settings
 		);
 	}
-	const content: string | undefined = resultAsText.onMessageSend(idMessage, authorId);
+	const content: string | undefined = resultAsText.onMessageSend(
+		idMessage,
+		shownAuthor(source, authorId, deleteInput, resultAsText)
+	);
 	const replyOptions: Djs.MessageCreateOptions = {
 		allowedMentions: { repliedUser: true },
 		content,
