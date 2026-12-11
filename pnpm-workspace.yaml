@@ -28,4 +28,3 @@ overrides:
   vite@>=8.0.0 <=8.0.15: ^8.0.16
   ws@>=8.0.0 <8.21.0: ^8.21.0
   better-sqlite3: ^13.2.0
-  '@dicelette/core': link:../core
