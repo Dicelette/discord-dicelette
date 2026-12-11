@@ -244,12 +244,7 @@ export async function calculate(
 		if (isNumber(formulaWithStats))
 			totalFormula = `${statInfo.value}${sign}${formulaWithStats}`;
 	} else {
-		const withStats = rollWithStats(
-			formula,
-			sortResult,
-			interaction.guild ? attributes : undefined,
-			statsNames
-		);
+		const withStats = rollWithStats(formula, sortResult, attributes, statsNames);
 		formula = withStats.formula;
 		const isRoll = withStats.roll;
 		if (isRoll?.total != null) {
