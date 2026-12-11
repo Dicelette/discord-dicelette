@@ -7,6 +7,7 @@ import {
 	InvalidCsvContent,
 	InvalidURL,
 	logger,
+	NAME_MENTION_PATTERN,
 } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import Papa from "papaparse";
@@ -170,6 +171,12 @@ async function step(
 				errors.push(msg);
 			}
 			logger.warn(`Missing character name for ${user}`);
+			continue;
+		}
+		if (charName && NAME_MENTION_PATTERN.test(charName)) {
+			const msg = ul("error.charNameMention", { charName });
+			if (interaction) await interaction.botReply({ content: msg });
+			errors.push(msg);
 			continue;
 		}
 		//prevent duplicate with verify the charName

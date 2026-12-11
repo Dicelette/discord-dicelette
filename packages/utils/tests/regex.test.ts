@@ -4,6 +4,7 @@ import {
 	cleanAvatarUrl,
 	DICE_COMPILED_PATTERNS,
 	DICE_PATTERNS,
+	NAME_MENTION_PATTERN,
 	QUERY_URL_PATTERNS,
 	stripBareComment,
 	verifyAvatarUrl,
@@ -212,5 +213,23 @@ describe("bareComment / stripBareComment", () => {
 	it("returns undefined when there is nothing after the dice", () => {
 		expect(bareComment("1d20+5")).toBeUndefined();
 		expect(stripBareComment("1d20+5")).toBe("1d20+5");
+	});
+});
+
+describe("NAME_MENTION_PATTERN", () => {
+	it("detects mentions and profile links", () => {
+		for (const name of [
+			"<@123>",
+			"Bob (<@!123>)",
+			"<@&45>",
+			"<#67>",
+			"[x](https://discord.com/users/1)",
+		])
+			expect(NAME_MENTION_PATTERN.test(name)).toBe(true);
+	});
+
+	it("allows plain names", () => {
+		for (const name of ["Aria", "Bob (le grand)", "Zed [x]", "@Bob", "<3"])
+			expect(NAME_MENTION_PATTERN.test(name)).toBe(false);
 	});
 });
