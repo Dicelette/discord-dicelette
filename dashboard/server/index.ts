@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { important, logger } from "@dicelette/utils";
 import cors from "cors";
 import type { NextFunction, Request, Response } from "express";
@@ -163,10 +163,9 @@ export function startDashboardServer(deps: DashboardDeps): void {
 	app.use("/api/guilds", createGuildRouter(deps));
 
 	if (process.env.NODE_ENV === "production") {
-		const distPath = fileURLToPath(new URL("../../../apps/web/dist", import.meta.url));
-		const indexHtmlPath = fileURLToPath(
-			new URL("../../../apps/web/dist/index.html", import.meta.url)
-		);
+		// From the cwd so it works both from `dist/` and from sources (tsx).
+		const distPath = path.resolve(process.cwd(), "apps/web/dist");
+		const indexHtmlPath = path.join(distPath, "index.html");
 		// `index: false`: `/` goes through the page handler for its meta tags.
 		app.use(express.static(distPath, { index: false }));
 
