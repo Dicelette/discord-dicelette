@@ -1,6 +1,7 @@
 /* Dynamic Open Graph / Twitter Card metadata for shareable public links. */
 
 import { readFileSync } from "node:fs";
+import { LINKS } from "@dicelette/types";
 import type { NextFunction, Request, Response } from "express";
 import { getPublicCharacterList } from "./guilds/characters";
 import { getPublicKarmaEntry, getPublicLeaderboardUsers } from "./guilds/karma";
@@ -11,6 +12,49 @@ interface PageMeta {
 	title: string;
 	description: string;
 	image: string | null;
+	/** Extra Discord markdown shown in the component embed, under the description. */
+	details?: string;
+	buttons?: LinkButton[];
+	/** Label of the button opening the page when there are no `buttons`. */
+	openLabel?: string;
+}
+
+interface LinkButton {
+	label: string;
+	url: string;
+}
+
+export type StaticPage = "dashboard" | "playground";
+
+const PLAYGROUND_URL = process.env.PLAYGROUND_URL ?? "https://playground.dicelette.app";
+
+function staticPageMeta(page: StaticPage, frontendUrl: string): PageMeta {
+	const docs = { label: "Documentation", url: LINKS.en.docs };
+	if (page === "playground")
+		return {
+			title: "Dicelette Playground",
+			description:
+				"Try dice notations, stats and the roll display of Dicelette before using them on Discord. No login needed.",
+			image: null,
+			details: "-# `2d6+3` · `4#1d20` · `1d20+$force >= 15` · `{2d6}cs>=5`",
+			buttons: [
+				{ label: "Open the playground", url: PLAYGROUND_URL },
+				docs,
+				{ label: "Dashboard", url: frontendUrl },
+			],
+		};
+	return {
+		title: "Dicelette Dashboard",
+		description:
+			"Configure Dicelette on your Discord servers: roll display, templates, characters, snippets and karma.",
+		image: null,
+		details: "-# Log in with Discord to manage the servers you administer.",
+		buttons: [
+			{ label: "Open the dashboard", url: frontendUrl },
+			{ label: "Playground", url: PLAYGROUND_URL },
+			docs,
+		],
+	};
 }
 
 type Lang = "en" | "fr";
@@ -26,6 +70,7 @@ const STRINGS: Record<
 		charactersDesc: (count: number, guildName: string) => string;
 		characterDesc: (ownerName: string, guildName: string) => string;
 		unnamedCharacter: string;
+		open: string;
 	}
 > = {
 	en: {
@@ -38,6 +83,7 @@ const STRINGS: Record<
 		charactersDesc: (n, guild) => `${n} character${n === 1 ? "" : "s"} on ${guild}.`,
 		characterDesc: (owner, guild) => `${owner}'s character on ${guild}.`,
 		unnamedCharacter: "Unnamed character",
+		open: "Open",
 	},
 	fr: {
 		karmaLeaderboardTitle: (name) => `Classement karma — ${name}`,
@@ -50,6 +96,7 @@ const STRINGS: Record<
 		charactersDesc: (n, guild) => `${n} personnage${n === 1 ? "" : "s"} sur ${guild}.`,
 		characterDesc: (owner, guild) => `Personnage de ${owner} sur ${guild}.`,
 		unnamedCharacter: "Personnage sans nom",
+		open: "Ouvrir",
 	},
 };
 
@@ -175,7 +222,18 @@ async function resolveMeta(
 	const { guildId, userId, charName } = req.params as Record<string, string | undefined>;
 	if (!guildId || !isValidSnowflake(guildId)) return null;
 	const lang = pickLang(deps.settings.get(guildId, "lang"));
+	const meta = await resolveShareMeta(kind, guildId, userId, charName, deps, lang);
+	return meta && { ...meta, openLabel: STRINGS[lang].open };
+}
 
+function resolveShareMeta(
+	kind: ShareRouteKind,
+	guildId: string,
+	userId: string | undefined,
+	charName: string | undefined,
+	deps: DashboardDeps,
+	lang: Lang
+): Promise<PageMeta | null> | null {
 	switch (kind) {
 		case "karma-leaderboard":
 			return resolveKarmaLeaderboardMeta(guildId, deps, lang);
@@ -203,6 +261,33 @@ function setMetaContent(
 	return html.replace(re, (_m, pre: string, post: string) => `${pre}${newValue}${post}`);
 }
 
+/** Discord component embed: https://docs.discord.com/developers/link-previews/component-embeds */
+function componentEmbed(meta: PageMeta, pageUrl: string, image: string) {
+	const buttons = meta.buttons ?? [{ label: meta.openLabel ?? "Open", url: pageUrl }];
+	const component = {
+		type: 17,
+		components: [
+			{
+				type: 9,
+				components: [{ type: 10, content: `## ${meta.title}\n${meta.description}` }],
+				accessory: { type: 11, media: { url: image } },
+			},
+			...(meta.details
+				? [
+						{ type: 14, divider: true },
+						{ type: 10, content: meta.details },
+					]
+				: []),
+			{
+				type: 1,
+				components: buttons.map(({ label, url }) => ({ type: 2, style: 5, label, url })),
+			},
+		],
+	};
+	// `<` escaped so the JSON can't close the script tag.
+	return JSON.stringify({ component }).replaceAll("<", "\\u003c");
+}
+
 function injectMeta(
 	html: string,
 	meta: PageMeta,
@@ -226,7 +311,35 @@ function injectMeta(
 	out = setMetaContent(out, "name", "twitter:title", title);
 	out = setMetaContent(out, "name", "twitter:description", description);
 	out = setMetaContent(out, "name", "twitter:image", image);
-	return out;
+	const embed = componentEmbed(meta, pageUrl, meta.image ?? fallbackImage);
+	return out.replace(
+		"</head>",
+		() =>
+			`<script id="discord:component-embed" type="application/json">${embed}</script>\n</head>`
+	);
+}
+
+/** Serves `index.html` with the meta tags and component embed of the dashboard or the playground. */
+export function createStaticPageHandler(indexHtmlPath: string, frontendUrl: string) {
+	const pages = new Map<StaticPage, string>();
+	return (req: Request, res: Response) => {
+		const page: StaticPage =
+			req.hostname.startsWith("playground.") || req.path.startsWith("/playground")
+				? "playground"
+				: "dashboard";
+		let html = pages.get(page);
+		if (!html) {
+			const pageUrl = page === "playground" ? PLAYGROUND_URL : frontendUrl;
+			html = injectMeta(
+				readFileSync(indexHtmlPath, "utf-8"),
+				staticPageMeta(page, frontendUrl),
+				pageUrl,
+				`${frontendUrl}/logo.png`
+			);
+			pages.set(page, html);
+		}
+		res.type("html").send(html);
+	};
 }
 
 /** Express handler for one public share route: patches `index.html`'s meta tags with per-guild/per-character
