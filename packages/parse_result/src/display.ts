@@ -217,9 +217,10 @@ function buildLinePattern(
 }
 
 const AUTHOR_KEYS = ["name", "player", "character"] as const;
-/** Author value: a mention, `Name (<@id>)`, or a link to the profile. */
-const AUTHOR_VALUE =
-	"(?:[^\\n(]*\\()?[*_~`'\"]*(?:<@!?(?<id>\\d+)>|\\[[^\\]\\n]*\\]\\(<?https:\\/\\/discord\\.com\\/users\\/(?<link>\\d+))";
+const mention = (id: string, link: string) =>
+	`[*_~\`'"]*(?:<@!?(${id}\\d+)>|\\[[^\\n]*?\\]\\(<?https:\\/\\/discord\\.com\\/users\\/(${link}\\d+))`;
+/** Author value: a mention or a link to the profile, else `Name (<@id>)` (the name may hold brackets). */
+const AUTHOR_VALUE = `(?:(?=${mention("?:", "?:")})|[^\\n]*?\\()${mention("?<id>", "?<link>")}`;
 const authorPatterns = new Map<string, { pattern: RegExp; last: boolean } | undefined>();
 
 /** Author of a message rendered by `template`, read on the line of its first author placeholder:

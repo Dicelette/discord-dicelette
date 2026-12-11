@@ -291,6 +291,13 @@ describe("templateAuthor", () => {
 		);
 	});
 
+	it("reads names holding brackets", () => {
+		const content = "**__Bob (le grand)__** (<@6>) • x\n *<@222>*";
+		expect(templateAuthor(content, "{{name}} • {{time}}\n *{{comment}}*")).toBe("6");
+		const link = "[Zed [x]](https://discord.com/users/7) — <@222>";
+		expect(templateAuthor(link, "{{character}} — {{comment}}")).toBe("7");
+	});
+
 	it("is undefined when no line matches", () => {
 		expect(templateAuthor("*<@222>*", template)).toBeUndefined();
 	});
