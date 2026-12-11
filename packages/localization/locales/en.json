@@ -602,6 +602,7 @@
 		"user": "⌈⌋ Sheet ⌈⌋"
 	},
 	"error": {
+		"charNameMention": "The character name {{- charName}} can't contain a Discord mention or profile link.",
 		"avatar": {
 			"cdn": "The image provided is invalid: as the images hosted on Discord are now temporary, they are no longer accepted. \nPlease upload the image or host it elsewhere.",
 			"format": "The image provided is invalid: it must be in the correct format: `JPG`/`JPEG`/`PNG`/`WEBP`/`GIF`/`GIFV`.",

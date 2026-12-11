@@ -13,6 +13,7 @@ import {
 	cleanAvatarUrl,
 	getIdFromMention,
 	logger,
+	NAME_MENTION_PATTERN,
 	NoChannel,
 	NoEmbed,
 	QUERY_URL_PATTERNS,
@@ -233,6 +234,15 @@ export class UserFeature extends BaseFeature {
 			: undefined;
 
 		const charName = interaction.fields.getTextInputValue("charName");
+		if (NAME_MENTION_PATTERN.test(charName)) {
+			await interaction.botReply({
+				embeds: [
+					Messages.embedError(this.ul("error.charNameMention", { charName }), this.ul),
+				],
+				flags: Djs.MessageFlags.Ephemeral,
+			});
+			return;
+		}
 
 		const privateChannel = this.client.settings.get(
 			interaction.guild!.id,
