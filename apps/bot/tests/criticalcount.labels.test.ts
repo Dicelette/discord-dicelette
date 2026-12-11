@@ -14,12 +14,21 @@ describe("criticalcount verdicts", () => {
 		expect(count).toMatchObject({ criticalSuccess: 1, success: 1, failure: 1 });
 	});
 
-	it("counts the guild's custom labels, wherever they are on the line", () => {
+	it("counts the guild's custom labels", () => {
 		const count = getTypeFromMessage(
-			message("**__Aria__** (*<@1>*)\n `[17]` — **Réussi !**\n **Raté**"),
+			message("**__Aria__** (*<@1>*)\n **Réussi !** — `[17]`\n ◈ __Force__ — **Raté**"),
 			{ labels: { success: "Réussi !", failure: "Raté" } }
 		);
 		expect(count).toMatchObject({ success: 1, failure: 1, criticalSuccess: 0 });
+	});
+
+	it("ignores the verdicts written in comments and character names", () => {
+		const count = getTypeFromMessage(
+			message(
+				"**__Succès__** (*<@1>*)\n *Pour **Succès critique** et **Réussite***\n ***Succès***\n  **Échec** — `1d20` ⟶ `[6]` = `[6] ⩽ 30`"
+			)
+		);
+		expect(count).toMatchObject({ criticalSuccess: 0, success: 0, failure: 1 });
 	});
 
 	it("finds the verdict from the message template", () => {

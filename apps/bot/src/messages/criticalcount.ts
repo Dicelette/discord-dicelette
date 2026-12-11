@@ -20,6 +20,9 @@ const VERDICTS: Record<VerdictLabel, string> = {
 };
 
 const COUNTED = new Set<string>([...Object.values(VERDICTS), "common.failure"]);
+/** Bold word starting a roll line: comments (`*…*`) and the character (`**__…__**`) never match. */
+const VERDICT_START =
+	/^\s*(?:_ _\s*)?(?:[※◈✓✕]\s*)?(?:__[^_]+__\s*—\s*)*\*{2}(?![*_])(.+?)\*{2}/;
 
 /** Translation key of a bold word: a guild's custom verdict label, or a bot translation. */
 function verdictOf(word: string, labels?: RollDisplay["labels"]) {
@@ -31,7 +34,7 @@ function verdictOf(word: string, labels?: RollDisplay["labels"]) {
 }
 
 /** Counts critical/regular successes and failures from a Discord message's content, one verdict per line:
- * where the server's message template puts it, else the first bold word matching one. */
+ * where the server's message template puts it, else the bold word starting the line. */
 export function getTypeFromMessage(
 	message: Djs.Message | Djs.PartialMessage,
 	display?: RollDisplay
@@ -49,7 +52,7 @@ export function getTypeFromMessage(
 	for (const line of message.content.split("\n")) {
 		const words = pattern
 			? [pattern.exec(line.replace(/^\s*[※◈✓✕]\s*/, ""))?.groups?.value ?? ""]
-			: [...line.matchAll(/\*{2}(.*?)\*{2}/g)].map((m) => m[1]);
+			: [VERDICT_START.exec(line)?.[1] ?? ""];
 		const find = words
 			.map((word) => verdictOf(word.replace(/[*_~]/g, ""), display?.labels))
 			.find((key) => COUNTED.has(key));
