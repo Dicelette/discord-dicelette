@@ -35,11 +35,12 @@ export const statCellSx = {
 	alignItems: "center",
 	gap: 0.5,
 } as const;
+export const navListSx = { overflow: "hidden" } as const;
 export const navRowSx = {
 	width: "100%",
 	minHeight: 48,
 	px: 2,
-	borderRadius: "inherit",
+	"&:not(:last-of-type)": { borderBottom: 1, borderColor: "divider" },
 	justifyContent: "flex-start",
 	textAlign: "left",
 } as const;
@@ -51,3 +52,16 @@ export const subPageHeaderSx = {
 	gap: 1,
 	mt: 1,
 } as const;
+export const slideSx = (direction: "forward" | "back" | null) =>
+	direction &&
+	({
+		"@keyframes playgroundSlide": {
+			from: {
+				opacity: 0,
+				transform: `translateX(${direction === "forward" ? 24 : -24}px)`,
+			},
+			to: { opacity: 1, transform: "none" },
+		},
+		animation: "playgroundSlide 180ms ease-out",
+		"@media (prefers-reduced-motion: reduce)": { animation: "none" },
+	} as const);

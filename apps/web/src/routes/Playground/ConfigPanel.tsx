@@ -41,7 +41,9 @@ import RollDisplayFields from "../../features/guild-config/ui/RollDisplayFields"
 import { AttributeRow } from "../../features/user-config";
 import { SORT_OPTIONS } from "./constants";
 import {
+	navListSx,
 	navRowSx,
+	slideSx,
 	subPageHeaderSx,
 	subPageSx,
 	summarySx,
@@ -72,6 +74,11 @@ export default function ConfigPanel({
 }: Props) {
 	const { t } = useI18n();
 	const [page, setPage] = useState<SubPage | null>(null);
+	const [direction, setDirection] = useState<"forward" | "back" | null>(null);
+	const openPage = (next: SubPage | null) => {
+		setDirection(next ? "forward" : "back");
+		setPage(next);
+	};
 	const {
 		pseudo,
 		criticalSuccess,
@@ -318,15 +325,13 @@ export default function ConfigPanel({
 	};
 
 	const navRow = (key: SubPage, count?: number) => (
-		<Paper key={key}>
-			<ButtonBase onClick={() => setPage(key)} sx={[summarySx, navRowSx]}>
-				<Typography sx={[summaryTitleSx, { flex: 1 }]}>
-					{t(`playground.sections.${key}`)}
-				</Typography>
-				{!!count && <Chip size="small" label={count} sx={{ mr: 1 }} />}
-				<ChevronRight />
-			</ButtonBase>
-		</Paper>
+		<ButtonBase key={key} onClick={() => openPage(key)} sx={[summarySx, navRowSx]}>
+			<Typography sx={[summaryTitleSx, { flex: 1 }]}>
+				{t(`playground.sections.${key}`)}
+			</Typography>
+			{!!count && <Chip size="small" label={count} sx={{ mr: 1 }} />}
+			<ChevronRight />
+		</ButtonBase>
 	);
 
 	const subPageAction: Partial<Record<SubPage, ReactNode>> = {
@@ -348,14 +353,14 @@ export default function ConfigPanel({
 
 	if (page)
 		return (
-			<Paper sx={subPageSx}>
+			<Paper key={page} sx={[subPageSx, slideSx(direction)]}>
 				<Stack spacing={2}>
 					<Box>
 						<Button
 							size="small"
 							color="inherit"
 							startIcon={<ArrowBack fontSize="small" />}
-							onClick={() => setPage(null)}
+							onClick={() => openPage(null)}
 							sx={{ ml: -1 }}
 						>
 							{t("playground.config.back")}
@@ -373,7 +378,7 @@ export default function ConfigPanel({
 		);
 
 	return (
-		<Stack spacing={1.5}>
+		<Stack key="main" spacing={1.5} sx={slideSx(direction)}>
 			{section(
 				"general",
 				<>
@@ -470,9 +475,11 @@ export default function ConfigPanel({
 					</Typography>
 				</>
 			)}
-			{navRow("statistics", Object.keys(statistics).length)}
-			{navRow("customCriticals", customCriticals.length)}
-			{navRow("display")}
+			<Paper sx={navListSx}>
+				{navRow("statistics", Object.keys(statistics).length)}
+				{navRow("customCriticals", customCriticals.length)}
+				{navRow("display")}
+			</Paper>
 		</Stack>
 	);
 }
