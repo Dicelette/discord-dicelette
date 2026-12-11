@@ -15,7 +15,7 @@ export const DICE_PATTERNS = {
 	BRACKET_ROLL: /\[(.*)\]/,
 	BRACKETED_CONTENT: /^\[(.*)\]$/,
 	DETECT_DICE_MESSAGE: /([\w.()]+|(\{.*\})) (.*)/i,
-	DICE_VALUE: /^(\d+)?#?d\S+|\{.*\}/i,
+	DICE_VALUE: /^(\d+)?#?d\S+|^\(.*?\)d\d|\{.*\}/i,
 	GLOBAL_COMMENTS: /(?:^|\s)# ?(.*)/,
 	GLOBAL_COMMENTS_GROUP: /(?:^|\s)# ?(?<comment>.*)/,
 	INFO_STATS_COMMENTS: /%%(\[__.*__\])%%/,

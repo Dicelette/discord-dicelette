@@ -3,6 +3,7 @@
 import type { SortOrder } from "@dicelette/core";
 import {
 	COMPARE_POINT_MODIFIER,
+	DICE_NOTATION,
 	DISPLAY_SIGN,
 	FAILED_SIGN,
 	FORMULA_BLOCK,
@@ -207,11 +208,18 @@ export function extractOpposition(
 	const start = match.index + match[0].length - second.length;
 	const beforeSign = [masked.slice(0, match.index), masked.slice(0, start)];
 	if (beforeSign.some((text) => COMPARE_POINT_MODIFIER.test(text))) return undefined;
+	if (isPoolChain(first, second)) return undefined;
 	return {
 		dice: `${dice.slice(0, start)}${dice.slice(start + second.length)}`.trim(),
 		first: dice.slice(match.index, match.index + first.length),
 		second: dice.slice(start, start + second.length),
 	};
+}
+
+/** Library compare points chained in a pool, not an opposition: a dice term after the first point
+ * (`2d10>=8+3d10>=8`), or a `:`/`#` modifier after the second (`4d10>=6=10:2#2`). */
+function isPoolChain(first: string, second: string) {
+	return first.search(DICE_NOTATION) >= 0 || /[:#]/.test(second);
 }
 
 export function parseComparator(

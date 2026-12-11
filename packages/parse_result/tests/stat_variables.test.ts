@@ -2,7 +2,7 @@ import { createStatVariables, naturalDice } from "@dicelette/core";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { composeRollBase } from "../src/compose_roll";
-import { getRoll, replaceStatsInDiceFormula } from "../src/dice_extractor";
+import { getRoll, isRolling, replaceStatsInDiceFormula } from "../src/dice_extractor";
 import { ResultAsText } from "../src/result_as_text";
 
 const stats = { force: 3, dextérité: 4, sagesse: 12 };
@@ -121,5 +121,25 @@ describe("shared roll without a main comparison", () => {
 		const [main, segment] = text.split("\n").map((line) => line.trim());
 		expect(main).toMatch(/^※ `1d100` ⟶ `\[\d+\]` = ` \[\d+\] `$/);
 		expect(segment).toMatch(/^◈ \*\*(Succès|Échec)\*\* — `\[1d100\]` ⟶/);
+	});
+});
+
+describe("pool compare points in messages", () => {
+	it("rolls chained compare points with stats in functions", () => {
+		const userData = { stats: { pool: 5, tracker: 3 }, template: {} };
+		const res = isRolling(
+			"(max($pool-$tracker,0))d10>=8+(min($pool,$tracker))d10>=8 # test",
+			userData,
+			["pool", "tracker"]
+		)?.result;
+		expect(res?.compare).toBeUndefined();
+		expect(res?.result).toMatch(/^\(max\(5-3,0\)\)d10>=8\+\(min\(5,3\)\)d10>=8: /);
+		expect(res?.comment).toBe("test");
+	});
+
+	it("keeps the library modifiers after a compare point", () => {
+		const res = isRolling("4d10>=6=10:2#2")?.result;
+		expect(res?.compare).toBeUndefined();
+		expect(res?.dice).toBe("4d10>=6=10:2#2");
 	});
 });
