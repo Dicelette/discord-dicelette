@@ -329,6 +329,8 @@ describe("extractOpposition", () => {
 			"4d6cs>3cf<3",
 			"1d20cs>19>=15",
 			"4d10>=6=10:2#2",
+			"6d6!>=4>=4",
+			"6d6!>=4#>=4",
 			"(max(5-3,0))d10>=8+(min(5,3))d10>=8",
 		])
 			expect(extractOpposition(dice)).toBeUndefined();

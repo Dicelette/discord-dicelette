@@ -5,6 +5,7 @@ import {
 	COMPARE_POINT_MODIFIER,
 	DICE_NOTATION,
 	DISPLAY_SIGN,
+	EXPLODE_COMPARE_POINT,
 	FAILED_SIGN,
 	FORMULA_BLOCK,
 	generateStatsDice,
@@ -207,7 +208,9 @@ export function extractOpposition(
 	const { first, second } = match.groups;
 	const start = match.index + match[0].length - second.length;
 	const beforeSign = [masked.slice(0, match.index), masked.slice(0, start)];
-	if (beforeSign.some((text) => COMPARE_POINT_MODIFIER.test(text))) return undefined;
+	const isComparePoint = (text: string) =>
+		COMPARE_POINT_MODIFIER.test(text) || EXPLODE_COMPARE_POINT.test(text);
+	if (beforeSign.some(isComparePoint)) return undefined;
 	if (isPoolChain(first, second)) return undefined;
 	return {
 		dice: `${dice.slice(0, start)}${dice.slice(start + second.length)}`.trim(),
