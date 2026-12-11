@@ -602,6 +602,7 @@
 		"user": "⌈⌋ Fiche ⌈⌋"
 	},
 	"error": {
+		"charNameMention": "Le nom de personnage {{- charName}} ne peut pas contenir de mention Discord ni de lien de profil.",
 		"avatar": {
 			"cdn": "L'image fournie est invalide : les images hebergées sur Discord étant maintenant temporaires, elles ne sont plus acceptée. Merci d'uploader l'image ou de l'heberger ailleurs.",
 			"format": "L'image fournie est invalide : elle doit être au bon format : `JPG`/`JPEG`/`PNG`/`WEBP`/`GIF`/`GIFV`.",
