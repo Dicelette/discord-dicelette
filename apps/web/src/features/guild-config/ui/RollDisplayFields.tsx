@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { useI18n } from "@shared";
 import type { ReactNode } from "react";
+import FlagSymbolsFields from "./FlagSymbolsFields";
 import TemplateVariablesHelp from "./TemplateVariablesHelp";
 
 const TOGGLES = ["hideNotation", "hideDetails", "hideHeaderCompare"] as const;
@@ -209,7 +210,17 @@ export default function RollDisplayFields({
 				</>
 			)}
 
-			{sortField && group(t("config.rollDisplay.groups.dice"), <Box>{sortField}</Box>)}
+			{group(
+				t("config.rollDisplay.groups.dice"),
+				<>
+					{sortField && <Box>{sortField}</Box>}
+					<FlagSymbolsFields
+						value={value.flagSymbols}
+						onChange={(flagSymbols) => set("flagSymbols", flagSymbols)}
+						compact={compact}
+					/>
+				</>
+			)}
 
 			{timestampToggle &&
 				group(t("config.rollDisplay.groups.logs"), <Box>{timestampToggle}</Box>)}

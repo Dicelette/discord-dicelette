@@ -38,6 +38,19 @@ describe("rollFormat", () => {
 });
 
 describe("ResultAsText with display settings", () => {
+	it("uses the server die flag symbols", () => {
+		const res = rollUntil("2d6kh1cs>=1", () => true);
+		const text = (rollDisplay: RollDisplay) =>
+			new ResultAsText(res, {
+				lang: Djs.Locale.EnglishUS,
+				config: { rollDisplay },
+			}).onMessageSend(undefined, "42");
+		expect(text({})).toMatch(/\d▲/);
+		const custom = text({ flagSymbols: { "critical-success": "⭐", drop: "x" } });
+		expect(custom).toMatch(/\d⭐/);
+		expect(custom).toMatch(/\d̶x/);
+	});
+
 	it("hides the notation and the header comparison", () => {
 		const text = render("1d20>=10", { hideNotation: true, hideHeaderCompare: true });
 		expect(text).toBe("*<@42>*\n **Failure** — `[4]` = `[4] ⩽ 10`");

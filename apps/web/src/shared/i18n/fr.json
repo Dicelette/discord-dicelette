@@ -204,6 +204,31 @@
 				"line": "Ligne du jet",
 				"logs": "Logs",
 				"verdict": "Verdict"
+			},
+			"flags": {
+				"title": "Symboles des dés",
+				"hidden": "Masqué",
+				"none": "Aucun (barré)",
+				"hide": "Masquer ce symbole",
+				"show": "Afficher ce symbole",
+				"names": {
+					"compound": "Explosion cumulée",
+					"explode": "Explosion",
+					"explode-matching-batch": "Explosion par lot",
+					"explode-matching-batch-failure": "Échec d'explosion par lot",
+					"critical-failure": "Échec critique",
+					"critical-success": "Succès critique",
+					"drop": "Dé écarté",
+					"max": "Plafonné (max)",
+					"min": "Plancher (min)",
+					"penetrate": "Explosion pénétrante",
+					"re-roll": "Relancé",
+					"re-roll-once": "Relancé une fois",
+					"target-failure": "Échec (cible)",
+					"target-success": "Succès (cible)",
+					"unique": "Unique",
+					"unique-once": "Unique une fois"
+				}
 			}
 		}
 	},
