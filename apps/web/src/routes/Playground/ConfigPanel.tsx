@@ -14,14 +14,12 @@ import {
 	Autocomplete,
 	Box,
 	Button,
+	ButtonBase,
 	Checkbox,
 	Chip,
 	Divider,
 	FormControlLabel,
 	IconButton,
-	List,
-	ListItemButton,
-	ListItemText,
 	MenuItem,
 	Paper,
 	Stack,
@@ -43,7 +41,6 @@ import RollDisplayFields from "../../features/guild-config/ui/RollDisplayFields"
 import { AttributeRow } from "../../features/user-config";
 import { SORT_OPTIONS } from "./constants";
 import {
-	navListSx,
 	navRowSx,
 	subPageHeaderSx,
 	subPageSx,
@@ -321,11 +318,15 @@ export default function ConfigPanel({
 	};
 
 	const navRow = (key: SubPage, count?: number) => (
-		<ListItemButton key={key} onClick={() => setPage(key)} sx={navRowSx}>
-			<ListItemText primary={t(`playground.sections.${key}`)} />
-			{!!count && <Chip size="small" label={count} sx={{ mr: 1 }} />}
-			<ChevronRight fontSize="small" color="action" />
-		</ListItemButton>
+		<Paper key={key}>
+			<ButtonBase onClick={() => setPage(key)} sx={[summarySx, navRowSx]}>
+				<Typography sx={[summaryTitleSx, { flex: 1 }]}>
+					{t(`playground.sections.${key}`)}
+				</Typography>
+				{!!count && <Chip size="small" label={count} sx={{ mr: 1 }} />}
+				<ChevronRight />
+			</ButtonBase>
+		</Paper>
 	);
 
 	const subPageAction: Partial<Record<SubPage, ReactNode>> = {
@@ -469,11 +470,9 @@ export default function ConfigPanel({
 					</Typography>
 				</>
 			)}
-			<List disablePadding sx={navListSx}>
-				{navRow("statistics", Object.keys(statistics).length)}
-				{navRow("customCriticals", customCriticals.length)}
-				{navRow("display")}
-			</List>
+			{navRow("statistics", Object.keys(statistics).length)}
+			{navRow("customCriticals", customCriticals.length)}
+			{navRow("display")}
 		</Stack>
 	);
 }

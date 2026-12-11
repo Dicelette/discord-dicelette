@@ -35,15 +35,13 @@ export const statCellSx = {
 	alignItems: "center",
 	gap: 0.5,
 } as const;
-export const navListSx = {
-	border: 1,
-	borderColor: "divider",
-	borderRadius: 1,
-	overflow: "hidden",
-	bgcolor: "background.paper",
-} as const;
 export const navRowSx = {
-	"&:not(:last-of-type)": { borderBottom: 1, borderColor: "divider" },
+	width: "100%",
+	minHeight: 48,
+	px: 2,
+	borderRadius: "inherit",
+	justifyContent: "flex-start",
+	textAlign: "left",
 } as const;
 export const subPageSx = { p: 2.5 } as const;
 export const subPageHeaderSx = {
