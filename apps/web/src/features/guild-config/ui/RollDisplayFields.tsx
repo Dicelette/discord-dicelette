@@ -49,8 +49,6 @@ interface Props {
 	compact?: boolean;
 	/** Verdict words are useless when the success/failure comparison is disabled. */
 	hideLabels?: boolean;
-	/** Switch for the success/failure comparison, shown in the verdict group. */
-	compareToggle?: ReactNode;
 	/** Switch for the logs timestamp. */
 	timestampToggle?: ReactNode;
 	/** Sort order of the dice results. */
@@ -65,7 +63,6 @@ export default function RollDisplayFields({
 	onChange,
 	compact,
 	hideLabels,
-	compareToggle,
 	timestampToggle,
 	sortField,
 	hideFlagSymbols,
@@ -189,29 +186,25 @@ export default function RollDisplayFields({
 				</>
 			)}
 
-			{group(
-				t("config.rollDisplay.groups.verdict"),
-				<>
-					<Box>{compareToggle}</Box>
-					{!hideLabels && (
-						<div className="grid grid-cols-2 gap-2">
-							{(Object.keys(LABELS) as VerdictLabel[]).map((key) => (
-								<TextField
-									key={key}
-									size="small"
-									label={t(`config.rollDisplay.labels.${key}`)}
-									placeholder={t(LABELS[key])}
-									value={value.labels?.[key] ?? ""}
-									slotProps={{ htmlInput: { maxLength: 64 } }}
-									onChange={(e) =>
-										set("labels", { ...value.labels, [key]: e.target.value })
-									}
-								/>
-							))}
-						</div>
-					)}
-				</>
-			)}
+			{!hideLabels &&
+				group(
+					t("config.rollDisplay.groups.verdict"),
+					<div className="grid grid-cols-2 gap-2">
+						{(Object.keys(LABELS) as VerdictLabel[]).map((key) => (
+							<TextField
+								key={key}
+								size="small"
+								label={t(`config.rollDisplay.labels.${key}`)}
+								placeholder={t(LABELS[key])}
+								value={value.labels?.[key] ?? ""}
+								slotProps={{ htmlInput: { maxLength: 64 } }}
+								onChange={(e) =>
+									set("labels", { ...value.labels, [key]: e.target.value })
+								}
+							/>
+						))}
+					</div>
+				)}
 
 			{(sortField || !hideFlagSymbols) &&
 				group(

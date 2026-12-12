@@ -1,6 +1,6 @@
 import { validateCustomFormula } from "@dicelette/core";
 import type { ApiGuildData } from "@dicelette/types";
-import { TextField } from "@mui/material";
+import { FormControlLabel, Switch, TextField } from "@mui/material";
 import { NumberField, TransWithLink, useI18n } from "@shared";
 import { memo } from "react";
 import { type Control, Controller } from "react-hook-form";
@@ -49,6 +49,21 @@ function DiceBehaviour({ control }: Props) {
 						slotProps={{
 							input: { sx: { fontFamily: "var(--code-font-family)" } },
 						}}
+					/>
+				)}
+			/>
+			<Controller
+				name="disableCompare"
+				control={control}
+				render={({ field }) => (
+					<FormControlLabel
+						control={
+							<Switch
+								checked={!!field.value}
+								onChange={(e) => field.onChange(e.target.checked)}
+							/>
+						}
+						label={t("config.fields.disableCompare")}
 					/>
 				)}
 			/>

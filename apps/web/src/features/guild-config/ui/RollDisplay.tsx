@@ -33,7 +33,7 @@ function RollDisplay({ control }: Props) {
 	const sortOrder = useWatch({ control, name: "sortOrder" });
 	const sideBySide = useMediaQuery(useTheme().breakpoints.up("lg"));
 
-	const switchField = (name: "timestamp" | "disableCompare", label: string) => (
+	const switchField = (name: "timestamp", label: string) => (
 		<Controller
 			name={name}
 			control={control}
@@ -70,10 +70,6 @@ function RollDisplay({ control }: Props) {
 								value={field.value}
 								onChange={field.onChange}
 								hideLabels={!!disableCompare}
-								compareToggle={switchField(
-									"disableCompare",
-									"config.fields.disableCompare"
-								)}
 								timestampToggle={switchField("timestamp", "config.fields.timestamp")}
 								sortField={
 									<Controller
