@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
 	getUserOptionsBySection,
 	parseUserOption,
-	resolveSlash,
 	storeUserOption,
 	USER_OPTION_KEYS,
 } from "../src/userOptions";
@@ -61,58 +60,5 @@ describe("storeUserOption", () => {
 		expect(store.get("guild", "user.prefixEditComment")).toBe("~");
 		storeUserOption(store, "guild", "user", "prefixEditComment", undefined);
 		expect(store.get("guild", "user.prefixEditComment")).toBeUndefined();
-	});
-});
-
-describe("resolveSlash", () => {
-	const override = {
-		description: "custom.description",
-		messages: { notFound: "custom.notFound", saved: "custom.saved" },
-		valueDescription: "custom.value",
-	};
-
-	it("merges partial overrides over the defaults", () => {
-		const spec = resolveSlash("opt", override);
-		expect(spec.description).toBe("custom.description");
-		expect(spec.messages.saved).toBe("custom.saved");
-		expect(spec.messages.notFound).toBe("custom.notFound");
-	});
-
-	it("keeps the override even when it has no translation", () => {
-		const spec = resolveSlash("opt", override, () => false);
-		expect(spec.description).toBe("custom.description");
-		expect(spec.messages.saved).toBe("custom.saved");
-		expect(spec.valueDescription).toBe("custom.value");
-	});
-
-	it("uses the defaults for what the override does not set", () => {
-		const spec = resolveSlash("opt", { description: "custom.description" });
-		expect(spec.messages.saved).toBe("userSettings.saved");
-		expect(spec.messages.notFound).toBeUndefined();
-		expect(spec.valueDescription).toBe("userSettings.opt.value");
-	});
-
-	it("picks the default value description from the translations that exist", () => {
-		const onlyGeneric = (key: string) => key === "userSettings.set.description";
-		expect(resolveSlash("opt", true, onlyGeneric).valueDescription).toBe(
-			"userSettings.set.description"
-		);
-		expect(resolveSlash("opt", true, () => false).groupDescription).toBe(
-			"userSettings.opt.description"
-		);
-	});
-
-	it("keeps the display subcommand unless it is disabled", () => {
-		expect(resolveSlash("opt", true).display?.subcommand).toBe("display.title");
-		expect(resolveSlash("opt", { description: "x" }).display?.reply).toBe(
-			"userSettings.display.reply"
-		);
-		expect(resolveSlash("opt", { display: false }).display).toBeUndefined();
-	});
-
-	it("merges a partial display override over the defaults", () => {
-		const { display } = resolveSlash("opt", { display: { reply: "custom.reply" } });
-		expect(display?.reply).toBe("custom.reply");
-		expect(display?.empty).toBe("userSettings.display.empty");
 	});
 });

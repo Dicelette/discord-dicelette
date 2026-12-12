@@ -7,16 +7,9 @@ import type { TemplateResult } from "./database";
 
 dotenv.config({ path: process.env.PROD ? ".env.prod" : ".env", quiet: true });
 
-export const TUTORIAL_IMAGES = [
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_1.png?raw=true",
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_2.png?raw=true",
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_3.png?raw=true",
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_4.png?raw=true",
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_5.png?raw=true",
-];
-
 export const LINKS = {
 	buttons: {
+		dashboard: "https://dashboard.dicelette.app/",
 		discord: "https://discord.gg/cfduUxFaZR",
 		github: "https://github.com/Dicelette/discord-dicelette/",
 		kofi: "https://ko-fi.com/mara__li",

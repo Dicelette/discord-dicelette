@@ -25,4 +25,5 @@ export * from "./embeds";
 export * from "./roll_handler";
 export * from "./send";
 export * from "./strip_ooc";
+export * from "./template";
 export * from "./thread";
