@@ -11,13 +11,12 @@ import {
 	rollCustomCriticalsFromDice,
 	type Server,
 } from "@dicelette/parse_result";
-import { Menu, RestartAlt, Tune } from "@mui/icons-material";
+import { RestartAlt, Tune } from "@mui/icons-material";
 import {
 	Box,
 	Button,
-	IconButton,
+	Fab,
 	Stack,
-	Tooltip,
 	Typography,
 	useMediaQuery,
 	useTheme,
@@ -45,7 +44,7 @@ import NotationBar from "./NotationBar";
 import ResultPanel from "./ResultPanel";
 import RollHistory from "./RollHistory";
 import SidePanel from "./SidePanel";
-import { pageSx } from "./styles";
+import { configFabSx, pageSx } from "./styles";
 import type { HistoryEntry } from "./types";
 import { buildCustomCriticals, buildStats, parseNumber, withStat } from "./utils";
 
@@ -312,25 +311,12 @@ export default function Playground() {
 				title={t("playground.title")}
 				leadingNav={
 					<>
-						{!desktop && (
-							<Tooltip title={t("playground.config.expand")}>
-								<IconButton
-									color="inherit"
-									size="small"
-									aria-label={t("playground.config.expand")}
-									aria-expanded={mobileOpen}
-									onClick={() => setMobileOpen(true)}
-								>
-									<Menu fontSize="small" />
-								</IconButton>
-							</Tooltip>
-						)}
 						<DocsButton />
 						<DashboardButton />
 					</>
 				}
 			/>
-			<Box sx={pageSx}>
+			<Box sx={[pageSx, !desktop && { pb: 12 }]}>
 				<Box sx={{ py: 3 }}>
 					<Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
 						{t("playground.title")}
@@ -408,6 +394,18 @@ export default function Playground() {
 					</Box>
 				</Stack>
 			</Box>
+			{!desktop && (
+				<Fab
+					variant="extended"
+					color="primary"
+					aria-expanded={mobileOpen}
+					onClick={() => setMobileOpen(true)}
+					sx={configFabSx}
+				>
+					<Tune sx={{ mr: 1 }} />
+					{t("playground.config.title")}
+				</Fab>
+			)}
 			{!desktop && (
 				<SidePanel
 					open={mobileOpen}

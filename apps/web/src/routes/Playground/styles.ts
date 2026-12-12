@@ -80,3 +80,9 @@ export const sidePanelHeaderSx = {
 	borderBottom: 1,
 	borderColor: "divider",
 } as const;
+export const configFabSx = {
+	position: "fixed",
+	right: 16,
+	bottom: "calc(16px + env(safe-area-inset-bottom))",
+	textTransform: "none",
+} as const;
