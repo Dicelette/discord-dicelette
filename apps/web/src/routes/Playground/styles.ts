@@ -2,6 +2,7 @@ export const pageSx = {
 	maxWidth: 1240,
 	mx: "auto",
 	width: "100%",
+	minWidth: 0,
 	px: { xs: 2, sm: 3 },
 	pb: 6,
 } as const;
@@ -65,3 +66,28 @@ export const slideSx = (direction: "forward" | "back" | null) =>
 		animation: "playgroundSlide 180ms ease-out",
 		"@media (prefers-reduced-motion: reduce)": { animation: "none" },
 	} as const);
+export const PANEL_WIDTH = 380;
+export const sidePanelSx = {
+	display: "flex",
+	flexDirection: "column",
+	height: "100%",
+} as const;
+export const sidePanelHeaderSx = {
+	display: "flex",
+	alignItems: "center",
+	gap: 1,
+	px: 2,
+	py: 1.5,
+	borderBottom: 1,
+	borderColor: "divider",
+} as const;
+export const sidePanelAsideSx = {
+	width: PANEL_WIDTH,
+	flexShrink: 0,
+	position: "sticky",
+	top: 0,
+	height: "100vh",
+	borderLeft: 1,
+	borderColor: "divider",
+	bgcolor: "background.paper",
+} as const;
