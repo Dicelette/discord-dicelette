@@ -293,11 +293,6 @@ export default function ConfigPanel({
 					value={rollDisplay}
 					onChange={(value) => update("rollDisplay", value)}
 					hideLabels={disableCompare}
-					compareToggle={switchRow(
-						t("playground.options.disableCompare"),
-						disableCompare,
-						(v) => update("disableCompare", v)
-					)}
 					hideFlagSymbols
 				/>
 			</>
@@ -413,6 +408,9 @@ export default function ConfigPanel({
 						fullWidth
 					/>
 					<SortOrderSelect value={sortOrder} onChange={(v) => update("sortOrder", v)} />
+					{switchRow(t("playground.options.disableCompare"), disableCompare, (v) =>
+						update("disableCompare", v)
+					)}
 				</>
 			)}
 
