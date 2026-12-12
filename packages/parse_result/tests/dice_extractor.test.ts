@@ -314,6 +314,21 @@ describe("dice_extractor", () => {
 			expect(result!.result.result).toContain("d10:");
 			expect(result!.result.comment).toBe("attack roll");
 		});
+
+		it("rolls matching set explosions, alone or in a bulk roll", () => {
+			const single = isRolling("4d6!#2 attaque");
+			expect(single!.result.dice).toBe("4d6!#2");
+			expect(single!.result.comment).toBe("attaque");
+			const bulk = isRolling("2#4d6!#");
+			expect(bulk!.result.result.match(/4d6!#:/g)).toHaveLength(2);
+		});
+
+		it("keeps a comparison after an explode compare point", () => {
+			for (const dice of ["6d6!>=4>=4", "6d6!>=4#>=4"]) {
+				const result = isRolling(dice)!.result;
+				expect(result.compare).toMatchObject({ sign: ">=", value: 4 });
+			}
+		});
 	});
 
 	describe("replaceStatsInDiceFormula", () => {

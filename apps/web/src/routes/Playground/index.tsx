@@ -12,7 +12,15 @@ import {
 	type Server,
 } from "@dicelette/parse_result";
 import { RestartAlt, Tune } from "@mui/icons-material";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import {
+	Box,
+	Button,
+	Fab,
+	Stack,
+	Typography,
+	useMediaQuery,
+	useTheme,
+} from "@mui/material";
 import {
 	AppTopBar,
 	DocsButton,
@@ -35,7 +43,8 @@ import DashboardButton from "./DashboardButton.tsx";
 import NotationBar from "./NotationBar";
 import ResultPanel from "./ResultPanel";
 import RollHistory from "./RollHistory";
-import { pageSx } from "./styles";
+import SidePanel from "./SidePanel";
+import { configFabSx, pageSx } from "./styles";
 import type { HistoryEntry } from "./types";
 import { buildCustomCriticals, buildStats, parseNumber, withStat } from "./utils";
 
@@ -68,6 +77,8 @@ export default function Playground() {
 		panelOpen,
 	} = options;
 	const [pendingStat, setPendingStat] = useState<PendingStat>({ name: "", value: "" });
+	const desktop = useMediaQuery(useTheme().breakpoints.up("md"));
+	const [mobileOpen, setMobileOpen] = useState(false);
 
 	// Roll inputs are snapshotted only on "Roll", so editing options re-formats without re-rolling.
 	const [rollInput, setRollInput] = useState(() => ({
@@ -263,6 +274,21 @@ export default function Playground() {
 	const setExpression = (value: string) =>
 		setOptions((o) => ({ ...o, expression: value }));
 	const pseudoName = pseudo.trim() || t("playground.options.pseudoDefault");
+	const resetOptions = () =>
+		setOptions((o) => ({
+			...DEFAULT_OPTIONS,
+			expression: o.expression,
+			open: o.open,
+			panelOpen: o.panelOpen,
+		}));
+	const configPanel = (
+		<ConfigPanel
+			options={options}
+			setOptions={setOptions}
+			pendingStat={pendingStat}
+			setPendingStat={setPendingStat}
+		/>
+	);
 
 	const title = "Dicelette Playground";
 	const description =
@@ -290,7 +316,7 @@ export default function Playground() {
 					</>
 				}
 			/>
-			<Box sx={pageSx}>
+			<Box sx={[pageSx, !desktop && { pb: 12 }]}>
 				<Box sx={{ py: 3 }}>
 					<Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
 						{t("playground.title")}
@@ -301,35 +327,30 @@ export default function Playground() {
 				</Box>
 				<Stack spacing={2}>
 					<NotationBar expression={expression} onChange={setExpression} onRoll={doRoll} />
-					<Box sx={{ display: "flex", gap: 1 }}>
-						<Button
-							size="small"
-							color="inherit"
-							variant="outlined"
-							startIcon={<Tune fontSize="small" />}
-							onClick={() => setOptions((o) => ({ ...o, panelOpen: !o.panelOpen }))}
-							sx={{ textTransform: "none", borderColor: "divider" }}
-						>
-							{t(panelOpen ? "playground.config.collapse" : "playground.config.expand")}
-						</Button>
-						{panelOpen && (
+					{desktop && (
+						<Box sx={{ display: "flex", gap: 1 }}>
 							<Button
 								size="small"
 								color="inherit"
-								startIcon={<RestartAlt fontSize="small" />}
-								onClick={() =>
-									setOptions((o) => ({
-										...DEFAULT_OPTIONS,
-										expression: o.expression,
-										open: o.open,
-										panelOpen: o.panelOpen,
-									}))
-								}
+								variant="outlined"
+								startIcon={<Tune fontSize="small" />}
+								onClick={() => setOptions((o) => ({ ...o, panelOpen: !o.panelOpen }))}
+								sx={{ textTransform: "none", borderColor: "divider" }}
 							>
-								{t("playground.config.reset")}
+								{t(panelOpen ? "playground.config.collapse" : "playground.config.expand")}
 							</Button>
-						)}
-					</Box>
+							{panelOpen && (
+								<Button
+									size="small"
+									color="inherit"
+									startIcon={<RestartAlt fontSize="small" />}
+									onClick={resetOptions}
+								>
+									{t("playground.config.reset")}
+								</Button>
+							)}
+						</Box>
+					)}
 					<Box
 						sx={{
 							display: "grid",
@@ -337,26 +358,20 @@ export default function Playground() {
 							alignItems: "start",
 							gridTemplateColumns: {
 								xs: "minmax(0, 1fr)",
-								md: panelOpen ? "340px minmax(0, 1fr)" : "minmax(0, 1fr)",
+								md: desktop && panelOpen ? "340px minmax(0, 1fr)" : "minmax(0, 1fr)",
 							},
 						}}
 					>
-						{panelOpen && (
+						{desktop && panelOpen && (
 							<Box
 								sx={{
-									order: { xs: 2, md: 0 },
-									position: { md: "sticky" },
-									top: { md: 16 },
-									maxHeight: { md: "calc(100vh - 32px)" },
-									overflowY: { md: "auto" },
+									position: "sticky",
+									top: 16,
+									maxHeight: "calc(100vh - 32px)",
+									overflowY: "auto",
 								}}
 							>
-								<ConfigPanel
-									options={options}
-									setOptions={setOptions}
-									pendingStat={pendingStat}
-									setPendingStat={setPendingStat}
-								/>
+								{configPanel}
 							</Box>
 						)}
 						<Stack spacing={2} sx={{ minWidth: 0 }}>
@@ -379,6 +394,27 @@ export default function Playground() {
 					</Box>
 				</Stack>
 			</Box>
+			{!desktop && (
+				<Fab
+					variant="extended"
+					color="primary"
+					aria-expanded={mobileOpen}
+					onClick={() => setMobileOpen(true)}
+					sx={configFabSx}
+				>
+					<Tune sx={{ mr: 1 }} />
+					{t("playground.config.title")}
+				</Fab>
+			)}
+			{!desktop && (
+				<SidePanel
+					open={mobileOpen}
+					onClose={() => setMobileOpen(false)}
+					onReset={resetOptions}
+				>
+					{configPanel}
+				</SidePanel>
+			)}
 		</Box>
 	);
 }

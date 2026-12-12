@@ -51,15 +51,6 @@ function Results({ control, textChannels, allChannels }: Props) {
 					)}
 				/>
 
-				<ChannelSelect
-					label={t("config.fields.rollChannel")}
-					value={rollChannel.value}
-					channels={textChannels}
-					allChannels={allChannels}
-					disabled={!!disableThread}
-					onChange={(v) => rollChannel.onChange(v ?? "")}
-				/>
-
 				<Controller
 					name="keepInput"
 					control={control}
@@ -76,73 +67,84 @@ function Results({ control, textChannels, allChannels }: Props) {
 					)}
 				/>
 
-				<Controller
-					name="context"
-					control={control}
-					render={({ field }) => (
-						<FormControlLabel
-							control={
-								<Switch
-									checked={!!field.value}
-									disabled={!savingActive}
-									onChange={(e) => field.onChange(e.target.checked || false)}
-								/>
-							}
-							label={t("config.fields.context")}
+				{savingActive && (
+					<>
+						<ChannelSelect
+							label={t("config.fields.rollChannel")}
+							value={rollChannel.value}
+							channels={textChannels}
+							allChannels={allChannels}
+							onChange={(v) => rollChannel.onChange(v ?? "")}
 						/>
-					)}
-				/>
 
-				<Controller
-					name="linkToLogs"
-					control={control}
-					render={({ field }) => (
-						<FormControlLabel
-							control={
-								<Switch
-									checked={!!field.value}
-									disabled={!savingActive}
-									onChange={(e) => field.onChange(e.target.checked || false)}
+						<Controller
+							name="context"
+							control={control}
+							render={({ field }) => (
+								<FormControlLabel
+									control={
+										<Switch
+											checked={!!field.value}
+											onChange={(e) => field.onChange(e.target.checked || false)}
+										/>
+									}
+									label={t("config.fields.context")}
 								/>
-							}
-							label={t("config.fields.linkToLogs")}
+							)}
 						/>
-					)}
-				/>
+
+						<Controller
+							name="linkToLogs"
+							control={control}
+							render={({ field }) => (
+								<FormControlLabel
+									control={
+										<Switch
+											checked={!!field.value}
+											onChange={(e) => field.onChange(e.target.checked || false)}
+										/>
+									}
+									label={t("config.fields.linkToLogs")}
+								/>
+							)}
+						/>
+					</>
+				)}
 			</div>
 
-			<Box sx={deleteBoxSx}>
-				<Controller
-					name="deleteAfter"
-					control={control}
-					render={({ field }) => {
-						const secondsValue = millisecondsToSeconds(
-							field.value ?? DEFAULT_DELETE_AFTER
-						);
+			{savingActive && (
+				<Box sx={deleteBoxSx}>
+					<Controller
+						name="deleteAfter"
+						control={control}
+						render={({ field }) => {
+							const secondsValue = millisecondsToSeconds(
+								field.value ?? DEFAULT_DELETE_AFTER
+							);
 
-						return (
-							<NumberField
-								size="small"
-								label={t("config.fields.deleteAfter")}
-								value={secondsValue}
-								min={0}
-								max={3600}
-								disabled={!savingActive}
-								helperText={
-									secondsValue
-										? t("config.fields.deleteAfterHelper", {
-												duration: formatDuration(secondsValue),
-											})
-										: t("config.fields.deleteAfterDisabled")
-								}
-								onValueChange={(value) => {
-									field.onChange(secondsToMilliseconds(value));
-								}}
-							/>
-						);
-					}}
-				/>
-			</Box>
+							return (
+								<NumberField
+									size="small"
+									label={t("config.fields.deleteAfter")}
+									value={secondsValue}
+									min={0}
+									max={3600}
+									helperText={
+										secondsValue
+											? t("config.fields.deleteAfterHelper", {
+													duration: formatDuration(secondsValue),
+												})
+											: t("config.fields.deleteAfterDisabled")
+									}
+									onValueChange={(value) => {
+										field.onChange(secondsToMilliseconds(value));
+									}}
+								/>
+							);
+						}}
+					/>
+				</Box>
+			)}
 		</>
 	);
 }

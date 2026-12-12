@@ -65,6 +65,9 @@ export default function GuildConfigForm({
 				<Stack spacing={2}>
 					{page === "display" ? (
 						<>
+							<FormAccordion title={t("config.sections.diceBehaviour")}>
+								<DiceBehaviour control={control} />
+							</FormAccordion>
 							<Paper sx={paperSx}>
 								<Results
 									control={control}
@@ -75,9 +78,6 @@ export default function GuildConfigForm({
 							<Paper sx={paperSx}>
 								<RollDisplay control={control} />
 							</Paper>
-							<FormAccordion title={t("config.sections.diceBehaviour")}>
-								<DiceBehaviour control={control} />
-							</FormAccordion>
 							<FormAccordion title={t("config.sections.hiddenRolls")}>
 								<HiddenRolls
 									control={control}

@@ -1,4 +1,4 @@
-import { SortOrder } from "@dicelette/core";
+import { DISCORD_FLAG_DEFAULTS, type FlagSymbols, SortOrder } from "@dicelette/core";
 import { templateIssues } from "@dicelette/parse_result";
 import type { RollDisplay, VerdictLabel } from "@dicelette/types";
 
@@ -10,6 +10,7 @@ const VERDICT_LABELS: VerdictLabel[] = [
 ];
 const MAX_LABEL = 64;
 const MAX_TEMPLATE = 600;
+const MAX_FLAG_SYMBOL = 8;
 /** Allowed values, the default first (not stored). */
 const CHOICES = {
 	player: ["both", "character", "mention"],
@@ -62,6 +63,29 @@ export function cleanRollDisplay(value: unknown): RollDisplay | undefined | fals
 			if (typeof label !== "string" || label.length > MAX_LABEL) return false;
 			if (label.trim()) clean.labels = { ...clean.labels, [key]: label.trim() };
 		}
+	}
+	if (input.flagSymbols !== undefined) {
+		const flagSymbols = cleanFlagSymbols(input.flagSymbols);
+		if (flagSymbols === false) return false;
+		if (flagSymbols) clean.flagSymbols = flagSymbols;
+	}
+	return Object.keys(clean).length ? clean : undefined;
+}
+
+/** Known flags differing from their default; a backtick would break the code span of the details. */
+function cleanFlagSymbols(value: unknown): FlagSymbols | undefined | false {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+	const clean: FlagSymbols = {};
+	for (const [flag, symbol] of Object.entries(value)) {
+		if (!Object.hasOwn(DISCORD_FLAG_DEFAULTS, flag)) return false;
+		if (
+			typeof symbol !== "string" ||
+			symbol.length > MAX_FLAG_SYMBOL ||
+			symbol.includes("`")
+		)
+			return false;
+		const key = flag as keyof typeof DISCORD_FLAG_DEFAULTS;
+		if (symbol !== DISCORD_FLAG_DEFAULTS[key]) clean[key] = symbol;
 	}
 	return Object.keys(clean).length ? clean : undefined;
 }

@@ -281,6 +281,7 @@ export class ResultAsText {
 				labels: this.resultat?.labels,
 				explodingSuccess: index === 0 ? this.resultat?.explodingSuccess : undefined,
 				countedCompare: this.resultat?.countedCompare,
+				flagSymbols: this.rollDisplay?.flagSymbols,
 				...options,
 			})
 		);
@@ -313,6 +314,7 @@ export class ResultAsText {
 				labels: this.resultat?.labels,
 				compare,
 				format: this.format,
+				flagSymbols: this.rollDisplay?.flagSymbols,
 				verdict: () => verdict,
 			});
 			return `◈ ${roll.present(presenter)}`;
