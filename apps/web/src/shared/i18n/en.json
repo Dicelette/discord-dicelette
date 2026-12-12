@@ -342,7 +342,8 @@
 			"back": "Back to configuration",
 			"collapse": "Hide configuration",
 			"expand": "Show configuration",
-			"reset": "Reset"
+			"reset": "Reset",
+			"title": "Configuration"
 		},
 		"examples": {
 			"button": "Examples",
