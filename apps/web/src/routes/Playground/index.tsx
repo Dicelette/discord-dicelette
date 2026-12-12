@@ -11,9 +11,10 @@ import {
 	rollCustomCriticalsFromDice,
 	type Server,
 } from "@dicelette/parse_result";
-import { Menu, MenuOpen } from "@mui/icons-material";
+import { Menu, RestartAlt, Tune } from "@mui/icons-material";
 import {
 	Box,
+	Button,
 	IconButton,
 	Stack,
 	Tooltip,
@@ -79,12 +80,6 @@ export default function Playground() {
 	const [pendingStat, setPendingStat] = useState<PendingStat>({ name: "", value: "" });
 	const desktop = useMediaQuery(useTheme().breakpoints.up("md"));
 	const [mobileOpen, setMobileOpen] = useState(false);
-	const configOpen = desktop ? panelOpen : mobileOpen;
-	const setConfigOpen = (value: boolean) =>
-		desktop ? setOptions((o) => ({ ...o, panelOpen: value })) : setMobileOpen(value);
-	const configLabel = t(
-		configOpen ? "playground.config.collapse" : "playground.config.expand"
-	);
 
 	// Roll inputs are snapshotted only on "Roll", so editing options re-formats without re-rolling.
 	const [rollInput, setRollInput] = useState(() => ({
@@ -280,6 +275,21 @@ export default function Playground() {
 	const setExpression = (value: string) =>
 		setOptions((o) => ({ ...o, expression: value }));
 	const pseudoName = pseudo.trim() || t("playground.options.pseudoDefault");
+	const resetOptions = () =>
+		setOptions((o) => ({
+			...DEFAULT_OPTIONS,
+			expression: o.expression,
+			open: o.open,
+			panelOpen: o.panelOpen,
+		}));
+	const configPanel = (
+		<ConfigPanel
+			options={options}
+			setOptions={setOptions}
+			pendingStat={pendingStat}
+			setPendingStat={setPendingStat}
+		/>
+	);
 
 	const title = "Dicelette Playground";
 	const description =
@@ -302,76 +312,111 @@ export default function Playground() {
 				title={t("playground.title")}
 				leadingNav={
 					<>
-						<Tooltip title={configLabel}>
-							<IconButton
-								color="inherit"
-								size="small"
-								aria-label={configLabel}
-								aria-expanded={configOpen}
-								onClick={() => setConfigOpen(!configOpen)}
-							>
-								{configOpen ? <MenuOpen fontSize="small" /> : <Menu fontSize="small" />}
-							</IconButton>
-						</Tooltip>
+						{!desktop && (
+							<Tooltip title={t("playground.config.expand")}>
+								<IconButton
+									color="inherit"
+									size="small"
+									aria-label={t("playground.config.expand")}
+									aria-expanded={mobileOpen}
+									onClick={() => setMobileOpen(true)}
+								>
+									<Menu fontSize="small" />
+								</IconButton>
+							</Tooltip>
+						)}
 						<DocsButton />
 						<DashboardButton />
 					</>
 				}
 			/>
-			<Box sx={{ display: "flex", flexGrow: 1, alignItems: "flex-start" }}>
-				<Box sx={pageSx}>
-					<Box sx={{ py: 3 }}>
-						<Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
-							{t("playground.title")}
-						</Typography>
-						<Typography variant="body2" sx={{ color: "text.secondary" }}>
-							{t("playground.subtitle")}
-						</Typography>
-					</Box>
-					<Stack spacing={2}>
-						<NotationBar
-							expression={expression}
-							onChange={setExpression}
-							onRoll={doRoll}
-						/>
-						<ResultPanel
-							output={output}
-							error={error}
-							summary={summary}
-							mentions={{ [FAKE_AUTHOR_ID]: pseudoName }}
-						/>
-						<RollHistory
-							entries={history}
-							onRestore={setExpression}
-							onReroll={(value) => {
-								setExpression(value);
-								doRoll(value);
-							}}
-							onClear={() => setHistory([])}
-						/>
-					</Stack>
+			<Box sx={pageSx}>
+				<Box sx={{ py: 3 }}>
+					<Typography variant="h4" component="h1" sx={{ fontWeight: 700 }}>
+						{t("playground.title")}
+					</Typography>
+					<Typography variant="body2" sx={{ color: "text.secondary" }}>
+						{t("playground.subtitle")}
+					</Typography>
 				</Box>
-				<SidePanel
-					open={configOpen}
-					desktop={desktop}
-					onClose={() => setConfigOpen(false)}
-					onReset={() =>
-						setOptions((o) => ({
-							...DEFAULT_OPTIONS,
-							expression: o.expression,
-							open: o.open,
-							panelOpen: o.panelOpen,
-						}))
-					}
-				>
-					<ConfigPanel
-						options={options}
-						setOptions={setOptions}
-						pendingStat={pendingStat}
-						setPendingStat={setPendingStat}
-					/>
-				</SidePanel>
+				<Stack spacing={2}>
+					<NotationBar expression={expression} onChange={setExpression} onRoll={doRoll} />
+					{desktop && (
+						<Box sx={{ display: "flex", gap: 1 }}>
+							<Button
+								size="small"
+								color="inherit"
+								variant="outlined"
+								startIcon={<Tune fontSize="small" />}
+								onClick={() => setOptions((o) => ({ ...o, panelOpen: !o.panelOpen }))}
+								sx={{ textTransform: "none", borderColor: "divider" }}
+							>
+								{t(panelOpen ? "playground.config.collapse" : "playground.config.expand")}
+							</Button>
+							{panelOpen && (
+								<Button
+									size="small"
+									color="inherit"
+									startIcon={<RestartAlt fontSize="small" />}
+									onClick={resetOptions}
+								>
+									{t("playground.config.reset")}
+								</Button>
+							)}
+						</Box>
+					)}
+					<Box
+						sx={{
+							display: "grid",
+							gap: 2,
+							alignItems: "start",
+							gridTemplateColumns: {
+								xs: "minmax(0, 1fr)",
+								md: desktop && panelOpen ? "340px minmax(0, 1fr)" : "minmax(0, 1fr)",
+							},
+						}}
+					>
+						{desktop && panelOpen && (
+							<Box
+								sx={{
+									position: "sticky",
+									top: 16,
+									maxHeight: "calc(100vh - 32px)",
+									overflowY: "auto",
+								}}
+							>
+								{configPanel}
+							</Box>
+						)}
+						<Stack spacing={2} sx={{ minWidth: 0 }}>
+							<ResultPanel
+								output={output}
+								error={error}
+								summary={summary}
+								mentions={{ [FAKE_AUTHOR_ID]: pseudoName }}
+							/>
+							<RollHistory
+								entries={history}
+								onRestore={setExpression}
+								onReroll={(value) => {
+									setExpression(value);
+									doRoll(value);
+								}}
+								onClear={() => setHistory([])}
+							/>
+						</Stack>
+					</Box>
+				</Stack>
 			</Box>
+			{!desktop && (
+				<SidePanel
+					open={mobileOpen}
+					onClose={() => setMobileOpen(false)}
+					onReset={resetOptions}
+				>
+					{configPanel}
+				</SidePanel>
+			)}
 		</Box>
 	);
 }

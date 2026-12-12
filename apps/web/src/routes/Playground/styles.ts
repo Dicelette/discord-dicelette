@@ -2,7 +2,6 @@ export const pageSx = {
 	maxWidth: 1240,
 	mx: "auto",
 	width: "100%",
-	minWidth: 0,
 	px: { xs: 2, sm: 3 },
 	pb: 6,
 } as const;
@@ -80,14 +79,4 @@ export const sidePanelHeaderSx = {
 	py: 1.5,
 	borderBottom: 1,
 	borderColor: "divider",
-} as const;
-export const sidePanelAsideSx = {
-	width: PANEL_WIDTH,
-	flexShrink: 0,
-	position: "sticky",
-	top: 0,
-	height: "100vh",
-	borderLeft: 1,
-	borderColor: "divider",
-	bgcolor: "background.paper",
 } as const;

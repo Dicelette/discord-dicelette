@@ -2,17 +2,16 @@ import { Close, RestartAlt } from "@mui/icons-material";
 import { Box, Button, Drawer, IconButton, Tooltip, Typography } from "@mui/material";
 import { useI18n } from "@shared";
 import type { ReactNode } from "react";
-import { PANEL_WIDTH, sidePanelAsideSx, sidePanelHeaderSx, sidePanelSx } from "./styles";
+import { PANEL_WIDTH, sidePanelHeaderSx, sidePanelSx } from "./styles";
 
 interface Props {
 	open: boolean;
-	desktop: boolean;
 	onClose: () => void;
 	onReset: () => void;
 	children: ReactNode;
 }
 
-export default function SidePanel({ open, desktop, onClose, onReset, children }: Props) {
+export default function SidePanel({ open, onClose, onReset, children }: Props) {
 	const { t } = useI18n();
 	const content = (
 		<Box sx={sidePanelSx}>
@@ -41,13 +40,6 @@ export default function SidePanel({ open, desktop, onClose, onReset, children }:
 			<Box sx={{ p: 2, overflowY: "auto", flexGrow: 1 }}>{children}</Box>
 		</Box>
 	);
-
-	if (desktop)
-		return open ? (
-			<Box component="aside" sx={sidePanelAsideSx}>
-				{content}
-			</Box>
-		) : null;
 
 	return (
 		<Drawer
