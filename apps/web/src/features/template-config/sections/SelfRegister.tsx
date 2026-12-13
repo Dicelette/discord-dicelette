@@ -1,4 +1,8 @@
-import type { ApiGuildData, SelfRegisterAllowance } from "@dicelette/types";
+import {
+	type ApiGuildData,
+	SELF_REGISTER_LEGACY_CHANNEL,
+	type SelfRegisterAllowance,
+} from "@dicelette/types";
 import { selfRegisterAllowance, selfRegisterValue } from "@dicelette/utils";
 import { FormControlLabel, Switch } from "@mui/material";
 import { type Channel, ChannelSelect, SectionTitle, useI18n } from "@shared";
@@ -23,15 +27,23 @@ export default function SelfRegister({ control, textChannels, allChannels }: Pro
 	});
 
 	const allowance = selfRegisterAllowance(field.value);
+	/** Older settings stored the moderation channel id in place of the mode. */
+	const legacyChannel =
+		typeof field.value === "string" && SELF_REGISTER_LEGACY_CHANNEL.test(field.value)
+			? field.value
+			: undefined;
+	const channel = validationChannel.value || legacyChannel;
 	const toggle = (key: keyof SelfRegisterAllowance, label: string, disabled = false) => (
 		<FormControlLabel
 			disabled={disabled}
 			control={
 				<Switch
 					checked={allowance[key]}
-					onChange={(_, checked) =>
-						field.onChange(selfRegisterValue({ ...allowance, [key]: checked }))
-					}
+					onChange={(_, checked) => {
+						if (legacyChannel && !validationChannel.value)
+							validationChannel.onChange(legacyChannel);
+						field.onChange(selfRegisterValue({ ...allowance, [key]: checked }));
+					}}
 				/>
 			}
 			label={t(label)}
@@ -50,7 +62,7 @@ export default function SelfRegister({ control, textChannels, allChannels }: Pro
 						{allowance.moderation && (
 							<ChannelSelect
 								label={t("config.fields.validationChannel")}
-								value={validationChannel.value}
+								value={channel}
 								channels={textChannels}
 								allChannels={allChannels}
 								onChange={(value) => validationChannel.onChange(value ?? "")}
