@@ -305,6 +305,19 @@ describe("opposition in the advanced mode", () => {
 });
 
 describe("comment edit in the advanced mode", () => {
+	it("replaces a comment alone on its template line", () => {
+		const display = {
+			advanced: true,
+			template: "{{player}}\n{{comment}}\n{{verdict}} ({{total}})",
+		};
+		expect(replaceRollComment("<@42>\nold comment\nSuccess (17)", "new", display)).toBe(
+			"<@42>\nnew\nSuccess (17)"
+		);
+		expect(replaceRollComment("<@42>\nSuccess (17)", "new", display)).toBe(
+			"<@42>\nnew\nSuccess (17)"
+		);
+	});
+
 	it("keeps the italics and skips an author-only header", () => {
 		const display = { advanced: true, template: defaultTemplate() };
 		expect(

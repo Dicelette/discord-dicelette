@@ -22,6 +22,13 @@ describe("criticalcount verdicts", () => {
 		expect(count).toMatchObject({ success: 1, failure: 1, criticalSuccess: 0 });
 	});
 
+	it("keeps the markdown characters of a custom label", () => {
+		const count = getTypeFromMessage(message("*<@1>*\n **well_done** — `[17]`"), {
+			labels: { success: "well_done" },
+		});
+		expect(count).toMatchObject({ success: 1 });
+	});
+
 	it("ignores the verdicts written in comments and character names", () => {
 		const count = getTypeFromMessage(
 			message(

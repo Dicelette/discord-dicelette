@@ -25,6 +25,8 @@ const {
 	ManageGuild: MANAGE_GUILD,
 	ManageRoles: MANAGE_ROLES,
 } = PermissionFlagsBits;
+/** Grants dashboard access when no `dashboardAccess` role is configured, like the former `/config` command. */
+const DEFAULT_ACCESS = MANAGE_GUILD | MANAGE_ROLES;
 const USER_EMBED_KEYS = ["embed.user", "embed.add", "embed.old"] as const;
 const STATS_EMBED_KEYS = ["common.statistic", "common.statistics"] as const;
 const DAMAGE_EMBED_KEYS = ["embed.dice", "legacy.dice", "common.macro"] as const;
@@ -183,7 +185,7 @@ export async function userCanManageGuild(
 			| string[]
 			| undefined;
 		if (!dashboardAccess?.length)
-			return setCached(cacheKey, (perms & MANAGE_GUILD) !== BigInt(0));
+			return setCached(cacheKey, (perms & DEFAULT_ACCESS) !== BigInt(0));
 	}
 
 	try {
@@ -201,8 +203,7 @@ export async function userCanManageGuild(
 		if (dashboardAccess && dashboardAccess.length > 0) {
 			result = member.roleIds.some((roleId) => dashboardAccess.includes(roleId));
 		} else {
-			// Default: ManageGuild grants access
-			result = member.hasPermission(MANAGE_GUILD);
+			result = member.hasPermission(MANAGE_GUILD) || member.hasPermission(MANAGE_ROLES);
 		}
 
 		return setCached(cacheKey, result);
@@ -316,9 +317,7 @@ export async function userCanManageGuildViaOAuth(
 		if (!guild) return setCached(cacheKey, false);
 		const perms = BigInt(guild.permissions);
 		const result =
-			guild.owner ||
-			(perms & MANAGE_GUILD) !== BigInt(0) ||
-			(perms & ADMINISTRATOR) !== BigInt(0);
+			guild.owner || (perms & (DEFAULT_ACCESS | ADMINISTRATOR)) !== BigInt(0);
 		return setCached(cacheKey, result);
 	} catch {
 		return false;
