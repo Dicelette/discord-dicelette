@@ -8,7 +8,7 @@ import {
 	verifyTemplateValue,
 } from "@dicelette/core";
 import { Box, useMediaQuery, useTheme } from "@mui/material";
-import { useI18n } from "@shared";
+import { createFormItemId, useI18n } from "@shared";
 import { Form, Formik, type FormikHelpers } from "formik";
 import type { FC } from "react";
 import { useCallback, useMemo } from "react";
@@ -20,16 +20,11 @@ import Macro from "./Blocks/Macro";
 import Statistics from "./Blocks/Statistics";
 import { errorCode } from "./errorsTranslation";
 import type { DataForm } from "./interfaces";
-import { createFormItemId } from "./utils";
 
 const engine = getEngine("browserCrypto");
 
 export type TemplateTab =
-	| "channels"
-	| "general"
-	| "statistics"
-	| "macros"
-	| "customCritical";
+	"channels" | "general" | "statistics" | "macros" | "customCritical";
 
 const hiddenSx = { display: "none" } as const;
 const visibleSx = {} as const;

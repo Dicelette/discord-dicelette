@@ -23,6 +23,7 @@ import {
 } from "@mui/material";
 import {
 	AppTopBar,
+	createFormItemId,
 	DocsButton,
 	toDiscordLocale,
 	useI18n,
@@ -262,7 +263,7 @@ export default function Playground() {
 		const value = rollInput.expression.trim();
 		if (!value) return;
 		const entry: HistoryEntry = {
-			id: crypto.randomUUID(),
+			id: createFormItemId(),
 			expression: value,
 			total: summary?.total,
 			error: rolled.kind !== "ok" || error,

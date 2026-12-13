@@ -66,3 +66,10 @@ export function formatDuration(seconds: number) {
 export function toDiscordLocale(locale: "en" | "fr"): Locale {
 	return locale === "en" ? Locale.EnglishUS : Locale.French;
 }
+
+export function createFormItemId(prefix = "item"): string {
+	if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+		return crypto.randomUUID();
+	}
+	return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}

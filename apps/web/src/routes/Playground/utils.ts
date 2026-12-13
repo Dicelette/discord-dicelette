@@ -1,11 +1,11 @@
 import { type CustomCritical, isNumber } from "@dicelette/core";
 import { parseCustomCritical, rollCustomCritical } from "@dicelette/parse_result";
-import { resolveFormulaHint } from "@shared";
+import { createFormItemId, resolveFormulaHint } from "@shared";
 import type { CustomCriticalEntry } from "./types";
 
 export function newCustomCritical(): CustomCriticalEntry {
 	return {
-		id: crypto.randomUUID(),
+		id: createFormItemId(),
 		name: "",
 		sign: ">=",
 		formula: "",
