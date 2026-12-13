@@ -30,11 +30,13 @@ const VERDICT_START =
 
 /** Translation key of a bold word: a guild's custom verdict label, or a bot translation. */
 function verdictOf(word: string, labels?: RollDisplay["labels"]) {
-	const lower = word.trim().toLowerCase();
-	const custom = (Object.keys(VERDICTS) as VerdictLabel[]).find(
-		(key) => labels?.[key]?.trim().toLowerCase() === lower
-	);
-	return custom ? VERDICTS[custom] : findln(lower);
+	const raw = word.trim().toLowerCase();
+	const plain = raw.replace(/[*_~]/g, "");
+	const custom = (Object.keys(VERDICTS) as VerdictLabel[]).find((key) => {
+		const label = labels?.[key]?.trim().toLowerCase();
+		return label === raw || label === plain;
+	});
+	return custom ? VERDICTS[custom] : findln(plain);
 }
 
 /** Counts critical/regular successes and failures from a Discord message's content, one verdict per line:
@@ -58,7 +60,7 @@ export function getTypeFromMessage(
 			? [pattern.exec(line.replace(/^\s*[※◈✓✕]\s*/, ""))?.groups?.value ?? ""]
 			: [VERDICT_START.exec(line)?.[1] ?? ""];
 		const find = words
-			.map((word) => verdictOf(word.replace(/[*_~]/g, ""), display?.labels))
+			.map((word) => verdictOf(word, display?.labels))
 			.find((key) => COUNTED.has(key));
 		switch (find) {
 			case "roll.critical.success":
