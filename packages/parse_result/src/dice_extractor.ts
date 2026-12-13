@@ -243,15 +243,12 @@ export function processChainedDiceRoll(
 	if (globalComments && finalContent.includes(globalComments))
 		finalContent = finalContent.replace(globalComments, "").trim();
 
-	// Evaluates {{...}} formula blocks before opposition detection, so a comparator inside a formula isn't
-	// mistaken for a second opposition comparator.
-	finalContent = preRollDiceInBrackets(finalContent);
-	finalContent = replaceFormulaInDice(finalContent);
-
-	// Remove opposition before rolling (but keep original content for comments)
-	finalContent = extractOpposition(finalContent)?.dice ?? finalContent;
-
 	try {
+		// Evaluates {{...}} formula blocks before opposition detection, so a comparator inside a formula isn't
+		// mistaken for a second opposition comparator.
+		finalContent = replaceFormulaInDice(preRollDiceInBrackets(finalContent));
+		// Remove opposition before rolling (but keep original content for comments)
+		finalContent = extractOpposition(finalContent)?.dice ?? finalContent;
 		// Remove critical blocks before rolling
 		let cleaned = finalContent.replace(REMOVER_PATTERN.CRITICAL_BLOCK, "");
 		if (disableCompare) cleaned = `{${cleaned}}`;
