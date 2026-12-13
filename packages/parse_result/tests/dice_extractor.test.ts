@@ -199,6 +199,12 @@ describe("dice_extractor", () => {
 	});
 
 	describe("isRolling", () => {
+		it("ignores a message quoting a display template variable", () => {
+			const message = "Mode avancé : `{{verdict}}`, `{{total}}`\n## Notes";
+			expect(() => isRolling(message)).not.toThrow();
+			expect(isRolling(message)).toBeUndefined();
+		});
+
 		it("should return undefined for invalid dice content", () => {
 			const content = "just a message";
 
