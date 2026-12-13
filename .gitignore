@@ -138,3 +138,4 @@ logs/
 playwright-report/
 playwright-report-*
 *.local.*
+backups
