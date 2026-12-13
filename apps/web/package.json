@@ -16,7 +16,7 @@
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
 		"@dicelette/api": "workspace:*",
-		"@dicelette/core": "^2.0.1",
+		"@dicelette/core": "^2.0.2",
 		"@dicelette/localization": "workspace:*",
 		"@dicelette/types": "workspace:*",
 		"@emotion/react": "^11.14.0",
