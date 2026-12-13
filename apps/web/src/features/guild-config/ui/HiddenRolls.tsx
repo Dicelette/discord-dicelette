@@ -3,7 +3,7 @@ import { ChannelSelect, type HiddenRoleProps, useI18n } from "@shared";
 import { memo } from "react";
 import { Controller, useWatch } from "react-hook-form";
 
-function HiddenRolls({ control, textChannels, allChannels }: HiddenRoleProps) {
+function HiddenRolls({ control, messageChannels, allChannels }: HiddenRoleProps) {
 	const hiddenRoll = useWatch({ control, name: "hiddenRoll" });
 	const { t } = useI18n();
 
@@ -40,7 +40,7 @@ function HiddenRolls({ control, textChannels, allChannels }: HiddenRoleProps) {
 										<ChannelSelect
 											label={t("config.fields.channelId")}
 											value={typeof field.value === "string" ? field.value : ""}
-											channels={textChannels}
+											channels={messageChannels}
 											allChannels={allChannels}
 											onChange={(v) => field.onChange(v)}
 										/>

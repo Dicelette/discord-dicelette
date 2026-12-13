@@ -36,7 +36,7 @@ export default function GuildConfigForm({
 		templateState,
 	} = useGuildConfig();
 
-	const { control, handleSubmit, reset, textChannels, isDirty } = useConfigForm(
+	const { control, handleSubmit, reset, messageChannels, isDirty } = useConfigForm(
 		config,
 		channels
 	);
@@ -71,7 +71,7 @@ export default function GuildConfigForm({
 							<Paper sx={paperSx}>
 								<Results
 									control={control}
-									textChannels={textChannels}
+									messageChannels={messageChannels}
 									allChannels={channels}
 								/>
 							</Paper>
@@ -81,7 +81,7 @@ export default function GuildConfigForm({
 							<FormAccordion title={t("config.sections.hiddenRolls")}>
 								<HiddenRolls
 									control={control}
-									textChannels={textChannels}
+									messageChannels={messageChannels}
 									allChannels={channels}
 								/>
 							</FormAccordion>
@@ -99,7 +99,7 @@ export default function GuildConfigForm({
 							<Paper sx={paperSx}>
 								<General
 									control={control}
-									textChannels={textChannels}
+									messageChannels={messageChannels}
 									allChannels={channels}
 								/>
 							</Paper>
@@ -107,7 +107,7 @@ export default function GuildConfigForm({
 								<StripOOC
 									control={control}
 									channels={channels}
-									textChannels={textChannels}
+									messageChannels={messageChannels}
 								/>
 							</FormAccordion>
 						</>

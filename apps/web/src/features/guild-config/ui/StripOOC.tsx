@@ -38,10 +38,10 @@ function decomposeSimpleRegex(regex: string) {
 interface Props {
 	control: Control<ApiGuildData>;
 	channels: Channel[];
-	textChannels: Channel[];
+	messageChannels: Channel[];
 }
 
-function StripOOC({ control, channels, textChannels }: Props) {
+function StripOOC({ control, channels, messageChannels }: Props) {
 	const { t } = useI18n();
 	const stripOOC = useWatch({ control, name: "stripOOC" });
 	const { field: regexField } = useController({ name: "stripOOC.regex", control });
@@ -227,7 +227,7 @@ function StripOOC({ control, channels, textChannels }: Props) {
 							<ChannelSelect
 								label={t("config.fields.stripOocForward")}
 								value={field.value}
-								channels={textChannels}
+								channels={messageChannels}
 								allChannels={channels}
 								onChange={(v) => field.onChange(v ?? "")}
 							/>

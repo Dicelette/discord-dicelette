@@ -11,11 +11,11 @@ const DISCORD_LOCALES = [
 
 interface Props {
 	control: Control<ApiGuildData>;
-	textChannels: Channel[];
+	messageChannels: Channel[];
 	allChannels?: Channel[];
 }
 
-function General({ control, textChannels, allChannels }: Props) {
+function General({ control, messageChannels, allChannels }: Props) {
 	const { t } = useI18n();
 
 	return (
@@ -60,7 +60,7 @@ function General({ control, textChannels, allChannels }: Props) {
 						<ChannelSelect
 							label={t("config.fields.logs")}
 							value={field.value}
-							channels={textChannels}
+							channels={messageChannels}
 							allChannels={allChannels}
 							onChange={(v) => field.onChange(v ?? "")}
 						/>
