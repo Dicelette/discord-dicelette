@@ -1,24 +1,31 @@
 import type { ApiGuildData } from "@dicelette/types";
 import { Box, Paper, Stack } from "@mui/material";
-import { ConfigFormFooter, useConfigForm, useI18n } from "@shared";
+import { ConfigFormFooter, useConfigForm, useDirtyReport, useI18n } from "@shared";
 import { useCallback, useMemo } from "react";
+import { FormAccordion } from "../user-config/ui/atoms";
 import Links from "../user-config/ui/sections/Links";
 import { DEFAULT_TEMPLATE } from "../user-config/utils";
 import { useGuildConfig } from "./context";
 import {
-	Channels,
 	DashboardAccess,
 	DiceBehaviour,
 	General,
 	HiddenRolls,
 	Results,
+	RollDisplay,
 	StripOOC,
 } from "./ui";
 
 const paperSx = { p: 3 } as const;
-const linksPaperSx = { p: 0 } as const;
 
-export default function GuildConfigForm() {
+/** `server`: server settings; `display`: roll results (threads, display, pity, hidden rolls). */
+export default function GuildConfigForm({
+	page = "server",
+	onDirtyChange,
+}: {
+	page?: "server" | "display";
+	onDirtyChange?: (dirty: boolean) => void;
+}) {
 	const { t } = useI18n();
 	const {
 		config,
@@ -31,7 +38,7 @@ export default function GuildConfigForm() {
 		templateState,
 	} = useGuildConfig();
 
-	const { control, handleSubmit, reset, textChannels, isDirty } = useConfigForm(
+	const { control, handleSubmit, reset, messageChannels, isDirty } = useConfigForm(
 		config,
 		channels
 	);
@@ -40,6 +47,9 @@ export default function GuildConfigForm() {
 		const saved = config?.createLinkTemplate ?? DEFAULT_TEMPLATE;
 		return JSON.stringify(templateState.value) !== JSON.stringify(saved);
 	}, [templateState.value, config?.createLinkTemplate]);
+
+	const formDirty = isDirty || (page === "display" && isTemplateDirty);
+	useDirtyReport(formDirty, onDirtyChange);
 
 	const handleSaveAndReset = useCallback(
 		async (data: ApiGuildData) => {
@@ -58,56 +68,59 @@ export default function GuildConfigForm() {
 		<Stack spacing={2}>
 			<Box component="form" onSubmit={handleSubmit(handleSaveAndReset)}>
 				<Stack spacing={2}>
-					<Paper sx={paperSx}>
-						<DashboardAccess
-							control={control}
-							roles={roles}
-							isStrictAdmin={isStrictAdmin}
-						/>
-					</Paper>
-					<Paper sx={{ p: 3 }} title={t("config.sections.general")}>
-						<General control={control} />
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<Channels
-							control={control}
-							textChannels={textChannels}
-							allChannels={channels}
-						/>
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<Results
-							control={control}
-							textChannels={textChannels}
-							allChannels={channels}
-						/>
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<DiceBehaviour control={control} />
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<StripOOC control={control} channels={channels} textChannels={textChannels} />
-					</Paper>
-
-					<Paper sx={paperSx}>
-						<HiddenRolls
-							control={control}
-							textChannels={textChannels}
-							allChannels={channels}
-						/>
-					</Paper>
-
-					<Paper sx={linksPaperSx}>
-						<Links isTemplate={true} state={templateState} />
-					</Paper>
+					{page === "display" ? (
+						<>
+							<FormAccordion title={t("config.sections.diceBehaviour")}>
+								<DiceBehaviour control={control} />
+							</FormAccordion>
+							<Paper sx={paperSx}>
+								<Results
+									control={control}
+									messageChannels={messageChannels}
+									allChannels={channels}
+								/>
+							</Paper>
+							<Paper sx={paperSx}>
+								<RollDisplay control={control} />
+							</Paper>
+							<FormAccordion title={t("config.sections.hiddenRolls")}>
+								<HiddenRolls
+									control={control}
+									messageChannels={messageChannels}
+									allChannels={channels}
+								/>
+							</FormAccordion>
+							<Links isTemplate={true} state={templateState} />
+						</>
+					) : (
+						<>
+							<Paper sx={paperSx}>
+								<DashboardAccess
+									control={control}
+									roles={roles}
+									isStrictAdmin={isStrictAdmin}
+								/>
+							</Paper>
+							<Paper sx={paperSx}>
+								<General
+									control={control}
+									messageChannels={messageChannels}
+									allChannels={channels}
+								/>
+							</Paper>
+							<FormAccordion title={t("config.stripOOC.title")}>
+								<StripOOC
+									control={control}
+									channels={channels}
+									messageChannels={messageChannels}
+								/>
+							</FormAccordion>
+						</>
+					)}
 				</Stack>
 
 				<ConfigFormFooter
-					isDirty={isDirty || isTemplateDirty}
+					isDirty={formDirty}
 					saving={saving}
 					onReset={() => {
 						reset();

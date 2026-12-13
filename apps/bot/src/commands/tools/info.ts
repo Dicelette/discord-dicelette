@@ -118,6 +118,6 @@ function buttonsLinks(ul: Translation, langToUse: Djs.Locale) {
 			.setLabel(ul("info.dashboard"))
 			.setStyle(Djs.ButtonStyle.Link)
 			.setEmoji("📊")
-			.setURL("https://dashboard.dicelette.app/"),
+			.setURL(buttons.dashboard),
 	];
 }

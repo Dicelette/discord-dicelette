@@ -1,11 +1,10 @@
 import { DragDropContext, Droppable, type DropResult } from "@hello-pangea/dnd";
 import { Box } from "@mui/material";
-import { useI18n } from "@shared";
+import { createFormItemId, useI18n } from "@shared";
 import { FieldArray, type FormikHelpers } from "formik";
 import { memo, useCallback, useEffect, useId, useMemo, useRef } from "react";
 import { Section } from "../../Atoms";
 import type { DataForm } from "../../interfaces";
-import { createFormItemId } from "../../utils";
 import { SCROLLABLE_TBODY_SX, TABLE_SX } from "../styles";
 import RenderRow from "./RenderRow";
 

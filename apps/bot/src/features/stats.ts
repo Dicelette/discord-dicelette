@@ -31,6 +31,7 @@ import {
 	isArrayEqual,
 	logger,
 	QUERY_URL_PATTERNS,
+	selfRegisterAllowance,
 } from "@dicelette/utils";
 import { getTemplateByInteraction, getUserNameAndChar, updateMemory } from "database";
 import * as Djs from "discord.js";
@@ -42,12 +43,7 @@ import {
 	replaceEmbedInList,
 	sendLogs,
 } from "messages";
-import {
-	allowEdit,
-	continueCancelButtons,
-	editUserButtons,
-	selfRegisterAllowance,
-} from "utils";
+import { allowEdit, continueCancelButtons, editUserButtons } from "utils";
 import { BaseFeature } from "./base";
 import { MacroFeature } from "./macro";
 import { UserFeature } from "./user";

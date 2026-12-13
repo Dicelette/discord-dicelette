@@ -14,7 +14,7 @@ import * as Djs from "discord.js";
 import { VERSION } from "../../../../version";
 import {
 	fetchAllCommands,
-	getConfigIds,
+	getConfigId,
 	getHelpDBCmd,
 	getIDForAdminDB,
 } from "./commandId";
@@ -82,22 +82,11 @@ export class GetInfo {
 
 	async getAdminDBIDs() {
 		const commandsID = await this.getCommandsID();
-		const idsAdmin = getConfigIds(commandsID);
 		const replySection = [];
 
 		replySection.push(
 			new Djs.TextDisplayBuilder().setContent(
-				dedent(
-					this.ul("help.admin.messageNoDB", {
-						delete: idsAdmin?.[t("timer.name")] || 0,
-						display: idsAdmin?.[t("display.title")] || 0,
-						language: idsAdmin?.[t("config.lang.options.name")] || 0,
-						logs: idsAdmin?.[t("logs.name")] || 0,
-						result: idsAdmin?.[t("changeThread.name")] || 0,
-						self_register: idsAdmin?.[t("config.selfRegister.name")] || 0,
-						timestamp: idsAdmin?.[t("timestamp.name")] || 0,
-					})
-				)
+				dedent(this.ul("help.admin.messageNoDB", { id: getConfigId(commandsID) || 0 }))
 			)
 		);
 		const idsAdminDB = getIDForAdminDB(
@@ -113,14 +102,12 @@ export class GetInfo {
 							calc: idsAdminDB[t("calc.title")],
 							dbroll: idsAdminDB[t("dbRoll.name")],
 							delete_char: idsAdminDB[t("deleteChar.name")],
-							dice: idsAdminDB["auto_role dice"],
 							gm: {
 								calc: idsAdminDB["gm calc"],
 								dbRoll: idsAdminDB["gm dbroll"],
 								macro: idsAdminDB["gm macro"],
 							},
 							macro: idsAdminDB[t("common.macro")],
-							stat: idsAdminDB["auto_role statistics"],
 						})
 					)
 				)
@@ -191,7 +178,6 @@ export class GetInfo {
 					display: helpDBCmd?.[t("display.title")] || 0,
 					graph: helpDBCmd?.[t("graph.name")] || 0,
 					macro: helpDBCmd?.[t("common.macro")] || 0,
-					register: helpDBCmd?.[t("register.name")] || 0,
 				})
 			),
 			flags: Djs.MessageFlags.Ephemeral,

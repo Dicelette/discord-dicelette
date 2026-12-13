@@ -39,6 +39,7 @@ function getInitialTab(admin: boolean, userCharCount: number): ActiveTab {
 
 export type ActiveTab =
 	| "admin"
+	| "display"
 	| "template"
 	| "user"
 	| "characters"
@@ -65,7 +66,8 @@ interface State {
 	charactersRefreshToken: number;
 	channels: Channel[];
 	roles: Role[];
-	hasUnsavedChanges: boolean;
+	/** Forms with unsaved edits, by form key. */
+	dirtyForms: ReadonlySet<string>;
 	guildName: string | null;
 	guildIcon: string | null;
 }
@@ -95,7 +97,7 @@ type Action =
 	| { type: "update_config"; updates: Partial<ApiGuildData> }
 	| { type: "mount_tab"; tab: ActiveTab }
 	| { type: "set_tab"; tab: ActiveTab }
-	| { type: "set_dirty"; value: boolean };
+	| { type: "set_dirty"; form: string; value: boolean };
 
 function reducer(state: State, action: Action): State {
 	switch (action.type) {
@@ -145,8 +147,13 @@ function reducer(state: State, action: Action): State {
 				: { ...state, mountedTabs: new Set([...state.mountedTabs, action.tab]) };
 		case "set_tab":
 			return { ...state, tab: action.tab };
-		case "set_dirty":
-			return { ...state, hasUnsavedChanges: action.value };
+		case "set_dirty": {
+			if (state.dirtyForms.has(action.form) === action.value) return state;
+			const dirtyForms = new Set(state.dirtyForms);
+			if (action.value) dirtyForms.add(action.form);
+			else dirtyForms.delete(action.form);
+			return { ...state, dirtyForms };
+		}
 	}
 }
 
@@ -180,7 +187,7 @@ export function useDashboard(guildId: string | undefined) {
 		charactersRefreshToken: 0,
 		channels: [],
 		roles: [],
-		hasUnsavedChanges: false,
+		dirtyForms: new Set<string>(),
 		guildName: null,
 		guildIcon: null,
 	});
@@ -401,17 +408,19 @@ export function useDashboard(guildId: string | undefined) {
 		}
 	}, [guildId]);
 
+	const hasUnsavedChanges = state.dirtyForms.size > 0;
+
 	const handleTabChange = useCallback(
 		(_: unknown, v: ActiveTab) => {
-			if (state.hasUnsavedChanges) return;
+			if (hasUnsavedChanges) return;
 			dispatch({ type: "mount_tab", tab: v });
 			startTransition(() => dispatch({ type: "set_tab", tab: v }));
 		},
-		[state.hasUnsavedChanges]
+		[hasUnsavedChanges]
 	);
 
-	const setHasUnsavedChanges = useCallback((value: boolean) => {
-		dispatch({ type: "set_dirty", value });
+	const setFormDirty = useCallback((form: string, value: boolean) => {
+		dispatch({ type: "set_dirty", form, value });
 	}, []);
 
 	const setError = useCallback((value: string | null) => {
@@ -426,7 +435,8 @@ export function useDashboard(guildId: string | undefined) {
 		...state,
 		setError,
 		setRefreshSuccess,
-		setHasUnsavedChanges,
+		hasUnsavedChanges,
+		setFormDirty,
 		handleSave,
 		handleCharactersRefresh,
 		handleTabChange,

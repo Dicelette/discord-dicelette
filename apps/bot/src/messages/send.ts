@@ -1,6 +1,6 @@
 import { fetchChannel } from "@dicelette/helpers";
 import { createUrl, type ResultAsText } from "@dicelette/parse_result";
-import type { Settings, Translation } from "@dicelette/types";
+import { DEFAULT_DELETE_AFTER, type Settings, type Translation } from "@dicelette/types";
 import { logger } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import { embedError, findMessageBefore, threadToSend } from "messages";
@@ -9,17 +9,19 @@ export async function sendLogs(
 	message: string,
 	guild: Djs.Guild,
 	db: Settings,
-	allowMentions?: boolean
-) {
-	const channel = db.get(guild.id, "logs");
+	allowMentions?: boolean,
+	channel = db.get(guild.id, "logs")
+): Promise<boolean> {
 	try {
-		if (!channel) return;
-		const channelToSend = (await fetchChannel(guild, channel)) as Djs.TextChannel;
+		if (!channel) return false;
+		const channelToSend = await fetchChannel(guild, channel);
+		if (!channelToSend?.isSendable()) return false;
 		const allowedMentions = allowMentions ? undefined : {};
 		await channelToSend.send({ allowedMentions, content: message });
+		return true;
 	} catch (error) {
 		logger.warn(error as Error);
-		return;
+		return false;
 	}
 }
 /** Replies with an ephemeral error embed. */
@@ -171,7 +173,7 @@ export async function sendResult(
 		});
 		const anchor = settings.get(interaction.guild!.id, "context");
 		const dbTime = settings.get(interaction.guild!.id, "deleteAfter");
-		const timer = dbTime ? dbTime : 180000;
+		const timer = dbTime ?? DEFAULT_DELETE_AFTER;
 		let messageId: string | undefined;
 		if (anchor && !channel.isDMBased()) {
 			messageId = replyInteraction.id;

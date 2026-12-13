@@ -2,6 +2,7 @@ import type { GuildData, StripOOC } from "@dicelette/types";
 import { isRegexSafe } from "@dicelette/utils";
 import type { Request, Response } from "express";
 import { Router } from "express";
+import { cleanRollDisplay } from "../rollDisplay";
 import { type DashboardDeps, permCache } from "../types";
 import { makeRequireAdmin, requireAuth } from "../utils";
 
@@ -39,6 +40,7 @@ export function createConfigRouter(deps: DashboardDeps) {
 			"logs",
 			"rollChannel",
 			"disableThread",
+			"keepInput",
 			"hiddenRoll",
 			"managerId",
 			"deleteAfter",
@@ -48,6 +50,7 @@ export function createConfigRouter(deps: DashboardDeps) {
 			"context",
 			"linkToLogs",
 			"allowSelfRegister",
+			"validationChannel",
 			"pity",
 			"disableCompare",
 			"sortOrder",
@@ -55,6 +58,7 @@ export function createConfigRouter(deps: DashboardDeps) {
 			"createLinkTemplate",
 			"dashboardAccess",
 			"customFormula",
+			"rollDisplay",
 		];
 
 		const updates = req.body as Record<string, unknown>;
@@ -97,6 +101,15 @@ export function createConfigRouter(deps: DashboardDeps) {
 			}
 		}
 
+		if ("rollDisplay" in updates) {
+			const rollDisplay = cleanRollDisplay(updates.rollDisplay);
+			if (rollDisplay === false) {
+				res.status(400).json({ error: "Invalid rollDisplay" });
+				return;
+			}
+			updates.rollDisplay = rollDisplay;
+		}
+
 		const merged: GuildData = { ...current };
 
 		for (const key of allowedKeys) {
@@ -110,11 +123,14 @@ export function createConfigRouter(deps: DashboardDeps) {
 			) {
 				delete merged[key];
 			} else {
-				(merged as Record<keyof GuildData, unknown>)[key] = value;
+				// Empty template strings are meaningful (no separator, no final line).
+				(merged as Record<keyof GuildData, unknown>)[key] =
+					key === "createLinkTemplate" ? value : withoutEmptyStrings(value);
 			}
 		}
 
 		settings.set(guildId, merged);
+		if ("lang" in updates) deps.clearGuildLocale?.(guildId);
 
 		// When dashboardAccess changes, invalidate permission cache for this guild
 		// so access checks immediately reflect the new role list
@@ -126,4 +142,10 @@ export function createConfigRouter(deps: DashboardDeps) {
 	});
 
 	return router;
+}
+
+/** Drops the `""` fields of a settings object, sent by cleared selects. */
+function withoutEmptyStrings(value: unknown) {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+	return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== ""));
 }

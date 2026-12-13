@@ -33,6 +33,8 @@ const languageSelectSx = {
 interface Props {
 	/** Where the logo/wordmark links to. Defaults to the servers list. */
 	logoHref?: string;
+	/** Wordmark text. Defaults to the dashboard name. */
+	title?: string;
 	/** Extra nav items rendered before the theme/language controls (e.g. docs, playground links). */
 	leadingNav?: ReactNode;
 	/** Extra nav items rendered after the theme/language controls (e.g. user avatar menu). */
@@ -40,7 +42,12 @@ interface Props {
 }
 
 /** Top app bar shared by the authenticated dashboard layout and standalone public pages. */
-export default function AppTopBar({ logoHref = "/", leadingNav, trailingNav }: Props) {
+export default function AppTopBar({
+	logoHref = "/",
+	title,
+	leadingNav,
+	trailingNav,
+}: Props) {
 	const { t } = useI18n();
 
 	return (
@@ -56,7 +63,7 @@ export default function AppTopBar({ logoHref = "/", leadingNav, trailingNav }: P
 						style={{ flexShrink: 0 }}
 					/>
 					<Typography variant="h6" component="span" sx={appTitleSx}>
-						{t("login.title")}
+						{title ?? t("login.title")}
 					</Typography>
 				</Button>
 				<Box sx={spacerSx} />

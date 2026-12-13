@@ -21,6 +21,8 @@ interface Props {
 	isDirty: boolean;
 	saving: boolean;
 	onReset?: () => void;
+	/** Without it, the save button submits the surrounding form. */
+	onSave?: () => void;
 	saveSuccess?: boolean;
 }
 
@@ -137,6 +139,7 @@ export default function ConfigFormFooter({
 	isDirty,
 	saving,
 	onReset,
+	onSave,
 	saveSuccess,
 }: Props) {
 	const { t } = useI18n();
@@ -194,7 +197,8 @@ export default function ConfigFormFooter({
 							)}
 
 							<Button
-								type="submit"
+								type={onSave ? "button" : "submit"}
+								onClick={onSave}
 								variant="contained"
 								size="small"
 								disabled={saving}

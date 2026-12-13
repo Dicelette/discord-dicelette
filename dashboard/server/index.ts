@@ -1,9 +1,10 @@
-import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { important, logger } from "@dicelette/utils";
 import cors from "cors";
 import type { NextFunction, Request, Response } from "express";
 import express from "express";
 import jwt from "jsonwebtoken";
+import { createAccountRouter } from "./account";
 import { AUTH_COOKIE, createAuthRouter } from "./auth";
 import type { JwtPayload } from "./express";
 import { createGuildRouter } from "./guilds";
@@ -150,6 +151,7 @@ export function startDashboardServer(deps: DashboardDeps): void {
 			cookieSecure
 		)
 	);
+	app.use("/api/account", makeRateLimit(60, 60_000), createAccountRouter(deps));
 	// Guild routes: 300 req/min per user for reads, 30 req/min for writes — shared across every guild the user
 	// visits (keyed by userId), leaving room for fast browsing. Built once at startup to avoid leaking memory.
 	const guildReadLimit = makeRateLimit(300, 60_000);
@@ -161,10 +163,9 @@ export function startDashboardServer(deps: DashboardDeps): void {
 	app.use("/api/guilds", createGuildRouter(deps));
 
 	if (process.env.NODE_ENV === "production") {
-		const distPath = fileURLToPath(new URL("../../../apps/web/dist", import.meta.url));
-		const indexHtmlPath = fileURLToPath(
-			new URL("../../../apps/web/dist/index.html", import.meta.url)
-		);
+		// From the cwd so it works both from `dist/` and from sources (tsx).
+		const distPath = path.resolve(process.cwd(), "apps/web/dist");
+		const indexHtmlPath = path.join(distPath, "index.html");
 		// `index: false`: `/` goes through the page handler for its meta tags.
 		app.use(express.static(distPath, { index: false }));
 

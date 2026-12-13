@@ -7,16 +7,9 @@ import type { TemplateResult } from "./database";
 
 dotenv.config({ path: process.env.PROD ? ".env.prod" : ".env", quiet: true });
 
-export const TUTORIAL_IMAGES = [
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_1.png?raw=true",
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_2.png?raw=true",
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_3.png?raw=true",
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_4.png?raw=true",
-	"https://github.com/Dicelette/dicelette.github.io/blob/main/static/assets/tuto/allow_commands_5.png?raw=true",
-];
-
 export const LINKS = {
 	buttons: {
+		dashboard: "https://dashboard.dicelette.app/",
 		discord: "https://discord.gg/cfduUxFaZR",
 		github: "https://github.com/Dicelette/discord-dicelette/",
 		kofi: "https://ko-fi.com/mara__li",
@@ -40,6 +33,12 @@ export const LINKS = {
 
 export const DISCORD_ERROR_CODE = [50001, 50013, 50007];
 export const MATCH_API_ERROR = /DiscordAPIError\[(50001|50013|50007)\]/;
+
+/** Snowflake saved by older dashboards as the self-registration "moderation channel": it meant moderation. */
+export const SELF_REGISTER_LEGACY_CHANNEL = /^\d{17,20}$/;
+
+/** Discord channel types that can receive bot messages: text, public thread, private thread. */
+export const MESSAGE_CHANNEL_TYPES: readonly number[] = [0, 11, 12];
 
 export const EMOJI_MATH = `<:math:${process.env.MATH_EMOJI_ID ?? "1394002540143710358"}>_ _`;
 

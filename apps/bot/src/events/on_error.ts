@@ -40,8 +40,8 @@ export async function interactionError(
 		const db = client.settings.get(interaction.guild.id, "logs");
 		if (db) {
 			try {
-				const logs = (await fetchChannel(interaction.guild, db)) as Djs.GuildBasedChannel;
-				if (logs instanceof Djs.TextChannel) {
+				const logs = await fetchChannel(interaction.guild, db);
+				if (logs?.isSendable()) {
 					await logs.send(`\`\`\`\n${(e as Error).message}\n\`\`\``);
 				}
 			} catch (logError) {

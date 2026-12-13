@@ -1,7 +1,11 @@
 import type { ApiGuildData } from "@dicelette/types";
 import { Box, Paper, Stack } from "@mui/material";
-import { ConfigFormFooter, type ConfigFormProps, useConfigForm } from "@shared";
-import { useEffect } from "react";
+import {
+	ConfigFormFooter,
+	type ConfigFormProps,
+	useConfigForm,
+	useDirtyReport,
+} from "@shared";
 import { AutoRole } from "./atoms";
 import { SelfRegister } from "./sections";
 import TemplateManager from "./TemplateManager.tsx";
@@ -20,14 +24,12 @@ export default function ModelConfigForm({
 	channels,
 	roles,
 }: ConfigFormProps) {
-	const { control, handleSubmit, isDirty, reset, textChannels } = useConfigForm(
+	const { control, handleSubmit, isDirty, reset, messageChannels } = useConfigForm(
 		config,
 		channels
 	);
 
-	useEffect(() => {
-		onDirtyChange?.(isDirty);
-	}, [isDirty, onDirtyChange]);
+	useDirtyReport(isDirty, onDirtyChange);
 
 	const handleSaveAndReset = async (data: ApiGuildData) => {
 		await onSave(data);
@@ -57,7 +59,7 @@ export default function ModelConfigForm({
 					<Paper sx={paperSx}>
 						<SelfRegister
 							control={control}
-							textChannels={textChannels}
+							textChannels={messageChannels}
 							allChannels={channels}
 						/>
 					</Paper>

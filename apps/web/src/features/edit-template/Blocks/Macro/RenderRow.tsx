@@ -1,12 +1,11 @@
 import { Draggable } from "@hello-pangea/dnd";
 import { Box, Tooltip } from "@mui/material";
-import { useI18n } from "@shared";
+import { createFormItemId, useI18n } from "@shared";
 import { memo, type ReactElement, useCallback, useMemo } from "react";
 import { Tablefield } from "../../Atoms";
 import CopyButton from "../../Atoms/button/copyButton";
 import RemoveButton from "../../Atoms/button/removeButton";
 import type { MacroValues } from "../../interfaces";
-import { createFormItemId } from "../../utils";
 import { BTN_CELL_SX, CELL_SX, DUPLICATE_ROW_SX, ROW_SX } from "../styles";
 import { macroErrorMessage, macroValueErrorMessage } from "./errors";
 
