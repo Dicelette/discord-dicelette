@@ -37,6 +37,7 @@ export function useSnippetsState(
 		newName: entries.state.newName,
 		newValue: entries.state.newValue,
 		hasDuplicateName: entries.hasDuplicateName,
+		generation: entries.generation,
 		validateEntries: validateSnippets,
 		addEntry: entries.actions.addEntry,
 		mergeData: entries.actions.mergeData,

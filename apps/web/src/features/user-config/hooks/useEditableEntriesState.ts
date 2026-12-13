@@ -50,11 +50,20 @@ function reducer<TValue>(
 			return { ...state, data: renamed };
 		}
 		case "update_entry_value":
+			if (!(action.name in state.data)) return state;
 			return { ...state, data: { ...state.data, [action.name]: action.value } };
 		case "merge_data":
 			return { ...state, data: { ...state.data, ...action.entries } };
 		case "set_data":
-			return { ...state, data: action.data, newName: "", newValue: "", addError: null };
+			return {
+				...state,
+				data: action.data,
+				newName: "",
+				newValue: "",
+				addError: null,
+				error: null,
+				success: false,
+			};
 		case "set_new_name":
 			return { ...state, newName: action.value };
 		case "set_new_value":
@@ -74,6 +83,8 @@ function reducer<TValue>(
 
 export function useEditableEntriesState<TValue>(initialData: Record<string, TValue>) {
 	const importRef = useRef<HTMLInputElement>(null);
+	/** Bumped on reset so pending add/import completions are dropped. */
+	const generation = useRef(0);
 	const [state, dispatch] = useReducer(reducer<TValue>, {
 		data: initialData,
 		newName: "",
@@ -118,6 +129,7 @@ export function useEditableEntriesState<TValue>(initialData: Record<string, TVal
 		dispatch({ type: "merge_data", entries });
 	}, []);
 	const setData = useCallback((data: Record<string, TValue>) => {
+		generation.current++;
 		dispatch({ type: "set_data", data });
 	}, []);
 	const setNewName = useCallback((value: string) => {
@@ -197,6 +209,7 @@ export function useEditableEntriesState<TValue>(initialData: Record<string, TVal
 	return {
 		state,
 		importRef,
+		generation,
 		hasDuplicateName,
 		actions,
 		baseState,

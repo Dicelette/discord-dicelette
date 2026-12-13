@@ -2,7 +2,7 @@ import { Delete } from "@mui/icons-material";
 import { Box, IconButton, TextField, Tooltip } from "@mui/material";
 import { resolveFormulaHint, useI18n } from "@shared";
 import { memo, useEffect, useRef, useState } from "react";
-import { useShake } from "../../hooks";
+import { useDraft, useShake } from "../../hooks";
 import type { AttributeRowProps } from "../../types";
 import { SHAKE_KEYFRAMES } from "./styles";
 
@@ -48,7 +48,7 @@ const AttributeRow = memo(function AttributeRow({
 	tRef.current = t;
 
 	const [localName, setLocalName] = useState(name);
-	const [localValue, setLocalValue] = useState(String(value));
+	const [localValue, setLocalValue] = useDraft(String(value));
 	const [nameError, setNameError] = useState<string | null>(null);
 	const [formulaHint, setFormulaHint] = useState<string | null>(null);
 	const [formulaError, setFormulaError] = useState(false);

@@ -42,6 +42,7 @@ export function useAttributesState(
 		newName: entries.state.newName,
 		newValue: entries.state.newValue,
 		hasDuplicateName: entries.hasDuplicateName,
+		generation: entries.generation,
 		validateEntries: validateAttributes,
 		addEntry: entries.actions.addEntry,
 		mergeData: entries.actions.mergeData,
