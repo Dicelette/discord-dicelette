@@ -77,9 +77,7 @@ export async function addAutoRole(
 		const errorMessage = `\`\`\`\n${(e as Error).message}\n\`\`\``;
 		if (dbLogs) {
 			const logs = await fetchChannel(interaction.guild!, dbLogs);
-			if (logs?.type === Djs.ChannelType.GuildText) {
-				await logs.send(errorMessage);
-			}
+			if (logs?.isSendable()) await logs.send(errorMessage);
 		} else {
 			// DM the server owner; this is important enough to surface directly.
 			const owner = await interaction.guild!.fetchOwner();
