@@ -265,7 +265,7 @@ describe("roll header", () => {
 		expect(replaceRollComment(text, "new", display)).toMatch(/ — _new_$/);
 		const bare = header(display).join("\n");
 		expect(bare).not.toContain("—  ");
-		expect(replaceRollComment(bare, "new", display)?.split("\n")[1]).toBe("_new_");
+		expect(replaceRollComment(bare, "new", display)).toBe(`${bare} — _new_`);
 	});
 
 	it("lets comment edits find the comment wherever it is", () => {
@@ -304,7 +304,28 @@ describe("opposition in the advanced mode", () => {
 	});
 });
 
+describe("advanced template values", () => {
+	it("keeps placeholders written in a label", () => {
+		const text = render("1d20>=10", {
+			advanced: true,
+			template: "{{player}} {{verdict}} {{total}}",
+			labels: { success: "{{time}}", failure: "{{time}}" },
+		});
+		expect(text).toContain("{{time}}");
+	});
+});
+
 describe("comment edit in the advanced mode", () => {
+	it("adds a missing comment where the template puts it", () => {
+		const display = {
+			advanced: true,
+			template: "{{player}}\n{{verdict}} ({{total}})\nNote: {{comment}}",
+		};
+		expect(replaceRollComment("<@42>\nSuccess (17)", "new", display)).toBe(
+			"<@42>\nSuccess (17)\nNote: new"
+		);
+	});
+
 	it("replaces a comment alone on its template line", () => {
 		const display = {
 			advanced: true,

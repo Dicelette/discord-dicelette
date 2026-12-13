@@ -343,8 +343,12 @@ export const HELP_GROUPS = [
 /** Problems of a message template: `author`/`roll` block saving, `verdict` only stops the critical counts. */
 export function templateIssues(template?: string) {
 	if (!template?.trim()) return {};
-	const has = (keys: readonly string[]) =>
-		new RegExp(`\\{\\{\\s*(?:${keys.join("|")})\\s*\\}\\}`).test(template);
+	const lines = template.split("\n");
+	// Per line, like `splitTemplate`: a placeholder split over two lines is never filled.
+	const has = (keys: readonly string[]) => {
+		const placeholder = new RegExp(`\\{\\{\\s*(?:${keys.join("|")})\\s*\\}\\}`);
+		return lines.some((line) => placeholder.test(line));
+	};
 	return {
 		author: !has(AUTHOR_KEYS),
 		roll: !has(LINE_KEYS),

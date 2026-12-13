@@ -80,6 +80,13 @@ describe("replaceRollComment", () => {
 		expect(updatedLines.slice(2)).toEqual(originalLines.slice(2));
 	});
 
+	it("replaces the whole comment when it holds asterisks", () => {
+		const original = "**__Aria__** (*<@42>*)\n *hello *world**\n  **Success** — `[17]`";
+		expect(replaceRollComment(original, "new")).toBe(
+			"**__Aria__** (*<@42>*)\n *new*\n  **Success** — `[17]`"
+		);
+	});
+
 	it("sanitizes the incoming reply text (newlines, leading #, stray asterisks)", () => {
 		const result = rollUntil("1d20");
 		const res = new ResultAsText(result, DATA);

@@ -49,6 +49,8 @@ function isResolvedComparator(rollValue?: string, originalDice?: string): boolea
 	}
 }
 
+/** Stands for `{{` in roll values until the header placeholders are filled. */
+const ESCAPED_BRACES = "\uE000";
 const VERDICT_KEYS = {
 	success: "roll.success",
 	failure: "roll.failure",
@@ -145,7 +147,10 @@ export class ResultAsText {
 					)
 				: [];
 			const body = [before, lines.join("\n"), after];
-			return this.header(body.join("\n"), authorId, time, true);
+			return this.header(body.join("\n"), authorId, time, true).replaceAll(
+				ESCAPED_BRACES,
+				"{{"
+			);
 		}
 		const format = headerFormat(this.data.config?.rollDisplay);
 		if (!format) return undefined;
@@ -235,7 +240,16 @@ export class ResultAsText {
 		const { block = "" } = splitTemplate(template);
 		return (values) => {
 			const [total, chained] = splitTotal(values.total);
-			return fillTemplate(block, rawValues({ ...values, total }), { total: chained });
+			// Header placeholders are filled afterwards: a value must not be read as one.
+			const escaped = Object.fromEntries(
+				Object.entries(rawValues({ ...values, total })).map(([key, value]) => [
+					key,
+					value?.replaceAll("{{", ESCAPED_BRACES),
+				])
+			);
+			return fillTemplate(block, escaped, {
+				total: chained.replaceAll("{{", ESCAPED_BRACES),
+			});
 		};
 	}
 

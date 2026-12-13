@@ -55,8 +55,9 @@ export function cleanRollDisplay(value: unknown): RollDisplay | undefined | fals
 		if (choice !== values[0]) (clean as Record<string, string>)[key] = choice;
 	}
 	if (input.labels !== undefined) {
-		if (typeof input.labels !== "object" || input.labels === null) return false;
-		const labels = input.labels as Record<string, unknown>;
+		const { labels: raw } = input;
+		if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return false;
+		const labels = raw as Record<string, unknown>;
 		for (const key of VERDICT_LABELS) {
 			const label = labels[key];
 			if (label === undefined) continue;
