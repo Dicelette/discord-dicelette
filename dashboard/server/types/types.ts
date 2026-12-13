@@ -158,4 +158,5 @@ export interface DashboardDeps {
 	) => Promise<void>;
 	clearTemplateDerivedAutocompleteCache?: (templateID?: GuildData["templateID"]) => void;
 	refreshTemplateAutocompleteCache?: (templateID?: GuildData["templateID"]) => void;
+	clearGuildLocale?: (guildId: string) => void;
 }

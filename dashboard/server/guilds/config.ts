@@ -128,6 +128,7 @@ export function createConfigRouter(deps: DashboardDeps) {
 		}
 
 		settings.set(guildId, merged);
+		if ("lang" in updates) deps.clearGuildLocale?.(guildId);
 
 		// When dashboardAccess changes, invalidate permission cache for this guild
 		// so access checks immediately reflect the new role list
