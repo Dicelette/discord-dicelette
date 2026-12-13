@@ -123,7 +123,9 @@ export function createConfigRouter(deps: DashboardDeps) {
 			) {
 				delete merged[key];
 			} else {
-				(merged as Record<keyof GuildData, unknown>)[key] = withoutEmptyStrings(value);
+				// Empty template strings are meaningful (no separator, no final line).
+				(merged as Record<keyof GuildData, unknown>)[key] =
+					key === "createLinkTemplate" ? value : withoutEmptyStrings(value);
 			}
 		}
 
