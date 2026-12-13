@@ -1,17 +1,24 @@
 import type { ApiGuildData, SelfRegisterAllowance } from "@dicelette/types";
 import { selfRegisterAllowance, selfRegisterValue } from "@dicelette/utils";
 import { FormControlLabel, Switch } from "@mui/material";
-import { SectionTitle, useI18n } from "@shared";
+import { type Channel, ChannelSelect, SectionTitle, useI18n } from "@shared";
 import { type Control, useController } from "react-hook-form";
 
 interface Props {
 	control: Control<ApiGuildData>;
+	textChannels: Channel[];
+	allChannels?: Channel[];
 }
 
-export default function SelfRegister({ control }: Props) {
+export default function SelfRegister({ control, textChannels, allChannels }: Props) {
 	const { t } = useI18n();
 	const { field } = useController({
 		name: "allowSelfRegister",
+		control,
+	});
+
+	const { field: validationChannel } = useController({
+		name: "validationChannel",
 		control,
 	});
 
@@ -40,6 +47,15 @@ export default function SelfRegister({ control }: Props) {
 					<>
 						{toggle("moderation", "config.fields.selfRegisterModeration")}
 						{toggle("disallowChannel", "config.fields.selfRegisterDisallowChannel")}
+						{allowance.moderation && (
+							<ChannelSelect
+								label={t("config.fields.validationChannel")}
+								value={validationChannel.value}
+								channels={textChannels}
+								allChannels={allChannels}
+								onChange={(value) => validationChannel.onChange(value ?? "")}
+							/>
+						)}
 					</>
 				)}
 			</div>

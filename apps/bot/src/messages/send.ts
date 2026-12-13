@@ -9,9 +9,9 @@ export async function sendLogs(
 	message: string,
 	guild: Djs.Guild,
 	db: Settings,
-	allowMentions?: boolean
+	allowMentions?: boolean,
+	channel = db.get(guild.id, "logs")
 ) {
-	const channel = db.get(guild.id, "logs");
 	try {
 		if (!channel) return;
 		const channelToSend = (await fetchChannel(guild, channel)) as Djs.TextChannel;

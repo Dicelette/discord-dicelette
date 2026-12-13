@@ -85,7 +85,8 @@
 			"stripOocRegexPreview": "Generated regex: {regex}",
 			"stripOocSuffix": "Suffix",
 			"stripOocThreadMode": "Thread mode (ignore global channel)",
-			"timestamp": "Show timestamp in logs"
+			"timestamp": "Show timestamp in logs",
+			"validationChannel": "Validation requests channel (default: logs)"
 		},
 		"sections": {
 			"channels": "Channels",

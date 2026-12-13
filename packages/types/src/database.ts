@@ -5,6 +5,15 @@ import type { UserOptionValues } from "./userOptions";
 /** Delay before roll results are deleted when `deleteAfter` is unset (ms); `0` keeps them. */
 export const DEFAULT_DELETE_AFTER = 180000;
 
+/** Settings holding a channel ID, cleared when that channel is deleted. */
+export const GUILD_CHANNEL_KEYS = [
+	"logs",
+	"managerId",
+	"privateChannel",
+	"rollChannel",
+	"validationChannel",
+] as const;
+
 export interface GuildData {
 	lang?: Djs.Locale;
 	/** Channel ID for sheet-edit logs. */
@@ -46,6 +55,8 @@ export interface GuildData {
 	user: Record<string, UserGuildData[]>;
 	/** @see SelfRegisterAllowance */
 	allowSelfRegister?: boolean | string;
+	/** Channel for sheet validation requests; falls back to `logs`. */
+	validationChannel?: string;
 	stripOOC?: Partial<StripOOC>;
 	/** Format used when exporting a result as text via the menu. @see LinksVariables */
 	createLinkTemplate?: TemplateResult;

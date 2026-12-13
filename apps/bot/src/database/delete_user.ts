@@ -1,5 +1,5 @@
 import type { EClient } from "@dicelette/client";
-import type { GuildData, UserMessageId } from "@dicelette/types";
+import { GUILD_CHANNEL_KEYS, type GuildData, type UserMessageId } from "@dicelette/types";
 import { logger } from "@dicelette/utils";
 import type * as Djs from "discord.js";
 import { addRestriction } from "event";
@@ -73,11 +73,8 @@ export async function deleteIfChannelOrThread(
 		client.template.delete(guildID);
 		await addRestriction(client, guildID);
 	}
-	if (db.get(guildID, "logs") === channelID) db.delete(guildID, "logs");
-	if (db.get(guildID, "managerId") === channelID) db.delete(guildID, "managerId");
-	if (db.get(guildID, "privateChannel") === channelID)
-		db.delete(guildID, "privateChannel");
-	if (db.get(guildID, "rollChannel") === channelID) db.delete(guildID, "rollChannel");
+	for (const key of GUILD_CHANNEL_KEYS)
+		if (db.get(guildID, key) === channelID) db.delete(guildID, key);
 }
 
 function cleanUserDB(
