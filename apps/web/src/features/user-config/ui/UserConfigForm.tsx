@@ -1,6 +1,6 @@
 import type { AccountSettings, TemplateResult, UserSettingsData } from "@dicelette/types";
 import Stack from "@mui/material/Stack";
-import { ConfigFormFooter } from "@shared";
+import { ConfigFormFooter, useDirtyReport } from "@shared";
 import { useCallback, useMemo, useState } from "react";
 import "uniformize";
 import { accountConfigApi, guildConfigApi } from "../api";
@@ -18,11 +18,12 @@ interface Props {
 	/** Without a server, edits the account settings (used outside servers). */
 	guildId?: string;
 	initialConfig: (Partial<UserSettingsData> & AccountSettings) | null;
+	onDirtyChange?: (dirty: boolean) => void;
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-export default function UserConfigForm({ guildId, initialConfig }: Props) {
+export default function UserConfigForm({ guildId, initialConfig, onDirtyChange }: Props) {
 	const configApi = useMemo(
 		() => (guildId ? guildConfigApi(guildId) : accountConfigApi),
 		[guildId]
@@ -64,6 +65,7 @@ export default function UserConfigForm({ guildId, initialConfig }: Props) {
 		template: !same(template.value, saved.template),
 	};
 	const isDirty = Object.values(dirty).some(Boolean);
+	useDirtyReport(isDirty, onDirtyChange);
 
 	const onSave = async () => {
 		setSaving(true);

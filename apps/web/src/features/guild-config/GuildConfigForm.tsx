@@ -1,6 +1,6 @@
 import type { ApiGuildData } from "@dicelette/types";
 import { Box, Paper, Stack } from "@mui/material";
-import { ConfigFormFooter, useConfigForm, useI18n } from "@shared";
+import { ConfigFormFooter, useConfigForm, useDirtyReport, useI18n } from "@shared";
 import { useCallback, useMemo } from "react";
 import { FormAccordion } from "../user-config/ui/atoms";
 import Links from "../user-config/ui/sections/Links";
@@ -21,8 +21,10 @@ const paperSx = { p: 3 } as const;
 /** `server`: server settings; `display`: roll results (threads, display, pity, hidden rolls). */
 export default function GuildConfigForm({
 	page = "server",
+	onDirtyChange,
 }: {
 	page?: "server" | "display";
+	onDirtyChange?: (dirty: boolean) => void;
 }) {
 	const { t } = useI18n();
 	const {
@@ -45,6 +47,9 @@ export default function GuildConfigForm({
 		const saved = config?.createLinkTemplate ?? DEFAULT_TEMPLATE;
 		return JSON.stringify(templateState.value) !== JSON.stringify(saved);
 	}, [templateState.value, config?.createLinkTemplate]);
+
+	const formDirty = isDirty || (page === "display" && isTemplateDirty);
+	useDirtyReport(formDirty, onDirtyChange);
 
 	const handleSaveAndReset = useCallback(
 		async (data: ApiGuildData) => {
@@ -115,7 +120,7 @@ export default function GuildConfigForm({
 				</Stack>
 
 				<ConfigFormFooter
-					isDirty={isDirty || (page === "display" && isTemplateDirty)}
+					isDirty={formDirty}
 					saving={saving}
 					onReset={() => {
 						reset();

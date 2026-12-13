@@ -23,7 +23,7 @@ import {
 } from "@mui/icons-material";
 import { Alert, Box, Button, CircularProgress, IconButton, Tooltip } from "@mui/material";
 import { GuildHeader, useI18n } from "@shared";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
 	CharactersTab,
@@ -87,6 +87,7 @@ export default function Dashboard() {
 		refreshSuccess,
 		charactersRefreshToken,
 		hasUnsavedChanges,
+		setFormDirty,
 		channels,
 		roles,
 		guildName,
@@ -98,6 +99,15 @@ export default function Dashboard() {
 		bumpCharactersRefreshToken,
 		retryLoad,
 	} = useDashboard(guildId);
+
+	const configDirtyHandlers = useMemo(
+		() => ({
+			admin: (dirty: boolean) => setFormDirty("admin", dirty),
+			display: (dirty: boolean) => setFormDirty("display", dirty),
+			template: (dirty: boolean) => setFormDirty("template", dirty),
+		}),
+		[setFormDirty]
+	);
 
 	const karmaTabMounted = mountedTabs.has("karma-server") || mountedTabs.has("karma-me");
 	const karmaOverview = useKarmaOverview(guildId ?? "", karmaTabMounted);
@@ -227,7 +237,10 @@ export default function Dashboard() {
 
 	const selectTab = (value: ActiveTab) => {
 		setDrawerOpen(false);
-		if (hasUnsavedChanges) return;
+		if (hasUnsavedChanges) {
+			if (value !== tab) enqueueToast(t("config.unsaved"), "warning");
+			return;
+		}
 		if (value !== tab) handleTabChange(undefined, value);
 		refreshTabData(value);
 	};
@@ -317,7 +330,10 @@ export default function Dashboard() {
 								saveSuccess={saveSuccess}
 								onSave={handleSave}
 							>
-								<GuildConfigForm page={page === "admin" ? "server" : "display"} />
+								<GuildConfigForm
+									page={page === "admin" ? "server" : "display"}
+									onDirtyChange={configDirtyHandlers[page]}
+								/>
 							</GuildConfigProvider>
 						</TabPanel>
 					))}
@@ -331,6 +347,7 @@ export default function Dashboard() {
 								saving={saving}
 								channels={channels}
 								roles={roles}
+								onDirtyChange={configDirtyHandlers.template}
 								onTemplateChange={refetchConfig}
 								onCharactersDeleted={handleCharactersRefresh}
 							/>
