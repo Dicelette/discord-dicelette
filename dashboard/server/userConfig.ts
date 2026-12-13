@@ -37,7 +37,10 @@ export function validateUserEntries(
 	if (ignoreNotfound !== undefined && typeof ignoreNotfound !== "string")
 		return { error: "Invalid ignoreNotfound format" };
 
-	const replaceUnknown = ignoreNotfound?.trim() || stored?.ignoreNotfound;
+	const replaceUnknown =
+		ignoreNotfound !== undefined
+			? ignoreNotfound.trim() || undefined
+			: stored?.ignoreNotfound;
 	const userAttrs = attributes ?? stored?.attributes;
 	const validateFn =
 		type === "attributes"
@@ -66,9 +69,14 @@ export function applyUserConfig(
 	let validAttributes: Record<string, number | string> | undefined;
 	if (attributes !== undefined) {
 		if (!isRecord(attributes)) return { error: "Invalid attributes format" };
-		const currentAttrs = stored?.attributes ?? {};
+		// The new map replaces the stored one: formulas may only reference its own entries.
+		const replacement = Object.fromEntries(
+			Object.entries(attributes).filter(
+				([, value]) => typeof value === "number" || typeof value === "string"
+			)
+		) as Record<string, number | string>;
 		const { valid, errors } = validateEntries(attributes, (name, value) =>
-			validateAttributeEntry(name, value, currentAttrs)
+			validateAttributeEntry(name, value, replacement)
 		);
 		if (Object.keys(errors).length > 0) return { errors };
 		validAttributes = valid as Record<string, number | string>;
