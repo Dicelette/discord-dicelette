@@ -62,7 +62,7 @@ export default function FlagSymbolsFields({
 								placeholder={
 									hidden
 										? t("config.rollDisplay.flags.hidden")
-										: DISCORD_FLAG_DEFAULTS[flag] || t("config.rollDisplay.flags.none")
+										: DISCORD_FLAG_DEFAULTS[flag]
 								}
 								disabled={hidden}
 								value={value[flag] ?? ""}

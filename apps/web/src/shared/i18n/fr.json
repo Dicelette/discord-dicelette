@@ -210,7 +210,6 @@
 			"flags": {
 				"title": "Symboles des dés",
 				"hidden": "Masqué",
-				"none": "Barré",
 				"hide": "Masquer ce symbole",
 				"show": "Afficher ce symbole",
 				"names": {

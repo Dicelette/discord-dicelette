@@ -49,7 +49,7 @@ describe("ResultAsText with display settings", () => {
 		expect(text({})).toMatch(/\d▲/);
 		const custom = text({ flagSymbols: { "critical-success": "⭐", drop: "x" } });
 		expect(custom).toMatch(/\d⭐/);
-		expect(custom).toMatch(/\d̶x/);
+		expect(custom).toMatch(/\dx⭐/);
 	});
 
 	it("hides the notation and the header comparison", () => {
