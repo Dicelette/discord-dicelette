@@ -11,15 +11,17 @@ export async function sendLogs(
 	db: Settings,
 	allowMentions?: boolean,
 	channel = db.get(guild.id, "logs")
-) {
+): Promise<boolean> {
 	try {
-		if (!channel) return;
-		const channelToSend = (await fetchChannel(guild, channel)) as Djs.TextChannel;
+		if (!channel) return false;
+		const channelToSend = await fetchChannel(guild, channel);
+		if (!channelToSend?.isSendable()) return false;
 		const allowedMentions = allowMentions ? undefined : {};
 		await channelToSend.send({ allowedMentions, content: message });
+		return true;
 	} catch (error) {
 		logger.warn(error as Error);
-		return;
+		return false;
 	}
 }
 /** Replies with an ephemeral error embed. */
