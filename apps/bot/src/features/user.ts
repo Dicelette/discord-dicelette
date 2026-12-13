@@ -7,7 +7,7 @@ import {
 	reuploadAvatar,
 } from "@dicelette/helpers";
 import { parseEmbedFields } from "@dicelette/parse_result";
-import type { UserData } from "@dicelette/types";
+import { SELF_REGISTER_LEGACY_CHANNEL, type UserData } from "@dicelette/types";
 import {
 	allValueUndefOrEmptyString,
 	cleanAvatarUrl,
@@ -418,8 +418,19 @@ export class UserFeature extends BaseFeature {
 
 		const guild = interaction.guild!;
 		const settings = this.client.settings;
-		const channel =
-			settings.get(guild.id, "validationChannel") || settings.get(guild.id, "logs");
+		const allowSelfRegister = settings.get(guild.id, "allowSelfRegister");
+		const legacyChannel =
+			typeof allowSelfRegister === "string" &&
+			SELF_REGISTER_LEGACY_CHANNEL.test(allowSelfRegister)
+				? allowSelfRegister
+				: undefined;
+		const channels = new Set(
+			[
+				settings.get(guild.id, "validationChannel"),
+				legacyChannel,
+				settings.get(guild.id, "logs"),
+			].filter((id): id is string => !!id)
+		);
 		const content = (role: string) =>
 			this.ul("logs.validationWaiting", {
 				role,
@@ -427,10 +438,9 @@ export class UserFeature extends BaseFeature {
 				user: `${this.interactionUser.id}`,
 			});
 		const moderators = `\n-# ${pingModeratorRole(guild)}`;
-		if (channel) {
-			await Messages.sendLogs(content(moderators), guild, settings, true, channel);
-			return;
-		}
+		for (const channel of channels)
+			if (await Messages.sendLogs(content(moderators), guild, settings, true, channel))
+				return;
 		const systemChannel = guild.safetyAlertsChannel;
 		if (systemChannel?.isSendable()) {
 			await systemChannel.send({ content: content(moderators) });

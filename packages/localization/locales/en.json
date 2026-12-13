@@ -584,7 +584,7 @@
 			"name": "info"
 		},
 		"invit": {
-			"dashboard": "__By default__, I'll respond in {{- lang}} and dice results stay where they are rolled.\nLanguage, result channel, logs, character sheet model… **everything** is configured from the [dashboard]({{- link}}). You can find the link at any time with </admin dashboard:{{- id}}>.",
+			"dashboard": "__By default__, I'll respond in {{- lang}} and dice results stay where they are rolled.\nLanguage, result channel, logs, character sheet model… **everything** is configured from the [dashboard]({{- link}}). You can find the link at any time with {{- command}}.",
 			"link": "You can find [the documentation here]({{- docLink}}), as I still have lots of customization options!",
 			"serv": "Hello ! I'm Dicelette !\nThank you for adding me to {{- serv}}."
 		},

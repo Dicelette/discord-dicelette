@@ -38,9 +38,11 @@ export async function helpAtInvit(guild: Djs.Guild): Promise<void> {
 	)
 		systemChannel = "dm";
 
+	const configId = getConfigId(cmdsId);
+	const command = configId ? `</admin dashboard:${configId}>` : "`/admin dashboard`";
 	const msg = dedent(`
 	${ul("help.invit.serv", { serv: guild.name })}
-	${ul("help.invit.dashboard", { id: getConfigId(cmdsId) ?? 0, lang, link: LINKS.buttons.dashboard })}
+	${ul("help.invit.dashboard", { command, lang, link: LINKS.buttons.dashboard })}
 
 	${ul("help.invit.link", { docLink })}`);
 	const owner = await guild.fetchOwner();

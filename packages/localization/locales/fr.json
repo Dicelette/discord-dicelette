@@ -584,7 +584,7 @@
 			"name": "info"
 		},
 		"invit": {
-			"dashboard": "__Par défaut__, je réponds en {{- lang}} et les résultats des jets restent là où ils sont lancés.\nLangue, salon des résultats, logs, modèle de fiche… **tout** se configure depuis le [dashboard]({{- link}}). Vous pouvez retrouver le lien à tout moment avec </admin dashboard:{{- id}}>.",
+			"dashboard": "__Par défaut__, je réponds en {{- lang}} et les résultats des jets restent là où ils sont lancés.\nLangue, salon des résultats, logs, modèle de fiche… **tout** se configure depuis le [dashboard]({{- link}}). Vous pouvez retrouver le lien à tout moment avec {{- command}}.",
 			"link": "Vous pouvez retrouver [la documentation ici]({{- docLink}}), car j'ai encore de nombreuses options de personnalisation !",
 			"serv": "Salut ! Je suis Dicelette !\nMerci de m'avoir ajouté sur {{- serv}}."
 		},

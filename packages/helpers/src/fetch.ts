@@ -37,7 +37,7 @@ export async function fetchChannel(
 	try {
 		// Fallback for threads or non-guild cached channels accessible via the global client cache
 		const any = await guild.client.channels.fetch(channelId as string);
-		if (!any?.isDMBased()) return any as Djs.GuildBasedChannel;
+		if (any && !any.isDMBased() && any.guildId === guild.id) return any;
 	} catch (error) {
 		logger.warn(
 			`Fallback fetch failed for channel ${channelId}:`,
