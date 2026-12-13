@@ -114,7 +114,7 @@ export async function fetchThread(
  */
 export async function setTags(
 	forum: Djs.ForumChannel,
-	tagName = "Dice Roll",
+	tagName = "Dicelette",
 	tagEmoji = "🪡"
 ) {
 	const allTags = forum.availableTags;
