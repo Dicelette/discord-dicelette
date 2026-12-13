@@ -3,7 +3,7 @@ import { getUserSettings } from "@dicelette/helpers";
 import { replaceRollComment } from "@dicelette/parse_result";
 import type { DiscordTextChannel, Translation } from "@dicelette/types";
 import { COMMENT_EDIT_PREFIX } from "@dicelette/types";
-import { createRegexFromText, MESSAGE_LINK_PATTERN, regexTest } from "@dicelette/utils";
+import { editPrefixRegex, MESSAGE_LINK_PATTERN, regexTest } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import { getAuthor } from "./criticalcount";
 import { embedError } from "./embeds";
@@ -124,19 +124,10 @@ export async function handleCommentEditReply(
 		message.guild?.id,
 		message.author.id
 	).prefixEditComment;
-	//3 cas :
-	// - undefined (=> on retourne sur COMMENT_EDIT_PREFIX)
-	// - regex (commence et termine par /)
-	// - string (simple text => commence par ce texte)
-	// En soit, pour les deux derniers cas, on peut juste faire un regex commun => ^(prefixEditComment|COMMENT_EDIT_PREFIX) ou regex pour le regex
-	let isRegex = false;
-	let regex: RegExp | undefined = new RegExp(`^${COMMENT_EDIT_PREFIX}`);
-	if (prefix) {
-		if (regexTest(prefix)) {
-			regex = createRegexFromText(prefix);
-			isRegex = true;
-		} else regex = new RegExp(`^${prefix}`);
-	}
+	// A regex prefix (`$/…/$`) may keep a capture group as the comment; an unsafe one falls back to the default.
+	const custom = prefix ? editPrefixRegex(prefix) : undefined;
+	const isRegex = !!prefix && !!custom && regexTest(prefix);
+	const regex = custom ?? new RegExp(`^${COMMENT_EDIT_PREFIX}`);
 	if (!trimmed.toLowerCase().match(regex)) return false;
 	let newComment = trimmed.replace(regex, "");
 

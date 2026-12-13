@@ -5,6 +5,7 @@ import {
 	type UserOptionKey,
 	type UserSettingsData,
 } from "@dicelette/types";
+import { editPrefixRegex } from "@dicelette/utils";
 import { validateEntries } from "./utils";
 
 type StoredConfig = Partial<Pick<UserSettingsData, "attributes" | "snippets">> &
@@ -63,6 +64,9 @@ export function applyUserConfig(
 		if (body[key] === undefined) continue;
 		const parsed = parseUserOption(key, body[key]);
 		if (!parsed.ok) return { error: parsed.error };
+		const prefix = key === "prefixEditComment" && parsed.value;
+		if (typeof prefix === "string" && !editPrefixRegex(prefix))
+			return { error: "prefixEditComment is too complex and could freeze the bot" };
 		options.set(key, parsed.value);
 	}
 

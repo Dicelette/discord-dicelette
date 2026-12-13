@@ -1,4 +1,5 @@
 import vm from "node:vm";
+import { createRegexFromText, regexTest } from "./regex";
 
 /** Strings shaped to trigger catastrophic backtracking, regardless of the pattern's actual target characters. */
 const REDOS_PROBES = [
@@ -30,4 +31,25 @@ export function isRegexSafe(pattern: string, flags = ""): boolean {
 		}
 	}
 	return true;
+}
+
+const editPrefixes = new Map<string, RegExp | undefined>();
+
+/** Regex of a comment edit prefix: `$/regex/flags$` when safe, else the text escaped; undefined when unsafe. */
+export function editPrefixRegex(prefix: string): RegExp | undefined {
+	if (!editPrefixes.has(prefix)) {
+		if (editPrefixes.size >= 500) editPrefixes.clear();
+		editPrefixes.set(prefix, buildEditPrefix(prefix));
+	}
+	return editPrefixes.get(prefix);
+}
+
+function buildEditPrefix(prefix: string) {
+	if (!regexTest(prefix)) return new RegExp(`^${RegExp.escape(prefix)}`);
+	try {
+		const regex = createRegexFromText(prefix);
+		return isRegexSafe(regex.source, regex.flags) ? regex : undefined;
+	} catch {
+		return undefined;
+	}
 }
