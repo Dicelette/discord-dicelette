@@ -108,6 +108,8 @@ export const PARSE_RESULT_PATTERNS = {
 } as const;
 
 export const CHARACTER_DETECTION = / @([\p{L}\p{M}._-]+)/u;
+/** A user, role or channel mention, or a profile link: forbidden in character names, read as the roll author. */
+export const NAME_MENTION_PATTERN = /<(?:@[!&]?|#)\d+>|discord\.com\/users\/\d+/;
 export const MENTION_ID_DETECTION = /<[@#]&?(\d+)>>?/;
 export const COMPILED_COMMENTS = /^(_ _|\s+)?(?<comment>\*.*?\*)$/gm;
 /** The roll author in a rendered roll-result message: the first mention, or the profile link on the character name. */
