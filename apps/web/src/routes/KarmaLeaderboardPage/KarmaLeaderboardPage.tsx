@@ -68,7 +68,7 @@ export default function KarmaLeaderboardPage() {
 	}, [guildId, t]);
 
 	const title = t("karma.leaderboard.title");
-	const guild = data.guild;
+	const guild = loading || error ? null : data.guild;
 
 	return (
 		<Box className="min-h-screen flex flex-col">

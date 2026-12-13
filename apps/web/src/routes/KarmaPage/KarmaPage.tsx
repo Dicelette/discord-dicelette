@@ -47,6 +47,7 @@ export default function KarmaPage() {
 	}, [guildId, userId, t]);
 
 	const title = t("karma.publicTitle");
+	const guild = loading || error ? null : entry?.guild;
 
 	return (
 		<Box className="min-h-screen flex flex-col">
@@ -73,12 +74,12 @@ export default function KarmaPage() {
 				>
 					{t("karma.backToLeaderboard")}
 				</Button>
-				{entry?.guild ? (
+				{guild ? (
 					<Box sx={{ mb: 3 }}>
 						<GuildHeader
 							guildId={guildId}
-							name={entry.guild.name}
-							icon={entry.guild.icon}
+							name={guild.name}
+							icon={guild.icon}
 							size="small"
 							subtitle={title}
 						/>
