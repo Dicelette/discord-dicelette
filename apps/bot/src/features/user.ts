@@ -16,13 +16,14 @@ import {
 	NoChannel,
 	NoEmbed,
 	QUERY_URL_PATTERNS,
+	selfRegisterAllowance,
 	verifyAvatarUrl,
 } from "@dicelette/utils";
 import { getTemplateByInteraction } from "database";
 import * as Djs from "discord.js";
 import { MacroFeature, STATS_PER_PAGE, StatsFeature } from "features";
 import * as Messages from "messages";
-import { continueCancelButtons, selfRegisterAllowance } from "utils";
+import { continueCancelButtons } from "utils";
 import { BaseFeature } from "./base";
 
 /**
@@ -39,7 +40,8 @@ export class UserFeature extends BaseFeature {
 		const moderatorPermission = interaction.guild?.members.cache
 			.get(this.interactionUser.id)
 			?.permissions.has(Djs.PermissionsBitField.Flags.ManageRoles);
-		const isModerator = this.selfRegister || moderatorPermission;
+		const isModerator =
+			selfRegisterAllowance(this.selfRegister).allowSelfRegister || moderatorPermission;
 
 		if (isModerator) await this.show(moderatorPermission);
 		else
@@ -114,11 +116,11 @@ export class UserFeature extends BaseFeature {
 					)
 			);
 		const components = [charNameInput, avatarInputs];
-		if (!this.selfRegister || isModerator)
+		const selfRegister = selfRegisterAllowance(this.selfRegister);
+		if (!selfRegister.allowSelfRegister || isModerator)
 			//set the userIdInput in the first position if selfRegister is false or the user is a moderator
 			components.unshift(userIdInputs);
-		if (!this.selfRegister?.toString().endsWith("_channel") || isModerator)
-			components.push(channelIdInput);
+		if (!selfRegister.disallowChannel || isModerator) components.push(channelIdInput);
 		if (this.havePrivate && isModerator) {
 			const privateInput: Djs.LabelBuilder = new Djs.LabelBuilder()
 				.setLabel(this.ul("modals.private.name"))
@@ -335,7 +337,7 @@ export class UserFeature extends BaseFeature {
 		if (!this.template) return;
 
 		const isModerator =
-			this.selfRegister ||
+			selfRegisterAllowance(this.selfRegister).allowSelfRegister ||
 			interaction.guild?.members.cache
 				.get(this.interactionUser.id)
 				?.permissions.has(Djs.PermissionsBitField.Flags.ManageRoles);
@@ -385,13 +387,11 @@ export class UserFeature extends BaseFeature {
 	async button(): Promise<void> {
 		const interaction = this.interaction as Djs.ButtonInteraction;
 		if (!this.template || !this.client || !this.characters) return;
-		const selfAllow = this.client.settings.get(
-			interaction.guild!.id,
-			"allowSelfRegister"
+		const { allowSelfRegister, moderation } = selfRegisterAllowance(
+			this.client.settings.get(interaction.guild!.id, "allowSelfRegister")
 		);
-		const selfRegisterAllow = selfAllow ? /true/.test(selfAllow.toString()) : false;
 		const isModerator =
-			selfRegisterAllow ||
+			(allowSelfRegister && !moderation) ||
 			interaction.guild?.members.cache
 				.get(this.interactionUser.id)
 				?.permissions.has(Djs.PermissionsBitField.Flags.ManageRoles);
