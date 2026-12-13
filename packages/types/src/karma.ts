@@ -30,7 +30,18 @@ export interface ApiKarmaOverview {
 	users: ApiKarmaEntry[];
 }
 
+export interface KarmaGuildInfo {
+	name: string;
+	/** Discord icon hash */
+	icon: string | null;
+}
+
 /** Public, unauthenticated payload for a shareable leaderboard link. */
 export interface ApiKarmaLeaderboard {
 	users: ApiKarmaEntry[];
+	guild: KarmaGuildInfo | null;
+}
+
+export interface ApiKarmaPublicEntry extends ApiKarmaEntry {
+	guild: KarmaGuildInfo | null;
 }

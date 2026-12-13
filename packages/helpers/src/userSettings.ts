@@ -5,6 +5,7 @@ import { getExpression, replaceStatsInDiceFormula } from "@dicelette/parse_resul
 import type { Snippets, Translation } from "@dicelette/types";
 import { capitalizeBetweenPunct, logger } from "@dicelette/utils";
 import * as Djs from "discord.js";
+import { getUserSettings } from "./guild_context";
 
 export async function chunkMessage(
 	entries: [string, string | number][],
@@ -419,9 +420,7 @@ export function getSettingsAutoComplete(
 ) {
 	const options = interaction.options as Djs.CommandInteractionOptionResolver;
 	const focused = options.getFocused(true);
-	const userId = interaction.user.id;
-	const guildId = interaction.guild!.id;
-	const data = client.userSettings.get(guildId, userId);
+	const data = getUserSettings(client, interaction.guild?.id, interaction.user.id);
 	const macros: Snippets | Record<string, number | string> = data?.[type] ?? {};
 	let choices: string[] = [];
 	if (focused.name === "name") {

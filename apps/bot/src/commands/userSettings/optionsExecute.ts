@@ -10,7 +10,7 @@ import {
 	type UserOptionKey,
 } from "@dicelette/types";
 import * as Djs from "discord.js";
-import { displayedCommandName, groupName, slashEntries } from "./options";
+import { displayedCommandName, groupName, slashEntries, specT } from "./options";
 
 /**
  * Returns `false` when the interaction does not target a generated subcommand.
@@ -23,6 +23,8 @@ export async function userOptionsExecute(
 	const group = interaction.options.getSubcommandGroup(false);
 	const subcommand = interaction.options.getSubcommand(true);
 	const { ul } = getLangAndConfig(client, interaction);
+	const st = specT(t);
+	const sul = specT(ul);
 	const entries = slashEntries(USER_OPTIONS).filter(
 		(e) => groupName(e.key, e.spec, t) === group
 	);
@@ -32,7 +34,7 @@ export async function userOptionsExecute(
 	const ephemeral = Djs.MessageFlags.Ephemeral;
 
 	const displayed = entries.find(
-		(e) => e.spec.display && t(e.spec.display.subcommand) === subcommand
+		(e) => e.spec.display && st(e.spec.display.subcommand) === subcommand
 	);
 
 	if (displayed?.spec.display) {
@@ -43,8 +45,8 @@ export async function userOptionsExecute(
 		await interaction.botReply({
 			content:
 				value === undefined
-					? ul(display!.empty, { name, context: displayed.def.context })
-					: ul(display!.reply, {
+					? sul(display!.empty, { name, context: displayed.def.context })
+					: sul(display!.reply, {
 							[valueParam]: value,
 							name,
 							context: displayed.def.context,
@@ -54,12 +56,12 @@ export async function userOptionsExecute(
 		return true;
 	}
 
-	const entry = entries.find((e) => t(e.spec.subcommand) === subcommand);
+	const entry = entries.find((e) => st(e.spec.subcommand) === subcommand);
 	if (!entry) return false;
 	const { def, spec } = entry;
 	const key = entry.key as UserOptionKey;
 	const name = displayedCommandName(entry.key, spec, ul);
-	const optionName = t(spec.valueName);
+	const optionName = st(spec.valueName);
 	const raw =
 		def.kind === "boolean"
 			? interaction.options.getBoolean(optionName)
@@ -69,7 +71,7 @@ export async function userOptionsExecute(
 
 	if (!parsed.ok) {
 		await interaction.botReply({
-			content: ul(spec.messages.invalid, {
+			content: sul(spec.messages.invalid, {
 				[spec.valueParam]: raw,
 				error: parsed.error,
 				name,
@@ -88,7 +90,7 @@ export async function userOptionsExecute(
 		value: String(parsed.value),
 		context: entry.def.context,
 	};
-	params.value = formatResult(entry.def, parsed.value, ul);
+	params.value = formatResult(entry.def, parsed.value, ul) ?? params.value;
 
 	const message =
 		parsed.value !== undefined
@@ -96,7 +98,7 @@ export async function userOptionsExecute(
 			: !existed && spec.messages.notFound
 				? spec.messages.notFound
 				: spec.messages.reset;
-	await interaction.botReply({ content: ul(message, params), flags: ephemeral });
+	await interaction.botReply({ content: sul(message, params), flags: ephemeral });
 	return true;
 }
 

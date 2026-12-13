@@ -53,6 +53,7 @@ export const USER_OPTIONS = {
 			},
 		},
 		section: "general",
+		serverOnly: true,
 		context: "male",
 		validate: (value: string) => {
 			if (regexTest(value)) {

@@ -1,12 +1,48 @@
 import type { EClient } from "@dicelette/client";
 import { findln } from "@dicelette/localization";
-import { type Count, type CriticalCount, IGNORE_COUNT_KEY } from "@dicelette/types";
+import {
+	messageTemplate,
+	templateAuthor,
+	templateLinePattern,
+} from "@dicelette/parse_result";
+import {
+	type Count,
+	type CriticalCount,
+	IGNORE_COUNT_KEY,
+	type RollDisplay,
+	type VerdictLabel,
+} from "@dicelette/types";
 import { ROLL_MENTION_PATTERN } from "@dicelette/utils";
 import type * as Djs from "discord.js";
 import { clearCacheKey, createCacheKey } from "../commands";
 
-/** Counts critical/regular successes and failures from a Discord message's content. */
-function getTypeFroMessage(message: Djs.Message | Djs.PartialMessage): Count {
+const VERDICTS: Record<VerdictLabel, string> = {
+	success: "roll.success",
+	failure: "roll.failure",
+	criticalSuccess: "roll.critical.success",
+	criticalFailure: "roll.critical.failure",
+};
+
+const COUNTED = new Set<string>([...Object.values(VERDICTS), "common.failure"]);
+/** Bold word starting a roll line: comments (`*…*`) and the character (`**__…__**`) never match. */
+const VERDICT_START =
+	/^\s*(?:_ _\s*)?(?:[※◈✓✕]\s*)?(?:__[^_]+__\s*—\s*)*\*{2}(?![*_])(.+?)\*{2}/;
+
+/** Translation key of a bold word: a guild's custom verdict label, or a bot translation. */
+function verdictOf(word: string, labels?: RollDisplay["labels"]) {
+	const lower = word.trim().toLowerCase();
+	const custom = (Object.keys(VERDICTS) as VerdictLabel[]).find(
+		(key) => labels?.[key]?.trim().toLowerCase() === lower
+	);
+	return custom ? VERDICTS[custom] : findln(lower);
+}
+
+/** Counts critical/regular successes and failures from a Discord message's content, one verdict per line:
+ * where the server's message template puts it, else the bold word starting the line. */
+export function getTypeFromMessage(
+	message: Djs.Message | Djs.PartialMessage,
+	display?: RollDisplay
+): Count {
 	const count: Count = {
 		criticalFailure: 0,
 		criticalSuccess: 0,
@@ -15,43 +51,53 @@ function getTypeFroMessage(message: Djs.Message | Djs.PartialMessage): Count {
 	};
 	if (!message.content) return count;
 	if (message.content.includes(IGNORE_COUNT_KEY.emoji)) return count;
-	const msgs = message.content.split("\n");
-
-	if (!msgs.length) return count;
-	for (const msg of msgs) {
-		const word = msg.trim();
-		const firstWord = /^\s*(?:_ _\s*|\s{2,})?\*{2}(.*?)\*{2}/.exec(word)?.[1];
-		if (!firstWord) continue;
-		const find = findln(firstWord.toLowerCase());
-		if (find) {
-			switch (find) {
-				case "roll.critical.success":
-					count.criticalSuccess++;
-					count.success++;
-					break;
-				case "roll.success":
-					count.success++;
-					break;
-				case "roll.critical.failure":
-					count.criticalFailure++;
-					count.failure++;
-					break;
-				case "common.failure":
-				case "roll.failure":
-					count.failure++;
-					break;
-			}
+	const template = messageTemplate(display);
+	const pattern = template && templateLinePattern(template, "verdict", false, true);
+	for (const line of message.content.split("\n")) {
+		const words = pattern
+			? [pattern.exec(line.replace(/^\s*[※◈✓✕]\s*/, ""))?.groups?.value ?? ""]
+			: [VERDICT_START.exec(line)?.[1] ?? ""];
+		const find = words
+			.map((word) => verdictOf(word.replace(/[*_~]/g, ""), display?.labels))
+			.find((key) => COUNTED.has(key));
+		switch (find) {
+			case "roll.critical.success":
+				count.criticalSuccess++;
+				count.success++;
+				break;
+			case "roll.success":
+				count.success++;
+				break;
+			case "roll.critical.failure":
+				count.criticalFailure++;
+				count.failure++;
+				break;
+			case "common.failure":
+			case "roll.failure":
+				count.failure++;
+				break;
 		}
 	}
 	return count;
 }
 
-/** Extracts the author's user ID from a Discord message, if present. */
-export function getAuthor(message: Djs.Message | Djs.PartialMessage): string | undefined {
-	if (message.interactionMetadata?.user && !message.content)
-		return message.interactionMetadata.user.id;
-	if (!message.content) return undefined;
-	return ROLL_MENTION_PATTERN.exec(message.content)?.groups?.id;
+/** Author of a roll message: read where the server's message template puts it, else its first mention,
+ * else the replied user or the command user (mention hidden on replies). */
+export function getAuthor(
+	message: Djs.Message | Djs.PartialMessage,
+	display?: RollDisplay,
+	text = message.content
+): string | undefined {
+	const template = messageTemplate(display);
+	const mentioned =
+		text &&
+		((template && templateAuthor(text, template)) ??
+			ROLL_MENTION_PATTERN.exec(text)?.groups?.id);
+	return (
+		mentioned ||
+		message.mentions?.repliedUser?.id ||
+		message.interactionMetadata?.user?.id
+	);
 }
 
 /** Adds a message's counts to a user's cumulative guild counts, updating consecutive/longest streaks (unless `isTrivial`). */
@@ -164,8 +210,9 @@ export function saveCount(
 	client: EClient,
 	type: "add" | "remove" = "add"
 ) {
-	const count = getTypeFroMessage(message);
-	let userId = getAuthor(message);
+	const display = client.settings.get(guildId, "rollDisplay");
+	const count = getTypeFromMessage(message, display);
+	let userId = getAuthor(message, display);
 	if (!userId) return;
 
 	// Fall back to the bot's own ID if the author can't be resolved from cache.

@@ -1,4 +1,10 @@
-import { DETECT_CRITICAL, generateStatsDice, MIN_THRESHOLD_MATCH } from "@dicelette/core";
+import {
+	DETECT_CRITICAL,
+	generateStatsDice,
+	generateStatsVariables,
+	MIN_THRESHOLD_MATCH,
+	type StatVariables,
+} from "@dicelette/core";
 import { DICE_COMPILED_PATTERNS } from "@dicelette/utils";
 import { trimAll } from "./utils";
 
@@ -52,7 +58,8 @@ export function composeRollBase(
 	stats: Record<string, number> | undefined,
 	statTotal: string | number | undefined,
 	dollarValue: string,
-	comments: string
+	comments: string,
+	variables?: StatVariables
 ): {
 	diceWithoutComparator: string;
 	rawComparator: string;
@@ -63,7 +70,14 @@ export function composeRollBase(
 	let working = dice.replace(DETECT_CRITICAL, "").trim();
 	working = getThreshold(working, threshold);
 	working = resolveStatsInBrackets(working, stats, statTotal?.toString());
-	working = generateStatsDice(working, stats, MIN_THRESHOLD_MATCH, statTotal?.toString());
+	working = variables
+		? generateStatsVariables(
+				working,
+				variables,
+				MIN_THRESHOLD_MATCH,
+				statTotal?.toString()
+			)
+		: generateStatsDice(working, stats, MIN_THRESHOLD_MATCH, statTotal?.toString());
 	const { dice: noComparator, comparator: rawComparator } = extractComparator(
 		working,
 		comparatorPattern

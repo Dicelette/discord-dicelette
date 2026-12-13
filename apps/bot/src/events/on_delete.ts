@@ -122,7 +122,10 @@ export const onDeleteMessage = (client: EClient): void => {
 				saveCount(message, client.criticalCount, message.guild.id, client, "remove");
 				// Clean up cache entry after processing
 				if (client.settings.get(message.guild.id, "pity")) {
-					const userId = getAuthor(message);
+					const userId = getAuthor(
+						message,
+						client.settings.get(message.guild.id, "rollDisplay")
+					);
 					if (userId) clearCacheKey(message, userId, client);
 				}
 			}

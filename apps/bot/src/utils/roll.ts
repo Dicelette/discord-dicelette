@@ -1,16 +1,20 @@
 import type { EClient } from "@dicelette/client";
 import {
 	type CustomCritical,
+	createStatVariables,
 	includeDiceType,
 	type SortOrder,
 	type StatisticalTemplate,
+	TEMPLATE_DOLLAR,
 	verifyStatMatcherPattern,
 } from "@dicelette/core";
 import {
 	extractRollOptions,
 	getGuildContext,
 	getInteractionContext as getLangAndConfig,
+	getSortOrder,
 	getStatisticOption,
+	getUserSettings,
 	resolveCustomFormula,
 } from "@dicelette/helpers";
 import { t } from "@dicelette/localization";
@@ -30,12 +34,7 @@ import {
 	type Server,
 	skillCustomCritical,
 } from "@dicelette/parse_result";
-import type {
-	RollOptions,
-	Translation,
-	UserData,
-	UserSettingsData,
-} from "@dicelette/types";
+import type { RollOptions, Translation, UserData } from "@dicelette/types";
 import { capitalizeBetweenPunct, DICE_COMPILED_PATTERNS } from "@dicelette/utils";
 import { getRightValue, getTemplate, resolveStatsNames } from "database";
 import * as Djs from "discord.js";
@@ -62,6 +61,7 @@ export async function rollWithInteraction(
 		silent,
 		statsPerSegment,
 		comment,
+		variables,
 	} = opts;
 	let customCritical = customCriticalFromOpts;
 	const { langToUse, ul, config } = getLangAndConfig(client, interaction);
@@ -71,39 +71,35 @@ export async function rollWithInteraction(
 		lang: langToUse,
 		userId: user?.id ?? interaction.user.id,
 	};
+	const guildId = interaction.guild?.id;
+	const sort = getSortOrder(client, guildId, data.userId!);
+	const userSettings = getUserSettings(client, guildId, data.userId!);
 	let pity = false;
-	let sort: SortOrder | undefined;
-	let userSettings: UserSettingsData | undefined;
-	if (interaction.guild) {
-		const pityNb = client.criticalCount.get(interaction.guild.id, data.userId!)
-			?.consecutive?.failure;
-		const pityThreshold = client.settings.get(interaction.guild.id, "pity");
-		pity = triggerPity(pityThreshold, pityNb);
-		sort = client.settings.get(interaction.guild.id, "sortOrder");
-		userSettings = client.userSettings.get(interaction.guild.id, data.userId!);
-
-		const guildData = client.settings.get(interaction.guild.id);
-		// `[expr]` brackets (e.g. from a snippet's `[$stat]`) are only meaningful through applyCustomFormula's `{{...}}` wrapping — left as literal `[...]`, the roll engine reads them as mathjs array syntax instead of a grouped expression.
-		// Fall back to the identity formula "$" so brackets are always normalized, even when no real custom formula is configured.
-		const customFormula = resolveCustomFormula(guildData, userSettings) ?? "$";
-		dice = applyCustomFormula(dice, customFormula);
-		// {cs:...}/{cf:...} blocks are only visible after formula expansion,
-		// so baseRoll could not extract them from the unexpanded dice.
-		const expandedCriticals = rollCustomCriticalsFromDice(
-			dice,
-			ul,
-			undefined,
-			undefined,
-			sort
-		);
-		customCritical = mergeCustomCriticals(
-			customCritical,
-			expandedCriticals,
-			criticalOverrides
-		);
+	if (guildId) {
+		const pityNb = client.criticalCount.get(guildId, data.userId!)?.consecutive?.failure;
+		pity = triggerPity(client.settings.get(guildId, "pity"), pityNb);
 	}
-	dice = verifyStatMatcherPattern(dice, userSettings?.ignoreNotfound);
-	const result = getRoll(dice, pity, sort);
+	const guildData = guildId ? client.settings.get(guildId) : undefined;
+	// `[expr]` brackets (e.g. from a snippet's `[$stat]`) are only meaningful through applyCustomFormula's `{{...}}` wrapping — left as literal `[...]`, the roll engine reads them as mathjs array syntax instead of a grouped expression.
+	// Fall back to the identity formula "$" so brackets are always normalized, even when no real custom formula is configured.
+	const customFormula = resolveCustomFormula(guildData, userSettings) ?? "$";
+	dice = applyCustomFormula(dice, customFormula);
+	// {cs:...}/{cf:...} blocks are only visible after formula expansion,
+	// so baseRoll could not extract them from the unexpanded dice.
+	const expandedCriticals = rollCustomCriticalsFromDice(
+		dice,
+		ul,
+		undefined,
+		undefined,
+		sort
+	);
+	customCritical = mergeCustomCriticals(
+		customCritical,
+		expandedCriticals,
+		criticalOverrides
+	);
+	dice = verifyStatMatcherPattern(dice, userSettings?.ignoreNotfound, variables?.data);
+	const result = getRoll(dice, pity, sort, variables);
 	if (result && comment) result.comment = comment;
 	if (!result) {
 		await interaction.botReply({
@@ -152,6 +148,11 @@ export async function rollMacro(
 	hideResult?: boolean | null
 ) {
 	const sortOrder = client.settings.get(interaction.guildId!, "sortOrder");
+	const statsNames = resolveStatsNames(
+		userStatistique,
+		getGuildContext(client, interaction.guildId!)?.templateID?.statsName
+	);
+	const variables = statVariables(userStatistique, statsNames);
 	let atq = options.getString(t("common.name"), true);
 	const infoRoll = {
 		name: atq,
@@ -213,7 +214,7 @@ export async function rollMacro(
 		userStatistique.stats,
 		dollarValue?.total,
 		undefined,
-		client.userSettings.get(interaction.guildId!, interaction.user.id)?.ignoreNotfound
+		getUserSettings(client, interaction.guildId, interaction.user.id).ignoreNotfound
 	);
 	dice = expr.dice;
 	const expressionStr = expr.expressionStr;
@@ -226,9 +227,9 @@ export async function rollMacro(
 		userStatistique.stats,
 		dollarValue?.total,
 		expressionStr,
-		comments
+		comments,
+		variables
 	);
-	//dice = composed.diceWithoutComparator;
 	const comparator = composed.comparatorEvaluated;
 	const rawComparator = composed.rawComparator;
 
@@ -272,8 +273,14 @@ export async function rollMacro(
 		infoRoll,
 		opposition,
 		user,
+		variables,
 	};
 	await rollWithInteraction(interaction, roll, client, opts);
+}
+
+function statVariables(userStatistique: UserData, statsNames?: string[]) {
+	if (!userStatistique.stats) return undefined;
+	return createStatVariables(userStatistique.stats, statsNames);
 }
 
 /**
@@ -299,6 +306,7 @@ export async function rollStatistique(
 	let statistic = getStatisticOption(options, false);
 	const template = userStatistique.template;
 	const statsNames = resolveStatsNames(userStatistique, ctx?.templateID?.statsName);
+	const variables = statVariables(userStatistique, statsNames);
 	let dice = template.diceType;
 	let standardizedStatistic = statistic?.standardize(true);
 	//return if the standardizedStatistic is excluded from the list
@@ -310,7 +318,7 @@ export async function rollStatistique(
 		});
 		return;
 	}
-	if (template.diceType?.includes("$") && !statistic) {
+	if (hasTemplateDollar(template.diceType) && !statistic) {
 		await interaction.botReply({
 			content: ul("error.stats.shouldSelect"),
 			flags: Djs.MessageFlags.Ephemeral,
@@ -328,7 +336,7 @@ export async function rollStatistique(
 	} = rollOpts;
 	const threshold = thresholdOpt;
 	let userStat: undefined | number;
-	if (statistic && standardizedStatistic && dice?.includes("$")) {
+	if (statistic && standardizedStatistic && hasTemplateDollar(dice)) {
 		const res = getRightValue(
 			userStatistique,
 			standardizedStatistic,
@@ -343,7 +351,7 @@ export async function rollStatistique(
 		standardizedStatistic = res.standardizedStatistic;
 		userStat = res.userStat;
 
-		dice = dice.replaceAll("$", userStat.toString());
+		dice = dice.replaceAll(TEMPLATE_DOLLAR, userStat.toString());
 	}
 	if (!dice) {
 		await interaction.botReply({
@@ -359,7 +367,7 @@ export async function rollStatistique(
 		userStatistique.stats,
 		userStatStr,
 		statsNames,
-		client.userSettings.get(interaction.guildId!, interaction.user.id)?.ignoreNotfound
+		getUserSettings(client, interaction.guildId, interaction.user.id).ignoreNotfound
 	);
 	dice = expr.dice;
 	const expressionStr = expr.expressionStr;
@@ -379,7 +387,8 @@ export async function rollStatistique(
 		userStatistique.stats,
 		userStatStr,
 		expressionStr,
-		comments
+		comments,
+		variables
 	);
 	const opposition = oppositionVal
 		? parseOpposition(
@@ -420,6 +429,7 @@ export async function rollStatistique(
 		infoRoll,
 		opposition,
 		user,
+		variables,
 	};
 	await rollWithInteraction(interaction, roll, client, opts);
 }
@@ -465,4 +475,9 @@ export async function getCritical(
 		criticalsFromDice,
 		serverData: diceMatches ? serverData : undefined,
 	};
+}
+
+/** The template `$` (the rolled stat), not a `$stat` or a library `$$value`. */
+function hasTemplateDollar(dice?: string): dice is string {
+	return !!dice && dice.search(TEMPLATE_DOLLAR) >= 0;
 }
