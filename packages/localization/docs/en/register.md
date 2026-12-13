@@ -5,8 +5,8 @@ The bot allows you to configure a server model, enabling the creation and manage
 - **Adaptability**: The model is designed to meet diverse needs, making it highly customizable.
 
 ### Getting Started:
-1. **Configure the Model**: Follow the detailed instructions available [here](<https://www.dicelette.app/en/docs/sheet/model>) to set up your server model.
-2. **Save Character Sheets**: Once the model is configured, you can save character sheets directly on your server using </register:{{-register}}> or through the [Dashboard](<https://dashboard.dicelette.app/>).
+1. **Configure the Model**: Import your server model from the [Dashboard](<https://dashboard.dicelette.app/>), following the instructions available [here](<https://www.dicelette.app/en/docs/sheet/model>).
+2. **Save Character Sheets**: Once the model is configured, players can save their sheets with the button on the model message, or directly from the Dashboard.
 
 ### Commands Overview:
 After setting up the model, you can use the following commands to interact with character sheets:

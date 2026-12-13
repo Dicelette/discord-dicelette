@@ -60,29 +60,8 @@
 		},
 		"watching": "Regarder"
 	},
-	"anchor": {
-		"description": "Permet d'ajouter un lien vers le message le plus proche du dé",
-		"enabled": {
-			"logs": "Les logs de dés renverrons maintenant vers une \"ancre\" qui permet d'obtenir le contexte du dé (l'ancre est le message précédent le dé).",
-			"noDelete": "Les logs de dés mettront maintenant un lien vers le dé original."
-		},
-		"name": "contexte",
-		"options": "Activer/désactiver l'ancre de contexte"
-	},
 	"autoRole": {
-		"description": "Ajoute automatiquement un rôle quand une fiche est validée.",
-		"dice": {
-			"desc": "Ajoute un rôle quand des macros sont ajoutées",
-			"remove": "Aucun rôle ne sera ajouté aux joueurs quand leurs macros sont ajoutées.",
-			"set": "{{- role}} sera maintenant ajoutés aux joueurs quand leurs macros sont enregistrés."
-		},
-		"name": "auto_role",
-		"options": "Rôle à ajouter",
-		"stat": {
-			"desc": "Ajoute un rôle quand les statistiques sont ajoutées (dbroll)",
-			"remove": "Aucun rôle ne sera ajouté aux joueurs quand leurs statistiques sont enregistrées.",
-			"set": "{{- role}} sera maintenant ajouté aux joueurs quand leurs statistiques seront validées."
-		}
+		"description": "Ajoute automatiquement un rôle quand une fiche est validée."
 	},
 	"button": {
 		"avatar": {
@@ -132,12 +111,7 @@
 		}
 	},
 	"changeThread": {
-		"delete": "Les résultats des dés ne seront plus envoyés",
-		"description": "Enregistrer un channel pour y envoyer les résultats des dés ou utiliser un thread automatiquement.",
-		"name": "result_channel",
-		"noChan": "Aucun channel de sauvegarde n'a été paramétré auparavant: Annulation de la commande.\n\nSi vous voulez désactiver la création des threads, utiliser la commande `/admin result_channel true`.",
-		"options": "Channel des résultats",
-		"set": "Le channel {{- channel}} a été enregistré pour y envoyer les résultats des dés."
+		"name": "result_channel"
 	},
 	"characters": {
 		"csvFile": "Fichier CSV",
@@ -190,7 +164,6 @@
 		"comments": "commentaires",
 		"confirm": "Confirmer la suppression",
 		"context": "Contexte",
-		"critical": "critique",
 		"default": "Défaut",
 		"delete": "supprimer",
 		"dice": "dé",
@@ -200,7 +173,6 @@
 		"expression": "expression",
 		"failure": "échec",
 		"false": "Faux",
-		"formula": "formule",
 		"hidden": "caché",
 		"isPrivate": "Personnage privé",
 		"macro": "macro",
@@ -209,7 +181,6 @@
 		"noSet": "/",
 		"ooc": "HRP",
 		"page": "Page {{- nb}}",
-		"role": "rôle",
 		"sheet": "[ FICHE ]",
 		"snippets": "snippets",
 		"space": " ",
@@ -223,179 +194,42 @@
 		"yes": "✓"
 	},
 	"config": {
-		"admin": {
-			"desc": "Permet de consigner toutes les modifications et créations de personnages dans un channel.",
-			"title": "Administration"
-		},
 		"autoRole": "Rôles automatiques",
-		"context": {
-			"desc": "Dans la sauvegarde du résultat, permet d'afficher un lien vers le message précédent le lancer de dé, ou le lancer lui-même, en fonction des paramètres d'auto-suppression.",
-			"title": "[Sauvegarde du résultat] Lien vers le contexte du dé"
-		},
 		"customCritical": "Critiques personnalisés",
-		"damageName": "Liste des macro sauvegardées (global)",
+		"dashboard": {
+			"description": "Obtenir le lien pour configurer le bot sur le dashboard",
+			"name": "dashboard",
+			"reply": "La configuration du bot se fait depuis le [dashboard]({{- link}})."
+		},
 		"defaultSheet": "Channel par défaut",
 		"description": "Permet de configurer le bot pour le serveur",
-		"disableCompare": {
-			"description": "Modifie l'output des dés contenant une comparaison (seulement sur les jets de base)",
-			"name": "désactiver_comparaison"
-		},
-		"disableThread": {
-			"desc": "Désactive la sauvegarde globale et l'auto-suppression des résultats, laissant donc le lancer de dés là où il a été fait.",
-			"title": "Désactivation des fils de résultats"
-		},
-		"display": {
-			"description": "Affiche la configuration du serveur",
-			"general": {
-				"description": "Affiche la configuration générale du serveur",
-				"name": "générale"
-			},
-			"template": {
-				"description": "Affiche la configuration du modèle si existante."
-			}
-		},
-		"displayResult": "Affichage des résultats",
-		"excludedStats": "Statistiques exclues",
 		"fields": {
 			"pityHelperText": "Après un certain nombre d'échecs consécutifs, Dicelette garantit un succès automatique au jet suivant."
 		},
-		"formula": {
-			"noDisplay": "Il n'y a aucune formule configurée par les administrateurs pour ce serveur."
-		},
-		"hiddenRoll": {
-			"desc": "Permet de cacher les résultats des dés des MJ et de l'envoyé dans un channel spécifique ou par message éphémère.",
-			"title": "[MJ] Jets invisibles"
-		},
-		"lang": {
-			"description": "Permet de choisir la langue du bot manuellement",
-			"name": "changer_langue",
-			"options": {
-				"desc": "Langue à utiliser",
-				"name": "langue"
-			},
-			"set": "Le bot utilisera maintenant \"{{-lang}}\" comme langue principale."
-		},
-		"linkToLog": {
-			"desc": "Dans le résultat du dé, permet d'afficher un lien vers la sauvegarde du résultat.",
-			"title": "[Résultat] Lien vers la sauvegarde du résultat de dés"
-		},
-		"logLink": {
-			"description": "Active le lien vers les logs dans le résultat du dé",
-			"name": "lien_sauvegarde"
-		},
-		"logs": "Journalisation",
 		"name": "admin",
-		"noTemplate": "Il n'y a pas de modèle configuré pour ce serveur.",
 		"pity": {
-			"delete": "La pitié a été désactivée.",
-			"description": "Permet de compter le nombre d'échec consécutif et forcer une relance jusqu'à un succès.",
-			"name": "pitié",
 			"option": {
-				"description": "Nombre d'échec consécutif avant la pitié",
 				"name": "seuil"
-			},
-			"success": "La pitié est activée. Il faudra {{- pity}} échecs consécutifs avant qu'un jet soit relancé pour atteindre un succès.\n\n⚠️ **La pitié ne fonctionne que sur les jets de comparaison.**"
-		},
-		"privateChan": "Channel des personnages privés",
-		"result": {
-			"desc": "Permet de sauvegarder tous les résultats de lancer dans un seul et même channel.",
-			"title": "Sauvegarde des résultats"
-		},
-		"selfRegister": {
-			"channel": {
-				"desc": "Interdire à l'utilisateur d'envoyer la feuille dans n'importe quel canal.",
-				"name": "interdire_channel"
-			},
-			"description": "Permettre aux joueurs d'enregistrer directement leurs personnages.",
-			"disable": "L'auto-enregistrement est désactivé : les joueurs ont besoin d'un modérateur pour enregistrer leurs personnages.",
-			"disableChannel": "L'utilisateur ne peut envoyer sa fiche dans aucun channel : elle sera envoyée dans le channel configuré par défaut.",
-			"enable": "L'auto-enregistrement est activé : les joueurs peuvent maintenant enregistrer leurs personnages librement, s'ils ont accès au message modèle{{- url}}.\n\n> 💡 Vous pouvez limiter l’accès au canal/fil contenant le modèle à un rôle spécifique, afin que seuls les utilisateurs autorisés puissent y accéder.  ",
-			"enableModeration": "Seuls les modérateurs pourront valider la fiche ou les modifications de statistiques et macros.",
-			"moderation": {
-				"desc": "Seulement les modérateurs peuvent valider une fiche auto-enregistrée ou une modification.",
-				"name": "validation_modération"
-			},
-			"name": "auto_enregistrement"
-		},
-		"sheet": "Fiches",
-		"sort": {
-			"description": "Permet de trier les résultats de sortie des dés",
-			"name": "ordre_tri",
-			"option": {
-				"description": "L'ordre choisi",
-				"name": "ordre"
-			},
-			"options": {
-				"ascending": "Croissant",
-				"descending": "Décroissant",
-				"none": "Aucun"
-			},
-			"order": {
-				"reset": "Les résultats des dés ne seront plus triés.",
-				"set": "Les résultats des dés seront triés par ordre {{- order}}."
 			}
 		},
-		"statsName": "Nom des statistiques",
+		"sort": {
+			"options": {
+				"ascending": "Croissant",
+				"descending": "Décroissant"
+			}
+		},
 		"stripOOC": {
-			"categories": "Channels",
 			"category": {
 				"error": "La fonction de suppression ne peut fonctionner que si des channels sont sélectionnés.",
 				"name": "category"
 			},
-			"channel": {
-				"description": "Salon optionnel où transférer le HRP.",
-				"placeholder": "Sélectionner au minimum un channel."
-			},
-			"delete": "Le HRP ne sera plus supprimé.",
-			"description": "Supprimer tout le texte entre un préfixe et un suffixe après un timer.",
-			"error": "Vous devez fournir au moins un préfixe et un suffix ou une expression régulière (regex).",
-			"forward": "Transfert des messages",
-			"name": "supprimer_hrp",
 			"noSelection": "Vous devez sélectionner au moins un channel ou une catégorie.",
-			"prefix": {
-				"description": "Chaine de caractère préfixant",
-				"name": "prefix"
-			},
 			"regex": {
-				"description": "Expression régulière. Nécessite uniquement un groupe (pour les utilisateurs avancés uniquement)",
 				"end": " Les expressions régulières doivent finir par `$`.",
-				"error": "L'expression régulière est invalide: {{- e}}",
-				"name": "regex",
-				"start": "Les expressions régulières doivent commencer par `^`.",
-				"unsafe": "Cette expression régulière est trop complexe et pourrait geler le bot pour tout le monde (backtracking catastrophique). Merci de la simplifier."
-			},
-			"select": "Merci de choisir les salons ou catégories où le HRP sera supprimé.",
-			"success": "La suppression du texte HRP est bien configuré :\n- Expression régulière : `{{- regex}}`\n- Timer: `{{- timer}}`\n- Channel de transfert : {{- channel}}\n- Mode thread : {{- threadMode}}\n\nEt sera fait dans les channels suivants :\n- {{- categories}}",
-			"suffix": {
-				"description": "Chaine de caractère à la fin",
-				"name": "suffixe"
-			},
-			"thread_mode": {
-				"description": "Envoie le HRP dans un thread plutôt qu'un channel commun.",
-				"name": "thread_mode"
-			},
-			"timeOut": "Temps écoulé ! Annulation.",
-			"timer": {
-				"description": "Temps avant la suppression du HRP (en seconde).",
-				"error": "Vous devez fournir un timer pour la suppression du HRP.",
-				"name": "timer"
+				"start": "Les expressions régulières doivent commencer par `^`."
 			},
 			"title": "Suppression des messages HRP"
-		},
-		"template": "Configuration du modèle",
-		"templateMessage": "Lien vers le modèle",
-		"timer": {
-			"desc": "À la fin du timer, le lancer de dés sera supprimé mais sont résultats sera sauvegardé dans le channel approprié.",
-			"title": "Délais avant suppression"
-		},
-		"timestamp": {
-			"desc": "Affichage de l'heure/date du lancer dans l'agrégateur des résultats.",
-			"title": "Affichage des timestamps"
-		},
-		"title": "Configuration de {{- guild}}"
-	},
-	"context": {
-		"disabled": "L'ajout d'un lien vers le contexte est désactivé."
+		}
 	},
 	"copyRollResult": {
 		"error": {
@@ -406,9 +240,7 @@
 		"name": "Créer un lien vers ce résultat"
 	},
 	"csv_generation": {
-		"description": "Permet de générer le fichier CSV pour la commande ajout_masse.",
-		"name": "csv",
-		"success": "Voici votre fichier CSV ! Attention, par défaut, le délimiteur utilisé est `;`. N'oubliez pas de le préciser à l'import dans votre logiciel (excel/google sheet...).\nPrécisons que vous devez vous-même calculer les combinations !"
+		"name": "csv"
 	},
 	"dbRoll": {
 		"description": "Lance un dé avec une statistique enregistrée",
@@ -454,15 +286,6 @@
 		"success": "Le personnage de {{- user}} a bien été supprimé !",
 		"user": "Le joueur à supprimer"
 	},
-	"deleteTemplate": {
-		"description": "Supprimer le modèle et les données associées.",
-		"loading": "Suppression des données en cours...",
-		"success": "Les données associées au modèle ont été supprimé.",
-		"user": {
-			"description": "Supprime tous les personnages enregistré.",
-			"title": "supprimer_personnage"
-		}
-	},
 	"description": {
 		"description": "Changer la description du bot",
 		"error": {
@@ -483,37 +306,9 @@
 			"description": "Valeur à ajouter"
 		}
 	},
-	"disableCompare": {
-		"success": {
-			"disabled": "Les comparaisons de dés sont activés. Maintenant, quand un dé sera écrit tel que `XdY>Z`, l'*output* indiquera si le dé est un échec ou un succès.\n>>> __Exemple__ :\n{{- example}}",
-			"enabled": "Les comparaisons de dés sont désactivés. Maintenant, quand un dé sera écrit tel que `XdY>Z`, l'*output* n'indiquera plus si le dé est un échec ou un succès et indiquera un `0` ou `1` à la place.\n>>> __Exemple__ :\n{{- example}}"
-		}
-	},
-	"disableThread": {
-		"description": "Désactive/active la création automatique des threads et utilise le channel configuré pour les logs",
-		"disable": {
-			"autoDelete": "L'auto-suppression des résultats a été désactivé.",
-			"mention": "Le channel {{- mention}} ne recevra plus les logs des dés.",
-			"prefix": "Les channels préfixés par `🎲` ne recevront plus de logs non plus.",
-			"reply": "La création automatique des threads a été désactivée : les résultats des dés seront maintenant conservés dans le channel où la commande a été utilisée."
-		},
-		"enable": {
-			"autoDelete": "L'effacement automatique des réponses a été autorisé. Vous pouvez la configurer avec `/admin supprimer_après`.",
-			"mention": "Le channel {{- mention}} recevra de nouveaux les logs des dés.",
-			"prefix": "Les channels préfixés par `🎲` recevront à nouveau les résultats des dés.",
-			"reply": "Les résultats des dés seront automatiquement envoyés à un fil de discussion créé automatiquement."
-		},
-		"name": "désactiver_thread",
-		"options": {
-			"name": "basculer"
-		}
-	},
 	"display": {
-		"allowSelfRegister": "Auto-enregistrement :",
 		"character": "Le personnage à afficher",
 		"description": "Permet d'afficher la fiche d'un joueur/personnage",
-		"disallowChannel": "Channel libre non autorisé :",
-		"moderation": "Validation par la modération :",
 		"persistant": {
 			"description": "Rendez les données (notamment les avatars) persistantes en les téléchargeant à nouveau.",
 			"name": "persistant"
@@ -637,7 +432,6 @@
 			"notFound": "Aucun embed trouvé",
 			"old": "Cette fiche ne correspond pas à celle dans la base de données. Vous trouverez la nouvelle fiche [ici](<{{- fiche}}>)."
 		},
-		"failedReply": "Échec de l'envoi du message initial ou de l'obtention de la réponse.",
 		"generic": {
 			"e": "{{- e.message}}",
 			"withWarning": "## [{{- e.name}}]\n{{- e.message}}"
@@ -669,14 +463,7 @@
 		"noMessage": "Aucun message trouvé.",
 		"noPermission": "Vous n'avez pas les permissions pour changer l'image d'un autre utilisateur. Seuls les personnes ayant les autorisations \"GÉRER LES RÔLES\" peuvent utiliser cette commande pour d'autres joueurs.",
 		"noRollResult": "La macro nommée `{{- dice}}` ({{- formula}}) ne semble pas être un dé.",
-		"pin": {
-			"missingPermission": {
-				"desc": "Le bot n'a pas les permission pour épingler le modèle dans ce channel.",
-				"title": "Permission manquante"
-			}
-		},
 		"private": "Cette fiche est privée ! Vous n'avez pas la permissions pour la lire.",
-		"public": "Vous ne pouvez pas choisir le channel {{- chan}} sans choisir un channel où poster les fiches, car il sera impossible d'y créer un thread.",
 		"roll": {
 			"channelNotFound": "Le channel configuré par la commande `/{{- command}}` n'a pas été trouvé. Utilisation de la configuration par défaut.",
 			"copyNotSynced": "J'ai mis à jour le commentaire de ton jet, mais je n'ai pas retrouvé la copie de ce résultat (probablement postée dans un thread) pour la mettre à jour aussi. \nElle affichera peut-être encore l'ancien commentaire.",
@@ -685,6 +472,7 @@
 		"sign": "Le signe utilisé est invalide.\nLes signes acceptés sont : `>`, `>=`, `<`, `<=`, `==`, `!=`, `+`, `-`, `*`, `/`, `%`.\nVous avez utilisé : `{{- sign}}`.",
 		"stats": {
 			"char": "{{- char}} est introuvable.\nVous devez sélectionner l'utilisateur possédant ce personnage pour lancer un dé sur `{{- stat}}`.",
+			"duplicate": "Ces statistiques utilisent le même nom de variable : {{- stats}}. Renommez l'une d'elles.",
 			"empty": "Cette combinaison est invalide : aucune des statistiques n'existent !",
 			"excluded": "Cette statistique est exclue : Vous ne pouvez pas faire de jet pour elle.",
 			"noneToDisplay": "Aucune statistique ne peut être affichée : le template a probablement été modifié depuis la création de la fiche.",
@@ -697,8 +485,6 @@
 		},
 		"template": {
 			"id": "Aucun message trouvé avec les données sauvegardée dans la base de données:\n- Channel : `{{- channelId}}`\n- ID du message : `{{- messageId}}`",
-			"invalid": "Le modèle n'a pas été retrouvé correctement, veuillez réessayer.",
-			"json": "Vous devez fournir un fichier JSON valide.",
 			"notFound": "Aucun modèle n'a été configuré."
 		},
 		"tooMuchDice": "Trop de macros ont été fournies ! Vous ne pouvez pas avoir plus de 25 macros.",
@@ -779,9 +565,6 @@
 				"name": "version"
 			}
 		},
-		"dashboard": {
-			"link": "Vous pouvez **tout** configurer depuis le [dashboard]({{- link}})."
-		},
 		"description": "Affiche l'aide",
 		"docs": {
 			"description": "Donne le lien vers la documentation",
@@ -801,14 +584,9 @@
 			"name": "info"
 		},
 		"invit": {
-			"change_language": "__Par défaut__, je répondrai en {{- lang}}, mais cela peut être modifié avec </admin change_language:{{- id.lang}}>.\nPour le moment, cependant, seul le français et l'anglais sont disponibles !",
-			"channel": "Avec **`channel`** = **`#channel`** → Au lieu de créer des fils automatiquement, les résultats seront copiés dans ce salon !",
-			"copy": "De plus, je peux __copier__ les résultats des jets de dés dans des fils commençant par `🎲`, qui seront créés automatiquement lorsqu'un lancé est fait.\nCela peut être modifié par la commande </admin result_channel:{{-id.result}}>.\nPar défaut, ce comportement est **désactivé** : tous les jets seront laissés où ils sont.",
-			"default": "Il suffit de mettre sur `0` pour désactiver l'auto-suppression.",
-			"disable": "Avec **`désactiver_thread`** = **`True`** → Les résultats seront conservés là où la commande a été faite, sans auto-suppression au bout de 3 minutes.",
+			"dashboard": "__Par défaut__, je réponds en {{- lang}} et les résultats des jets restent là où ils sont lancés.\nLangue, salon des résultats, logs, modèle de fiche… **tout** se configure depuis le [dashboard]({{- link}}). Vous pouvez retrouver le lien à tout moment avec </admin dashboard:{{- id}}>.",
 			"link": "Vous pouvez retrouver [la documentation ici]({{- docLink}}), car j'ai encore de nombreuses options de personnalisation !",
-			"serv": "Salut ! Je suis Dicelette !\nMerci de m'avoir ajouté sur {{- serv}}.",
-			"timer": "Si vous souhaitez modifier le temps avant la suppression des résultats après cette configuration, il suffit d'utiliser </admin delete_after:{{-id.delete}}>. Je suis paramétré pour supprimer après 3 minutes !"
+			"serv": "Salut ! Je suis Dicelette !\nMerci de m'avoir ajouté sur {{- serv}}."
 		},
 		"name": "commandes",
 		"register": {
@@ -826,11 +604,6 @@
 		}
 	},
 	"hidden": {
-		"description": "Permet de cacher les résultats des dés du lancer MJ",
-		"disabled": "Les résultats des dés MJ utilisent maintenant la configuration des dés normaux.",
-		"enabled": "Les dés MJ seront maintenant cachés et leur résultats envoyés dans un message éphémère.",
-		"enabledChan": "Les résultats des dés MJ seront maintenant envoyés dans {{- channel}} directement.",
-		"options": "Permet d'envoyer les résultats dans ce channel (sinon, ils seront envoyés dans un message éphémère)",
 		"title": "jet_invisible"
 	},
 	"import": {
@@ -872,14 +645,7 @@
 	"legacy": {
 		"dice": "Dés de compétences"
 	},
-	"linkToLog": {
-		"disabled": "Les liens vers les logs des dés sont désactivés.",
-		"enabled": "Les liens vers les logs de dés sont maintenant activés.",
-		"options": "Active/désactive l'option"
-	},
 	"logs": {
-		"delete": "Les logs ne seront plus envoyés",
-		"description": "Choisir un channel où envoyer les logs d'erreurs",
 		"dice": {
 			"add_one": "{{- user}} a ajouté une macro pour {{- char}} (dans {{- fiche}})",
 			"add_other": "{{- user}} a ajouté des macros pour {{- char}} (dans {{- fiche}})",
@@ -890,10 +656,6 @@
 			"remove_other": "{{- user}} a supprimé les macros de {{-char}} (dans {{- fiche}})"
 		},
 		"editWaiting": "L'édition de la fiche de <@{{- user}}> est en attente de validation.{{- role}}",
-		"inChan": "dans {{- chan}}.",
-		"name": "logs",
-		"options": "Le channel où envoyer les logs",
-		"set": "Les logs seront envoyé dans le channel {{- channel}}.",
 		"stats": {
 			"added": "{{- user}} a modifié les statistiques de {{- char}} (dans {{- fiche}})",
 			"removed": "{{- user}} a supprimé les statistiques de {{- char}} (dans {{- fiche}})"
@@ -1065,40 +827,15 @@
 			"confirm": "Êtes vous sûr.e de vouloir supprimer **toutes** les fiches ?",
 			"done": "Les fiches ont bien été supprimé."
 		},
-		"description": "Enregistre un nouveau modèle pour les commandes de BDD (macro, dbroll...)",
 		"embed": {
 			"comparator": "Comparateur :",
 			"description": "-# Clicker sur le bouton pour enregistrer un personnage",
 			"exclude": "Exclue",
 			"forceDistrib": "Forcer la distribution des points",
-			"noValue": "Aucune valeur",
-			"registered": "Modèle enregistré !\nPar défaut, les commandes de dés et d'affichage (ainsi que le graphique) sont activés pour tous les utilisateurs par défaut. \nPour restreindre à vos joueurs uniquement en suivant le tutoriel suivant:\n",
-			"updated": "Le modèle a bien été mis-à-jour. Vous pouvez le retrouver ici  : {{- msg.url}}"
+			"noValue": "Aucune valeur"
 		},
 		"name": "enregistrer",
 		"notFinished": "L'utilisateur n'a pas fini sa fiche, merci d'attendre.",
-		"options": {
-			"channel": "Le channel où le modèle et les utilisateurs seront enregistrés",
-			"delete": {
-				"description": "Supprime toutes les anciennes fiches",
-				"name": "supprimer_personnages"
-			},
-			"private": {
-				"description": "Permet de choisir un channel dans lequel les fiches “privées” seront envoyées",
-				"name": "channel_privé"
-			},
-			"public": {
-				"description": "Permet de choisir un channel dans lequel les fiches “publiques” seront envoyées",
-				"name": "channel_public"
-			},
-			"template": {
-				"description": "Le modèle à enregistrer"
-			},
-			"update": {
-				"description": "Mettre à jour les anciennes fiches de personnages",
-				"name": "maj_personnages"
-			}
-		},
 		"refusalSent": "Votre fiche sur {{- guild}} a été refusée par {{- mention}}."
 	},
 	"roll": {
@@ -1149,211 +886,34 @@
 	"snippets": {
 		"description": "Lancer un snippet"
 	},
-	"template": {
-		"description": "Configurer le modèle du serveur"
-	},
-	"timer": {
-		"delete": "Les messages de lancer de dés ne seront plus supprimés.",
-		"description": "Permet de changer le délai de suppression des messages",
-		"error": "L'effacement automatique du résultat du lancer ne peut pas être activé sans un canal de résultat sauvegardé.",
-		"name": "supprimer_après",
-		"option": {
-			"description": "Temps (en seconde) avant suppression, mettez à 0 pour désactiver.",
-			"name": "temps"
-		},
-		"success": "Les messages seront maintenant supprimés après `{{- timer}}`."
-	},
-	"timestamp": {
-		"description": "Affiche ou nom l'heure dans le log de lancer de dé",
-		"disabled": "Les timestamps ne sont plus affichés.",
-		"enabled": "Les timestamps sont maintenant affichés",
-		"name": "timestamp",
-		"options": "Active ou désactive le timestamp"
-	},
 	"travel": {
 		"success": "La fiche a bien été déplacée dans {{- channel}} !"
 	},
-	"update": {
-		"description": "Mettre à jour le modèle avec un nouveau fichier sans modifier les autres options",
-		"name": "modifier"
-	},
 	"userSettings": {
 		"attributes": {
-			"create": {
-				"description": "Créer un nouvel attribut",
-				"name": "Nom de l'attribut",
-				"success": "L'attribut {{- name}} a été créé avec succès.",
-				"value": {
-					"description": "Nombre qui sera utilisé"
-				}
-			},
-			"delete": {
-				"description": "Supprimer un attribut",
-				"name": "Nom de l'attribut à supprimer",
-				"notFound": "L'attribut {{- name}} n'a pas été trouvé.",
-				"success": "{{- name}} a été supprimé."
-			},
 			"description": "Enregistrer des attributs qui seront remplacés par leur valeur lors des jets de dés.",
-			"export": {
-				"description": "Exporter les attributs sauvegardés dans un fichier JSON.",
-				"empty": "Il n'y a pas d'attributs sauvegardés.",
-				"success": "Les attributs ont été exportés avec succès. Vous pouvez les importer à l'aide de la commande `/settings attributs import`."
-			},
-			"import": {
-				"containsHyphen": "Le nom ne doit pas inclure de tiret",
-				"description": "Importer un fichier JSON contenant des attributs.",
-				"partialErrors_one": "L'attribut suivant est invalide :",
-				"partialErrors_other": "Les attributs suivants sont invalides :",
-				"success_one": "L'attribut {{- name}} a été importé avec succès.",
-				"success_other": "{{- count}} attributs ont été importés avec succès :"
-			},
-			"list": {
-				"description": "Afficher tous les attributs enregistrés.",
-				"empty": "Il n'y a pas de données sauvegardées."
-			},
 			"replaceUnknown": {
-				"description": "Remplacer les attributs inconnus par une valeur spécifique. Supprimer la valeur pour désactiver.",
-				"options": "Valeur à utiliser pour replacer la valeur inconnue.",
-				"placeholder": "Valeur par défaut lorsqu'un attribut est inconnu :",
-				"reset": "La valeur de replacement a été supprimée. Maintenant, les attributs inconnus lèveront une erreur.",
-				"set": "La valeur `{{- value}}` remplacera tous les attributs inconnus dans le dé.",
-				"title": "remplacer_inconnu"
+				"description": "Remplacer les attributs inconnus par une valeur spécifique. Supprimer la valeur pour désactiver."
 			},
 			"title": "attributs"
 		},
 		"createLink": {
-			"character": "Nom du personnage dans le jet (si utilisé)",
-			"description": "Ajuste le format du lien créé par le menu \"créer un lien\"",
-			"dice": "Format spécifique pour les résultats des dés uniquement",
-			"display": {
-				"description": "Affiche les différents modèles utilisés ainsi qu'un exemple de lien créé",
-				"name": "affichage"
-			},
-			"final": {
-				"description": "Format du texte final qui sera envoyé",
-				"name": "final"
-			},
-			"format": {
-				"name": "format"
-			},
-			"info": {
-				"description": "Format du texte critique/résultats",
-				"name": "info"
-			},
-			"joinResult": {
-				"description": "Jointure entre les résultats lorsqu'ils sont une liste",
-				"name": "jointure_résultats"
-			},
-			"name": "Format du texte des statistiques/macro si présent",
-			"originalDice": {
-				"description": "Format du dé qui a été lancé à l'origine",
-				"name": "dé_original"
-			},
 			"reset": {
-				"description": "Réinitialiser aux paramètres par défaut",
-				"name": "reset",
-				"success": "Les paramètres ont été correctement réinitialisés."
-			},
-			"result": {
-				"description": "Format de la liste des résultats (contient total et éventuelles critiques)",
-				"name": "résultats"
-			},
-			"success": "Modèle sauvegardé.\n__Prévisualisation__ :  {{- preview}}",
-			"title": "créer_lien"
+				"description": "Réinitialiser aux paramètres par défaut"
+			}
 		},
-		"description": "Permets de configurer certaines fonctions non-critique du bot par les utilisateurs.",
-		"disabled_female": "{{- name}} est maintenant désactivée.",
-		"disabled_male": "{{- name}} est maintenant désactivé. ",
-		"display": {
-			"description": "Afficher la valeur actuelle.",
-			"empty_female": "{{- name}} n'est pas définie.",
-			"empty_male": "Le {{- name}} n'est pas défini.",
-			"reply_female": "La valeur de la {{- name}} est : `{{- value}}`",
-			"reply_male": "La valeur du {{- name}} est définie sur `{{- value}}`"
-		},
-		"enabled_female": "{{- name}} est maintenant activée.",
-		"enabled_male": "{{- name}} est maintenant activé.",
-		"formula": {
-			"description": " Définit une formule mathjs où $ est remplacé par [expr] dans vos jets",
-			"display": {
-				"description": "Afficher la formule configurée.",
-				"reply": "La formule configurée est : `{{- formula}}`."
-			},
-			"invalid": "La formule personnalisée `{{- formula}}` est invalide.\n__Erreur__: {{- error}}.",
-			"noDisplay": "Vous n'avez configuré aucune formule personnalisée pour ce serveur.",
-			"notFound": "Il n'y a aucune formule à supprimer.",
-			"reset": "La formule personnalisée a bien été supprimée.",
-			"saved": "La formule `{{- formula}}` a été enregistrée.",
-			"set": {
-				"description": "Configurer la formule. Lancer sans options pour supprimer.",
-				"formula": "Formule à utiliser. Utiliser $ pour symboliser la valeur à remplacer.",
-				"title": "configurer"
-			},
-			"title": "formule_personnalisée"
-		},
-		"invalid_female": "La valeur est invalide pour la {{- name}} : {{- error}}.",
-		"invalid_male": "La valeur est invalide pour le {{- name}} : {{- error}}",
-		"name": "settings",
 		"prefixEditComment": {
-			"description": "Ajuster le préfixe pour l'édition de commentaire dans un dé déjà lancé",
-			"reset": "Le préfix pour l'édition des commentaires a été réinitialisée.\nLa valeur par défaut est `///`.",
-			"title": "préfix d'édition des commentaires"
+			"description": "Ajuster le préfixe pour l'édition de commentaire dans un dé déjà lancé"
 		},
 		"replaceUnknown": {
 			"title": "Remplacer les valeurs inconnues"
 		},
-		"reset_female": "La valeur de la {{- name}} a été réinitialisée.",
-		"reset_male": "La valeur du {{- name}} a été réinitialisé.",
-		"saved_female": "La {{- name}} est maintenant définie sur `{{- value}}`.",
-		"saved_male": "Le {{- name}} est maintenant défini sur `{{- value}}`.",
-		"set": {
-			"description": "Défini la valeur. Lancer sans valeur pour réinitialiser.",
-			"title": "configurer"
-		},
 		"snippets": {
-			"create": {
-				"content": {
-					"description": "Dé qui sera lancé",
-					"name": "contenu"
-				},
-				"description": "Ajouter un nouveau snippet",
-				"name": "Nom du snippet",
-				"success": "Le snippet **{{- name}}** a été correctement sauvegardé.",
-				"title": "créer"
-			},
 			"delete": {
-				"description": "Supprimer un snippet",
-				"name": "Nom du snippet à supprimer",
-				"notFound": "La macro {{- name}} n'a pas été trouvée.",
-				"success": "La macro {{-name}} a bien été supprimée."
-			},
-			"description": "Ajouter une macro non lié à un modèle ou une fiche",
-			"export": {
-				"description": "Exporter les snippets sauvegardé en JSON",
-				"empty": "Aucun snippet à exporter.",
-				"success": "Les extraits ont été exportés avec succès. Vous pouvez les importer à l'aide de la commande `/settings snippets import`."
-			},
-			"import": {
-				"description": "Importer des snippets depuis un fichier JSON",
-				"file": {
-					"description": "Fichier JSON à importer",
-					"title": "fichier"
-				},
-				"invalidContent": "Le contenu du fichier est invalide. Le fichier doit être formatté tel que : \n```json\n{{- ex}}\n```",
-				"invalidFile": "L'extension est invalide. Le fichier doit être un JSON.",
-				"overwrite": {
-					"description": "Remplace les données complètes plutôt que de les rajouter",
-					"title": "écraser"
-				},
-				"partialErrors_one": "Le snippet suivant est invalide :",
-				"partialErrors_other": "Les snippets suivants sont invalides :",
-				"success_one": "{{- count}} snippet a été importé avec succès.",
-				"success_other": "{{- count}} snippets ont été importé avec succès."
+				"notFound": "La macro {{- name}} n'a pas été trouvée."
 			},
 			"list": {
-				"description": "Afficher tous snippets enregistrés",
-				"empty": "Aucun snippet n'est sauvegardé.",
-				"title": "lister"
+				"empty": "Aucun snippet n'est sauvegardé."
 			}
 		}
 	}

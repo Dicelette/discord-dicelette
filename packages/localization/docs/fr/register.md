@@ -5,8 +5,8 @@ Le bot vous permet de configurer un modèle (« modèle de serveur ») qui vous 
 - **Adaptabilité** : Le modèle est conçu pour répondre à des besoins variés, offrant une grande personnalisation.
 
 ### Premiers pas :
-1. **Configurer le modèle** : Suivez les instructions détaillées disponibles [ici](<https://www.dicelette.app/docs/sheet/model>) pour configurer votre modèle de serveur.
-2. **Sauvegarder les fiches de personnage** : Une fois le modèle configuré, vous pouvez sauvegarder les fiches directement sur votre serveur via la commande </register:{{-register}}> ou directement depuis le [Dashboard](<https://dashboard.dicelette.app/>).
+1. **Configurer le modèle** : Importez votre modèle de serveur depuis le [Dashboard](<https://dashboard.dicelette.app/>) en suivant les instructions disponibles [ici](<https://www.dicelette.app/docs/sheet/model>).
+2. **Sauvegarder les fiches de personnage** : Une fois le modèle configuré, les joueurs peuvent enregistrer leurs fiches avec le bouton du message de modèle, ou directement depuis le Dashboard.
 
 ### Aperçu des commandes :
 Après avoir configuré le modèle, vous pouvez utiliser les commandes suivantes pour interagir avec les fiches de personnage :

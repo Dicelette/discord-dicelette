@@ -1,14 +1,17 @@
-import type { StatisticalTemplate } from "@dicelette/core";
+import type { SortOrder, StatisticalTemplate } from "@dicelette/core";
 import type {
+	AccountSettings,
 	ApiGuildData,
 	ApiKarmaEntry,
 	ApiKarmaLeaderboard,
 	ApiKarmaOverview,
+	ApiKarmaPublicEntry,
+	RollDisplay,
 	UserSettingsData,
 } from "@dicelette/types";
 import type { ApiChannel, ApiRole } from "./channel-types";
 
-export type { ApiKarmaEntry, ApiKarmaLeaderboard, ApiKarmaOverview };
+export type { ApiKarmaEntry, ApiKarmaLeaderboard, ApiKarmaOverview, ApiKarmaPublicEntry };
 
 export interface DiscordUser {
 	id: string;
@@ -46,6 +49,15 @@ export interface ApiValidationResult {
 
 export interface ApiFavorites {
 	favoris: string[];
+}
+
+export interface ApiAccountSettings {
+	settings: AccountSettings;
+}
+
+export interface ApiUserDisplay {
+	rollDisplay: RollDisplay;
+	sortOrder?: SortOrder;
 }
 
 export interface ApiCharacterField {

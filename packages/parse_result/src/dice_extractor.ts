@@ -1,14 +1,20 @@
 /** biome-ignore-all lint/style/useNamingConvention: variable */
 import {
-	DETECT_CRITICAL_ALL,
+	bindStatVariables,
+	createStatVariables,
+	evaluateFormulaWithCriticals,
+	FORMULA_BLOCK,
 	findBestStatMatch,
+	inlineStatVariables,
 	MIN_THRESHOLD_MATCH,
 	REMOVER_PATTERN,
 	type Resultat,
 	replaceFormulaInDice,
 	roll,
 	type SortOrder,
+	type StatVariables,
 	splitDiceComment,
+	toVariableKey,
 	verifyStatMatcherPattern,
 } from "@dicelette/core";
 import type {
@@ -22,7 +28,6 @@ import {
 	bareComment,
 	DICE_COMPILED_PATTERNS,
 	DICE_PATTERNS,
-	FORMULA_BLOCK_SOURCE,
 	logger,
 	maskBracketComments,
 	stripBareComment,
@@ -34,10 +39,6 @@ import {
 	splitGlobalComment,
 } from "./comment_utils";
 import { extractOpposition, trimAll } from "./utils";
-
-/** Matches a `{{...}}` formula block, to neutralize it before opposition detection (so a comparator inside an
- * unresolved `$stat` isn't mistaken for an opposition). */
-export const FORMULA_BLOCK_PATTERN = new RegExp(FORMULA_BLOCK_SOURCE, "g");
 
 export function extractDiceData(content: string): DiceData {
 	// Strip the %%...%% info marker before matching.
@@ -101,7 +102,8 @@ export function performDiceRoll(
 	bracketRoll: string | undefined,
 	infoRoll?: string,
 	pity?: boolean,
-	sort?: SortOrder
+	sort?: SortOrder,
+	variables?: StatVariables
 ): { resultat: Resultat | undefined; infoRoll?: string } | undefined {
 	try {
 		const source = bracketRoll ?? content;
@@ -118,10 +120,14 @@ export function performDiceRoll(
 			.replace(/ @\w+/, "")
 			.trimEnd();
 		if (/`.*`/.test(rollContent) || /^[\\/]/.test(rollContent)) return undefined;
-		if (shared) return { infoRoll, resultat: getRoll(rollContent, pity, sort) };
+		if (shared)
+			return { infoRoll, resultat: getRoll(rollContent, pity, sort, variables) };
 		// Extract and pass the comment separately so roll() receives a clean dice string
 		const { dice: cleanDice, comment } = splitDiceComment(rollContent);
-		return { infoRoll, resultat: roll(cleanDice, undefined, pity, sort, comment) };
+		return {
+			infoRoll,
+			resultat: roll(cleanDice, undefined, pity, sort, comment, variables),
+		};
 	} catch (e) {
 		logger.warn(e as Error);
 		return undefined;
@@ -188,6 +194,7 @@ function collapseCompareToCount(result?: Resultat): void {
 	);
 	result.result = updated;
 	result.total = count;
+	result.countedCompare = result.compare;
 	result.compare = undefined;
 }
 
@@ -205,6 +212,7 @@ export function processChainedDiceRoll(
 	let processedContent = content;
 	let infoRoll: string | undefined;
 	let statsPerSegment: string[] | undefined;
+	let variables: StatVariables | undefined;
 	if (userData?.stats) {
 		const res = replaceStatsInDiceFormula(
 			content,
@@ -213,11 +221,13 @@ export function processChainedDiceRoll(
 			true,
 			statsName,
 			ul,
-			replaceUnknown
+			replaceUnknown,
+			true
 		);
 		processedContent = res.formula;
 		infoRoll = res.infoRoll;
 		statsPerSegment = res.statsPerSegment;
+		variables = res.variables;
 	}
 
 	const globalComments = getComments(content);
@@ -245,10 +255,10 @@ export function processChainedDiceRoll(
 		// Remove critical blocks before rolling
 		let cleaned = finalContent.replace(REMOVER_PATTERN.CRITICAL_BLOCK, "");
 		if (disableCompare) cleaned = `{${cleaned}}`;
-		const rollResult = roll(cleaned, undefined, pity, sort);
+		const rollResult = roll(cleaned, undefined, pity, sort, undefined, variables);
 		if (!rollResult) return undefined;
 		if (disableCompare) collapseCompareToCount(rollResult);
-		rollResult.dice = cleaned;
+		rollResult.dice = inlineStatVariables(cleaned, variables);
 		// For chained rolls (& and ;), only attach the comment if it's a real "#" comment, not bracketed formula text.
 		const isChainedRoll = content.includes("&") && content.includes(";");
 		const hasHashComment = content.includes("#");
@@ -261,58 +271,17 @@ export function processChainedDiceRoll(
 	}
 }
 
-/** Pre-rolls dice notation inside `{{...}}` formula blocks, strips `{cs:...}`/`{cf:...}`, evaluates the numeric
- * expression, and reattaches the critical blocks. @example `{{(90)>=85?69{cs:<=5+((90)-85)}:(90)}}` → `69{cs:<=10}`. */
+/** Evaluates `{{...}}` blocks holding `{cs:...}`/`{cf:...}`, keeping the criticals of the taken ternary branch.
+ * @example `{{(90)>=85?69{cs:<=5+((90)-85)}:(90)}}` → `69{cs:<=10}`. */
 function preRollDiceInBrackets(content: string): string {
 	if (!content.includes("{{")) return content;
-	return content.replace(
-		new RegExp(FORMULA_BLOCK_SOURCE, "g"),
-		(_match, inner: string) => {
-			// Roll any dice notation present in the inner content (including inside cs/cf blocks)
-			const rolledInner = inner.replace(
-				DICE_COMPILED_PATTERNS.DICE_IN_FORMULA,
-				(diceExpr) => {
-					try {
-						const res = roll(diceExpr);
-						if (res?.total !== undefined) return String(res.total);
-					} catch {}
-					return diceExpr;
-				}
-			);
-			// Strip {cs/cf:...} blocks
-			const criticalBlocks: string[] = [];
-			const cleanedInner = rolledInner.replace(
-				REMOVER_PATTERN.CRITICAL_BLOCK,
-				(block) => {
-					const parsed = DETECT_CRITICAL_ALL.exec(block);
-					if (parsed) {
-						const [, prefix, operator, expr] = parsed;
-						try {
-							const evaled = replaceFormulaInDice(`{{${expr}}}`);
-							criticalBlocks.push(`${prefix}${operator}${evaled}}`);
-							return "";
-						} catch {}
-					}
-					criticalBlocks.push(block);
-					return "";
-				}
-			);
-			if (criticalBlocks.length > 0) {
-				try {
-					const result = replaceFormulaInDice(`{{${cleanedInner}}}`);
-					return `${result}${criticalBlocks.join("")}`;
-				} catch {
-					// Formula evaluation failed; return with cs/cf stripped so replaceFormulaInDice can still try.
-					if (!cleanedInner.includes("$"))
-						logger.info(`Failed to evaluate pre-rolled inner formula: ${cleanedInner}`);
-
-					return `{{${cleanedInner}}}`;
-				}
-			}
-			logger.info(`Pre-rolled inner formula: ${cleanedInner} → ${rolledInner}`);
-			return `{{${rolledInner}}}`;
-		}
-	);
+	return content.replace(new RegExp(FORMULA_BLOCK), (block, inner: string) => {
+		if (!new RegExp(REMOVER_PATTERN.CRITICAL_BLOCK).test(inner)) return block;
+		return (
+			evaluateFormulaWithCriticals(inner) ??
+			`{{${inner.replace(REMOVER_PATTERN.CRITICAL_BLOCK, "")}}}`
+		);
+	});
 }
 
 /** Detects a dice roll in a message and, if found, extracts, processes (stat substitution, chained/shared syntax), and executes it. */
@@ -361,6 +330,7 @@ export function isRolling(
 		formula: string;
 		infoRoll?: string | undefined;
 		statsPerSegment?: string[];
+		variables?: StatVariables;
 	} = {
 		formula: content,
 		infoRoll: undefined,
@@ -379,7 +349,8 @@ export function isRolling(
 				undefined,
 				statsName,
 				ul,
-				replaceUnknown
+				replaceUnknown,
+				true
 			);
 			let replacement: string;
 			if (isDiceTarget) {
@@ -408,7 +379,8 @@ export function isRolling(
 				undefined,
 				statsName,
 				ul,
-				replaceUnknown
+				replaceUnknown,
+				true
 			);
 		}
 	}
@@ -423,7 +395,8 @@ export function isRolling(
 			diceData.bracketRoll,
 			res?.infoRoll,
 			pity,
-			sort
+			sort,
+			res.variables
 		);
 		if (diceRoll?.resultat) {
 			if (disableCompare) collapseCompareToCount(diceRoll.resultat);
@@ -470,7 +443,14 @@ export function isRolling(
 
 		finalContent = finalContent.replace(REMOVER_PATTERN.CRITICAL_BLOCK, "");
 
-		const diceRoll = performDiceRoll(finalContent, undefined, res.infoRoll, pity, sort);
+		const diceRoll = performDiceRoll(
+			finalContent,
+			undefined,
+			res.infoRoll,
+			pity,
+			sort,
+			res.variables
+		);
 		if (!diceRoll?.resultat?.result.length) return undefined;
 		if (diceRoll) applyCommentsToResult(diceRoll.resultat, comments, undefined);
 		if (disableCompare) collapseCompareToCount(diceRoll.resultat);
@@ -485,11 +465,16 @@ export function isRolling(
 }
 
 /** Executes a shared roll (semicolon-separated) and attaches any top-level global comment. */
-function getRollInShared(dice: string, pity?: boolean, sort?: SortOrder) {
+function getRollInShared(
+	dice: string,
+	pity?: boolean,
+	sort?: SortOrder,
+	variables?: StatVariables
+) {
 	const { dice: cleanDice, comment } = splitGlobalComment(dice);
-	const rollDice = roll(cleanDice, undefined, pity, sort, comment);
+	const rollDice = roll(cleanDice, undefined, pity, sort, comment, variables);
 	if (!rollDice) return undefined;
-	rollDice.dice = cleanDice;
+	rollDice.dice = inlineStatVariables(cleanDice, variables);
 	return rollDice;
 }
 
@@ -504,17 +489,24 @@ function isSharedRoll(dice: string): boolean {
 export function getRoll(
 	dice: string,
 	pity?: boolean,
-	sort?: SortOrder
+	sort?: SortOrder,
+	variables?: StatVariables
 ): Resultat | undefined {
+	if (variables) dice = bindStatVariables(dice, variables);
 	dice = preRollDiceInBrackets(dice);
-	if (isSharedRoll(dice)) return getRollInShared(dice, pity, sort);
+	if (isSharedRoll(dice)) return getRollInShared(dice, pity, sort, variables);
 	const { dice: cleanDice, comment } = splitDiceComment(dice);
-	return roll(cleanDice, undefined, pity, sort, comment);
+	return roll(cleanDice, undefined, pity, sort, comment, variables);
 }
 
 /** Fresh instance per use: `STAT_MATCHER` is global, and `matchAll` continues from its shared `lastIndex` —
  * a stale offset silently skips the formula's leading `$stat`, which then reaches the dice parser unresolved. */
 const statMatcher = () => new RegExp(REMOVER_PATTERN.STAT_MATCHER.source, "giu");
+
+/** Rewrites a matched `$stat` reference to its exact library variable, keeping matched parentheses. */
+function asVariable(fullMatch: string, name: string, original: string) {
+	return fullMatch.replace(`$${name}`, `$${toVariableKey(original)}`);
+}
 
 /** Replaces stat variables like `$force`/`$dexterity` in dice formulas, excluding comments (partial matching:
  * `$sag` matches "sagesse"). For shared rolls (with `;`), also returns `statsPerSegment` per segment. */
@@ -525,9 +517,16 @@ export function replaceStatsInDiceFormula(
 	shared = false,
 	statsName?: string[],
 	_ul?: Translation,
-	replaceUnknow?: string
-): { formula: string; infoRoll?: string; statsPerSegment?: string[] } {
+	replaceUnknow?: string,
+	asVariables = false
+): {
+	formula: string;
+	infoRoll?: string;
+	statsPerSegment?: string[];
+	variables?: StatVariables;
+} {
 	if (!stats) return { formula: verifyStatMatcherPattern(content, replaceUnknow) };
+	const variables = asVariables ? createStatVariables(stats, statsName) : undefined;
 	let comments = bareComment(content);
 	let diceFormula = content;
 	const statsFounds: string[] = [];
@@ -580,7 +579,9 @@ export function replaceStatsInDiceFormula(
 					const suffix = fullMatch.endsWith(")") ? ")" : "";
 					processedSegment = processedSegment.replace(
 						new RegExp(RegExp.escape(fullMatch), "gu"),
-						`${prefix}${statValue}${suffix}`
+						variables
+							? asVariable(fullMatch, match[1], original)
+							: `${prefix}${statValue}${suffix}`
 					);
 				}
 			}
@@ -628,11 +629,15 @@ export function replaceStatsInDiceFormula(
 				const suffix = fullMatch.endsWith(")") && !fullMatch.startsWith("(") ? ")" : "";
 				processedFormula = processedFormula.replace(
 					new RegExp(RegExp.escape(fullMatch), "gu"),
-					`${prefix}${statValue}${suffix}`
+					variables
+						? asVariable(fullMatch, match[1], original)
+						: `${prefix}${statValue}${suffix}`
 				);
 			}
 		}
 	}
+	// Criticals, oppositions and `{{}}` are parsed as text downstream: they need plain values
+	if (variables) processedFormula = bindStatVariables(processedFormula, variables);
 
 	const uniqueStats = Array.from(new Set(statsFounds.filter((stat) => stat.length > 0)));
 	let statsList: string | undefined;
@@ -653,15 +658,17 @@ export function replaceStatsInDiceFormula(
 			? `${processedFormula} ${originalComments}`.trim()
 			: processedFormula;
 		return {
-			formula: verifyStatMatcherPattern(finalFormula, replaceUnknow),
+			formula: verifyStatMatcherPattern(finalFormula, replaceUnknow, variables?.data),
 			infoRoll: statsList,
 			statsPerSegment: isSharedRoll ? statsPerSegment : undefined,
+			variables,
 		};
 	}
 	return {
-		formula: `${verifyStatMatcherPattern(processedFormula, replaceUnknow)} ${comments}`,
+		formula: `${verifyStatMatcherPattern(processedFormula, replaceUnknow, variables?.data)} ${comments}`,
 		infoRoll: statsList,
 		statsPerSegment: isSharedRoll ? statsPerSegment : undefined,
+		variables,
 	};
 }
 

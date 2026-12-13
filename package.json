@@ -7,7 +7,7 @@
 	"license": "GNU GPLv3",
 	"keywords": [],
 	"engines": {
-		"node": "26.5.0"
+		"node": ">=26"
 	},
 	"engineStrict": true,
 	"scripts": {
@@ -88,7 +88,6 @@
 		"rimraf": "^6.1.4",
 		"semver": "^7.8.6",
 		"strip-ansi": "^7.2.0",
-		"ts-deepmerge": "^8.0.0",
 		"ts-loader": "^9.6.2",
 		"tsc-alias": "^1.9.9",
 		"tsconfig-paths": "^4.2.0",

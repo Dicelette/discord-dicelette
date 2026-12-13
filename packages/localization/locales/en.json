@@ -60,29 +60,8 @@
 		},
 		"watching": "Watching"
 	},
-	"anchor": {
-		"description": "Allows you to add a link to the message closest to the die",
-		"enabled": {
-			"logs": "The dice logs will now return to an \"anchor\" which allows you to obtain the context of the die (the anchor is the message preceding the die).",
-			"noDelete": "Dice logs will now link to the original die."
-		},
-		"name": "context",
-		"options": "Enable/disable context anchor"
-	},
 	"autoRole": {
-		"description": "Automatically adds a role when a record is validated.",
-		"dice": {
-			"desc": "Adds a role when macros are added",
-			"remove": "No roles will be added to players when macros are added.",
-			"set": "{{- role}} will now be added to players when macros are saved."
-		},
-		"name": "auto_role",
-		"options": "Role to add",
-		"stat": {
-			"desc": "Add a role when statistics are added (dbroll)",
-			"remove": "No roles will be added to players when their stats are saved.",
-			"set": "{{- role}} will now be added to players when their stats are validated."
-		}
+		"description": "Automatically adds a role when a record is validated."
 	},
 	"button": {
 		"avatar": {
@@ -132,12 +111,7 @@
 		}
 	},
 	"changeThread": {
-		"delete": "Dice results will no longer be sent",
-		"description": "Register a channel to send dice results there or use a automatic thread.",
-		"name": "result_channel",
-		"noChan": "No backup channel has been configured: cancellation of the command.\n\nIf you want to disable the auto-thread creation, use `/admin result_channel true`.",
-		"options": "Results channel",
-		"set": "The channel {{- channel}} has been registered to send the dice results."
+		"name": "result_channel"
 	},
 	"characters": {
 		"csvFile": "CSV File",
@@ -190,7 +164,6 @@
 		"comments": "comments",
 		"confirm": "Confirm deletion",
 		"context": "Context",
-		"critical": "critical",
 		"default": "Default",
 		"delete": "delete",
 		"dice": "dice",
@@ -200,7 +173,6 @@
 		"expression": "expression",
 		"failure": "fail",
 		"false": "False",
-		"formula": "formula",
 		"hidden": "hidden",
 		"isPrivate": "Private character",
 		"macro": "macro",
@@ -209,7 +181,6 @@
 		"noSet": "/",
 		"ooc": "OOC",
 		"page": "Page {{- nb}}",
-		"role": "role",
 		"sheet": "[ SHEET ]",
 		"snippets": "snippets",
 		"space": "",
@@ -223,179 +194,42 @@
 		"yes": "✓"
 	},
 	"config": {
-		"admin": {
-			"desc": "Allows to log all character modifications and creations in a channel.",
-			"title": "Administration"
-		},
 		"autoRole": "Automatic roles",
-		"context": {
-			"desc": "In saving the result, allows you to display a link to the message preceding the die roll, or the roll itself, depending on the auto-deletion settings.",
-			"title": "[Save dice result] Link to die context"
-		},
 		"customCritical": "Custom Critical",
-		"damageName": "Saved macro list (global)",
+		"dashboard": {
+			"description": "Get the link to configure the bot on the dashboard",
+			"name": "dashboard",
+			"reply": "The bot is configured from the [dashboard]({{- link}})."
+		},
 		"defaultSheet": "Default channel",
 		"description": "Allows you to configure the bot for the server",
-		"disableCompare": {
-			"description": "Edit the dice's output that contains a comparison (only for base roll)",
-			"name": "disable_compare"
-		},
-		"disableThread": {
-			"desc": "Disables global saving and auto-deletion of results, leaving the dice roll where it was done.",
-			"title": "Disabling results threads"
-		},
-		"display": {
-			"description": "Shows server configuration",
-			"general": {
-				"description": "Display the general configuration of the server",
-				"name": "general"
-			},
-			"template": {
-				"description": "Display the model configuration if any."
-			}
-		},
-		"displayResult": "Displaying results",
-		"excludedStats": "Excluded statistics",
 		"fields": {
 			"pityHelperText": "After a certain number of consecutive failures, Dicelette guarantees automatic success on the next roll."
 		},
-		"formula": {
-			"noDisplay": "There is no formula set by administrator for this server."
-		},
-		"hiddenRoll": {
-			"desc": "Allows you to hide the dice results from GMs and send them to a specific channel or in a ephemeral message.",
-			"title": "[GM] Roll display"
-		},
-		"lang": {
-			"description": "Allows to change the language of the bot manually",
-			"name": "change_language",
-			"options": {
-				"desc": "Language to use",
-				"name": "language"
-			},
-			"set": "The bot will now use \"{{-lang}}\" as its primary language."
-		},
-		"linkToLog": {
-			"desc": "In the result of the dice, allows you to display a link to saving the result.",
-			"title": "[Result] Link to save dice result"
-		},
-		"logLink": {
-			"description": "Activate the link to the logs in the die result",
-			"name": "save_link"
-		},
-		"logs": "Logging",
 		"name": "admin",
-		"noTemplate": "There is no template configured for the server.",
 		"pity": {
-			"delete": "Pity has been disabled.",
-			"description": "Allows you to count the number of consecutive failures and force a reroll until success.",
-			"name": "pity",
 			"option": {
-				"description": "Number of consecutive failures before pity",
 				"name": "threshold"
-			},
-			"success": "Pity is enabled. It will take {{- pity}} consecutive failures before a roll is rerolled to achieve success.\n\n⚠️ **Pity only works on comparison rolls.**"
-		},
-		"privateChan": "Private characters channel",
-		"result": {
-			"desc": "Allows you to save all dice results in a single channel.",
-			"title": "Saving results"
-		},
-		"selfRegister": {
-			"channel": {
-				"desc": "Disallow user to send the sheet in any channel.",
-				"name": "disallow_channel"
-			},
-			"description": "Allow player to register their characters directly.",
-			"disable": "The self-registration is disabled: player need a moderator to register their characters.",
-			"disableChannel": "User can't send their sheet in any channel : it will be sent into the default configured channel.",
-			"enable": "The self-registration is enabled: player can now register their characters freely, if they have access to the template message{{- url}}.\n\n> 💡You can restrict the channel/thread where the template is saved to a role to allow authorized users to access it!",
-			"enableModeration": "Only moderators can validate the self-registered sheet or the statistics and macro editions.",
-			"moderation": {
-				"desc": "Only the moderation can validate a self registered sheet or an edition.",
-				"name": "validation_moderation"
-			},
-			"name": "self_register"
-		},
-		"sheet": "Sheet",
-		"sort": {
-			"description": "Allows sorting the dice output results",
-			"name": "sort_order",
-			"option": {
-				"description": "The chosen order",
-				"name": "order"
-			},
-			"options": {
-				"ascending": "Ascending",
-				"descending": "Descending",
-				"none": "Disabled"
-			},
-			"order": {
-				"reset": "The dice results will no longer be sorted.",
-				"set": "The dice results will be sorted by {{- order}} order."
 			}
 		},
-		"statsName": "Name of statistics",
+		"sort": {
+			"options": {
+				"ascending": "Ascending",
+				"descending": "Descending"
+			}
+		},
 		"stripOOC": {
-			"categories": "Channels",
 			"category": {
 				"error": "The strip ooc fonction can only be enabled with a selected channel.",
 				"name": "category"
 			},
-			"channel": {
-				"description": "Optional channel to transfer OOC.",
-				"placeholder": "Select at last one channel."
-			},
-			"delete": "OOC won't be deleted.",
-			"description": "Delete any text between prefix/suffix (or regex) after a timer.",
-			"error": "You must provide at least one of prefix and suffix or regex.",
-			"forward": "Transfert des messages",
-			"name": "strip_ooc",
 			"noSelection": "You need to select at last one channel or category.",
-			"prefix": {
-				"description": "Prefix string",
-				"name": "prefix"
-			},
 			"regex": {
-				"description": "regex. Need to contains only one groups (advanced user only)",
 				"end": " Regex must end with `$`.",
-				"error": "The regex is invalid: {{- e}}",
-				"name": "regex",
-				"start": "Regex must starts with `^`.",
-				"unsafe": "This regex is too complex and could freeze the bot for everyone (catastrophic backtracking). Please simplify it."
-			},
-			"select": "Choose channel where the OOC will be deleted.",
-			"success": "The OOC deletion is configured with:\n- Regex: `{{- regex}}`\n- Timer: `{{- timer}}`\n- Forward channel: {{- channel}}\n- Thread mode: {{- threadMode}}\n\nAnd will be done in:\n- {{- categories}}",
-			"suffix": {
-				"description": "suffix string",
-				"name": "suffix"
-			},
-			"thread_mode": {
-				"description": "Send the OOC into a thread instead of a global channel.",
-				"name": "thread_mode"
-			},
-			"timeOut": "Timeout! Cancellation.",
-			"timer": {
-				"description": "Time before OOC deletion (in seconds)",
-				"error": "You must provide a timer for HRP deletion.",
-				"name": "timer"
+				"start": "Regex must starts with `^`."
 			},
 			"title": "OOC's message deletion"
-		},
-		"template": "Model setup",
-		"templateMessage": "Link to model",
-		"timer": {
-			"desc": "At the end of the timer, the dice roll will be deleted but its results will be saved in the appropriate channel.",
-			"title": "Time before deletion"
-		},
-		"timestamp": {
-			"desc": "Display of the time/date in the dice result aggregator.",
-			"title": "Displaying timestamps"
-		},
-		"title": "{{- guild}} configuration"
-	},
-	"context": {
-		"disabled": "Adding a link to context is disabled."
+		}
 	},
 	"copyRollResult": {
 		"error": {
@@ -406,9 +240,7 @@
 		"name": "Create link to this result"
 	},
 	"csv_generation": {
-		"description": "Used to generate the CSV file for the add_mass command.",
-		"name": "csv",
-		"success": "Here is your CSV file! \nPlease note, by default, the delimiter used is `;`. \nDon't forget to specify it when importing into your software (excel/google sheet...).\n\nPlease note that you must calculate the combinations yourself!"
+		"name": "csv"
 	},
 	"dbRoll": {
 		"description": "Roll a die with a recorded statistic",
@@ -454,15 +286,6 @@
 		"success": "The {{- user}} character has been deleted!",
 		"user": "The player to delete"
 	},
-	"deleteTemplate": {
-		"description": "Delete template and associated data.",
-		"loading": "Data deletion in progress...",
-		"success": "Data associated to the modele was deleted.",
-		"user": {
-			"description": "Delete all registered characters.",
-			"title": "delete_user"
-		}
-	},
 	"description": {
 		"description": "Change the bot description",
 		"error": {
@@ -483,37 +306,9 @@
 			"description": "Text to add"
 		}
 	},
-	"disableCompare": {
-		"success": {
-			"disabled": "Die comparisons are enabled. Now, when a die is written as `XdY>Z`, the output will indicate whether the die is a failure or a success.\n>>> __Example__:\n{{- example}}",
-			"enabled": "Die comparisons are disabled. Now, when a die is written as `XdY>Z`, the *output* will no longer indicate whether the die is a failure or a success and will show a `0` or `1` instead.\n>>> __Example__:\n{{- example}}"
-		}
-	},
-	"disableThread": {
-		"description": "Disable/enable automatic thread creation and use the configured channel for logs.",
-		"disable": {
-			"autoDelete": "Auto-deletion of results has been disabled.",
-			"mention": "The {{- mention}} channel will no longer receive dice logs.",
-			"prefix": "Channels prefixed with `🎲` will no longer receive logs either.",
-			"reply": "Automatic thread creation has been disabled: dice results will now be kept in the channel where the command was used."
-		},
-		"enable": {
-			"autoDelete": "The auto-deletion of reply has been authorized. You can configure it with `/admin delete_after`.",
-			"mention": "The {{- mention}} channel will receive new dice logs.",
-			"prefix": "Channels prefixed with `:game_die:` will again receive dice results.",
-			"reply": "The dice results will be automatically sent to an automatically created thread."
-		},
-		"name": "disable_thread",
-		"options": {
-			"name": "toggle"
-		}
-	},
 	"display": {
-		"allowSelfRegister": "Self registration:",
 		"character": "The character to display",
 		"description": "Allows you to display the profile of a player/character",
-		"disallowChannel": "Disallow any channel:",
-		"moderation": "Validate by moderation:",
 		"persistant": {
 			"description": "Make the data (notably thumbnail) persistant by reuploading it.",
 			"name": "persistent"
@@ -637,7 +432,6 @@
 			"notFound": "No embeds found",
 			"old": "This record does not match the one in the database. \nYou will find the new sheet [here]({{- sheet}})."
 		},
-		"failedReply": "Failed to send the initial message or get the response.",
 		"generic": {
 			"e": "{{- e.message}}",
 			"withWarning": "## [{{- e.name}}]\n{{- e.message}}"
@@ -669,14 +463,7 @@
 		"noMessage": "No messages found.",
 		"noPermission": "You do not have permissions to change another user's image. \nOnly people with \"MANAGE ROLES\" permissions can use this command for other players.",
 		"noRollResult": "The macro named `{{- dice}}` ({{- formula}}) doesn't seems to be a dice.",
-		"pin": {
-			"missingPermission": {
-				"desc": "The bot doesn't have the permission to pin the template in this channel.",
-				"title": "Missing permission"
-			}
-		},
 		"private": "This character sheet is private! \nYou do not have permission to read it.",
-		"public": "You cannot choose the channel {{- chan}} without choosing a channel where to post the character sheet, because it will be impossible to create a thread there.",
 		"roll": {
 			"channelNotFound": "The channel configured by the `/{{- command}}` command was not found. \nUsing the default configuration.",
 			"copyNotSynced": "I updated the comment on your roll, but couldn't find the copy of that result (it was probably posted in a thread) to update it too. \nIt may still show the old comment.",
@@ -685,6 +472,7 @@
 		"sign": "The used sign is invalid.\nSigns accepted are : `>`, `>=`, `<`, `<=`, `==`, `!=`, `+`, `-`, `*`, `/`, `%`.\nYou used: `{{-sign}}`.",
 		"stats": {
 			"char": "{{- char}} cannot be found.\nYou must select the user with this character to roll on `{{- stat}}`.",
+			"duplicate": "These statistics use the same variable name: {{- stats}}. Rename one of them.",
 			"empty": "This combination is invalid: no statistics exist!",
 			"excluded": "This statistic is excluded: you cannot roll for it.",
 			"noneToDisplay": "No statistic can be displayed: the template was probably updated since this sheet was created.",
@@ -697,8 +485,6 @@
 		},
 		"template": {
 			"id": "No messages found with data saved in database:\n- Channel: `{{-channelId}}`\n- Message ID: `{{- messageId}}`",
-			"invalid": "The model was not found correctly, please try again.",
-			"json": "You must provide a JSON file.",
 			"notFound": "No template or channel configured."
 		},
 		"tooMuchDice": "Too many macros have been saved! You cannot have more than 25 macros saved.",
@@ -779,9 +565,6 @@
 				"name": "version"
 			}
 		},
-		"dashboard": {
-			"link": "You can also configure **everything** from the [dashboard]({{- link}})."
-		},
 		"description": "Display help",
 		"docs": {
 			"description": "Send the link to the documentation",
@@ -801,14 +584,9 @@
 			"name": "info"
 		},
 		"invit": {
-			"change_language": "__By default__, I'll respond in {{- lang}}, but this can be changed with </admin change_language:{{- id.lang}}>.\nFor the moment, however, only French and English are available!",
-			"channel": "With **`channel`** = **`#channel`** → Instead of creating threads automatically, the results will be copied into this channel!",
-			"copy": "In addition, I can __copy__ the results of dice rolls into threads starting with `🎲`, which will be created automatically when a roll is made.\nThis can be modified by the command </admin result_channel:{{-id.result}}>.\nBy default, this behavior is **disabled** : all roll will be left where they are.",
-			"default": "Simply set to `0` to disable auto-delete.",
-			"disable": "With **`disable_thread`** = **`True`** → Results will be kept where the command was made, without auto-deletion after 3 minutes.",
+			"dashboard": "__By default__, I'll respond in {{- lang}} and dice results stay where they are rolled.\nLanguage, result channel, logs, character sheet model… **everything** is configured from the [dashboard]({{- link}}). You can find the link at any time with </admin dashboard:{{- id}}>.",
 			"link": "You can find [the documentation here]({{- docLink}}), as I still have lots of customization options!",
-			"serv": "Hello ! I'm Dicelette !\nThank you for adding me to {{- serv}}.",
-			"timer": "If you want to change the time before results are deleted after configuring it, just use </admin delete_after:{{-id.delete}}>. I'm set to delete after 3 minutes!"
+			"serv": "Hello ! I'm Dicelette !\nThank you for adding me to {{- serv}}."
 		},
 		"name": "commands",
 		"register": {
@@ -826,11 +604,6 @@
 		}
 	},
 	"hidden": {
-		"description": "Allows you to hide the results of the GM roll dice",
-		"disabled": "GM dice results now use the normal dice configuration.",
-		"enabled": "The GM dice will now be hidden and their results sent in an ephemeral message.",
-		"enabledChan": "GM dice results will now be sent to {{- channel}} directly.",
-		"options": "Allows you to send the results to this channel (otherwise, they will be sent as ephemeral)",
 		"title": "hidden_roll"
 	},
 	"import": {
@@ -872,14 +645,7 @@
 	"legacy": {
 		"dice": "Skill Dice"
 	},
-	"linkToLog": {
-		"disabled": "Links to dice logs are disabled.",
-		"enabled": "Links to dice logs are now enabled.",
-		"options": "Enables/disables the option"
-	},
 	"logs": {
-		"delete": "Logs will no longer be sent",
-		"description": "Choose a channel where to send error logs",
 		"dice": {
 			"add_one": "{{- user}} added the macro `{{- dice}}` for {{- char}} (in {{- file}})",
 			"add_other": "{{- user}} added macros for {{- char}} (in {{- file}})",
@@ -890,10 +656,6 @@
 			"remove_other": "{{- user}} deleted the macros of {{-char}} (in {{- file}})"
 		},
 		"editWaiting": "The <@{{-user}}> file is awaiting validation.{{- role}}",
-		"inChan": "to {{- chan}}.",
-		"name": "logs",
-		"options": "The channel to send logs to",
-		"set": "Logs will be sent into {{- channel}}.",
 		"stats": {
 			"added": "{{- user}} modified the statistics of {{- char}} (in {{- file}})",
 			"removed": "{{- user}} deleted the statistics of {{- char}} (in {{- file}})"
@@ -1065,40 +827,15 @@
 			"confirm": "Are you sure do you want to delete **all** users data ?",
 			"done": "The characters sheets has been deleted."
 		},
-		"description": "Register a new template for the database (macro, dbroll...) command",
 		"embed": {
 			"comparator": "Comparator:",
 			"description": "-# Click on the button to register a character",
 			"exclude": "Excluded",
 			"forceDistrib": "Force point's distribution",
-			"noValue": "No value",
-			"registered": "Registered model!\n\nBy default, the dice and display controls (as well as the graph) are enabled for all user by default.\n\nYou can restrict to your player only with following the tutorial:\n",
-			"updated": "The template was successfully updated! You can found it here: {{- msg.url}}."
+			"noValue": "No value"
 		},
 		"name": "register",
 		"notFinished": "The user didn't finish their sheet. Please wait.",
-		"options": {
-			"channel": "The channel where the template and users will be registered",
-			"delete": {
-				"description": "Delete all character sheets",
-				"name": "delete_characters"
-			},
-			"private": {
-				"description": "Allows you to choose a channel in which the “private” characters will be sent",
-				"name": "private_channel"
-			},
-			"public": {
-				"description": "Allows you to choose a channel in which the “public” characters will be sent",
-				"name": "public_channel"
-			},
-			"template": {
-				"description": "The template to be registered"
-			},
-			"update": {
-				"description": "Update old character sheets",
-				"name": "update_characters"
-			}
-		},
 		"refusalSent": "Your sheet on {{- guild}} was refused by {{- mention}}."
 	},
 	"roll": {
@@ -1149,211 +886,34 @@
 	"snippets": {
 		"description": "Roll a snippet"
 	},
-	"template": {
-		"description": "Configure server template"
-	},
-	"timer": {
-		"delete": "Dice rolling messages will no longer be deleted.",
-		"description": "Allows you to change the message deletion time",
-		"error": "The auto-deletion of roll result can't be enabled without a saved result channel.",
-		"name": "delete_after",
-		"option": {
-			"description": "Time (in seconds) before deletion, set to 0 to disable.",
-			"name": "time"
-		},
-		"success": "Messages will now be deleted after `{{- timer}}`."
-	},
-	"timestamp": {
-		"description": "Display or name the time in the die roll log",
-		"disabled": "Timestamps are no longer displayed.",
-		"enabled": "Timestamps are now displayed",
-		"name": "timestamp",
-		"options": "Enables or disables the timestamp"
-	},
 	"travel": {
 		"success": "The sheet has been successfully moved to {{- channel}} !"
 	},
-	"update": {
-		"description": "Update the template without editing the others options",
-		"name": "update"
-	},
 	"userSettings": {
 		"attributes": {
-			"create": {
-				"description": "Create a new attribute",
-				"name": "Attribute's name",
-				"success": "The {{- name}} attribute has been created successfully.",
-				"value": {
-					"description": "Number that will be used"
-				}
-			},
-			"delete": {
-				"description": "Delete an attribute",
-				"name": "Attribute name to delete",
-				"notFound": "The {{- name}} attribute was not found.",
-				"success": "{{- name}} has been deleted."
-			},
 			"description": "Register attributes that will be replaced by their values when dice are rolled.",
-			"export": {
-				"description": "Export attributes saved in a JSON file.",
-				"empty": "There are no attributes data.",
-				"success": "Attributes have been exported successfully. You can import them with `/settings attributes import`. "
-			},
-			"import": {
-				"containsHyphen": "Name can't include hyphen",
-				"description": "Import a JSON file with attributes data.",
-				"partialErrors_one": "Following attribute is invalid:",
-				"partialErrors_other": "Following attributes are invalid:",
-				"success_one": "The {{- name}} attribute has been imported successfully.",
-				"success_other": "{{- count}} attributes have been imported successfully:"
-			},
-			"list": {
-				"description": "Display all registered attributes.",
-				"empty": "There is no saved data."
-			},
 			"replaceUnknown": {
-				"description": "Replace unknown attributes by a specific value. Remove the value to disable.",
-				"options": "Value used to replace the unknow value.",
-				"placeholder": "Replace value when attribute is unknown:",
-				"reset": "The value was removed. Now, unknown attributes will raise an error.",
-				"set": "`{{- value}}` will replace all unknown attribute in the dice.",
-				"title": "replace_unknown"
+				"description": "Replace unknown attributes by a specific value. Remove the value to disable."
 			},
 			"title": "attributes"
 		},
 		"createLink": {
-			"character": "Character's name if found",
-			"description": "Adjusts the format of the link created by the “create link” menu.",
-			"dice": "Specific format for dice results only",
-			"display": {
-				"description": "Displays the different templates used and an example of a link created",
-				"name": "display"
-			},
-			"final": {
-				"description": "Format of the final text to be sent",
-				"name": "final"
-			},
-			"format": {
-				"name": "format"
-			},
-			"info": {
-				"description": "Critical/Results text format",
-				"name": "info"
-			},
-			"joinResult": {
-				"description": "Joining results when they are a list",
-				"name": "join_results"
-			},
-			"name": "Format of statistical/macro text, if present",
-			"originalDice": {
-				"description": "Format of the die that was originally rolled",
-				"name": "original_dice"
-			},
 			"reset": {
-				"description": "Reset to the default settings",
-				"name": "reset",
-				"success": "Settings was successfully reset."
-			},
-			"result": {
-				"description": "Format of the results list (contains total and possible critical text)",
-				"name": "results"
-			},
-			"success": "Template saved.\n__Preview__: {{- preview}}",
-			"title": "create_link"
+				"description": "Reset to the default settings"
+			}
 		},
-		"description": "Allows users to configure certain non-critical functions of the bot.",
-		"disabled_female": "{{- name}} is now disabled.",
-		"disabled_male": "{{- name}} is now disabled.",
-		"display": {
-			"description": "Display the current value.",
-			"empty_female": "{{- name}} is not set.",
-			"empty_male": "{{- name}} is not set.",
-			"reply_female": "The {{- name}} value is: `{{- value}}`",
-			"reply_male": "The {{- name}} value is : `{{- value}}`"
-		},
-		"enabled_female": "{{- name}} is now enabled.",
-		"enabled_male": "{{- name}} is now enabled.",
-		"formula": {
-			"description": "Set a mathjs formula where $ is replaced by [expr] in dice rolls",
-			"display": {
-				"description": "Display the configured formula.",
-				"reply": "The formula set is: `{{- formula}}`."
-			},
-			"invalid": "The custom formula `{{- formula}}` is invalid.\\n__Errors__ : {{- error}} ",
-			"noDisplay": "You have not configured any custom formula for this server.",
-			"notFound": "There is no formula to delete.",
-			"reset": "The custom formula has been deleted.",
-			"saved": "The formula `{{- formula}}` has been saved.",
-			"set": {
-				"description": "Set up the formula. Run it without any options to reset.",
-				"formula": "Formula to use. Use $ to symbolise the value to replace.",
-				"title": "configure"
-			},
-			"title": "custom_formula"
-		},
-		"invalid_female": "Invalid value for {{- name}}: {{- error}}",
-		"invalid_male": "Invalid value for {{- name}}: {{- error}}",
-		"name": "settings",
 		"prefixEditComment": {
-			"description": "Adjust the prefix for editing comments in a rolled dice",
-			"reset": "The edit comment prefix was reset.\nThe default value is `///`.",
-			"title": "comment editing prefix"
+			"description": "Adjust the prefix for editing comments in a rolled dice"
 		},
 		"replaceUnknown": {
 			"title": "Replace unknown value"
 		},
-		"reset_female": "{{- name}} has been reset.",
-		"reset_male": "{{- name}} has been reset.",
-		"saved_female": "The {{- name}} is now set to `{{- value}}`.",
-		"saved_male": "The {{- name}} is now set to `{{- value}}`.",
-		"set": {
-			"description": "Set the value. Run it without value to reset.",
-			"title": "configure"
-		},
 		"snippets": {
-			"create": {
-				"content": {
-					"description": "Dice that will be throw",
-					"name": "content"
-				},
-				"description": "Add a new snippet",
-				"name": "Snippet's name",
-				"success": "The snippet **{{- name}}** was successfully saved.",
-				"title": "create"
-			},
 			"delete": {
-				"description": "Delete a snippet",
-				"name": "Snippet name to delete",
-				"notFound": "The macro {{- name}} was not found.",
-				"success": "The macro {{- name}} was successfully deleted."
-			},
-			"description": "Add macro not linked to a template or a sheet",
-			"export": {
-				"description": "Export saved snippets in JSON",
-				"empty": "No snippets to export.",
-				"success": "Snippets were successfully exported. You can import them with `/settings snippets import`."
-			},
-			"import": {
-				"description": "Import snippets from a JSON file",
-				"file": {
-					"description": "JSON file to import",
-					"title": "file"
-				},
-				"invalidContent": "The content of the file is invalid. The content should be formatted as follow: \n```json\n{{- ex}}\n```",
-				"invalidFile": "The extension is not valid. The file must be a JSON.",
-				"overwrite": {
-					"description": "Replace complete data instead of adding them",
-					"title": "overwrite"
-				},
-				"partialErrors_one": "Following snippet is invalid:",
-				"partialErrors_other": "Following snippets are invalid:",
-				"success_one": "{{- count}} snippet was imported successfully.",
-				"success_other": "{{- count}} snippets were imported successfully."
+				"notFound": "The macro {{- name}} was not found."
 			},
 			"list": {
-				"description": "Display all registered snippet",
-				"empty": "No saved snippets.",
-				"title": "list"
+				"empty": "No saved snippets."
 			}
 		}
 	}

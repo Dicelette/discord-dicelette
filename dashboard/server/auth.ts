@@ -1,10 +1,12 @@
 import { randomBytes } from "node:crypto";
+import { storeAt } from "@dicelette/types";
 import { mapConcurrent } from "@dicelette/utils";
 import type { Request, Response } from "express";
 import { Router } from "express";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "./express";
 import { refreshRateLimit } from "./rateLimit";
+import { cleanRollDisplay, cleanSortOrder } from "./rollDisplay";
 import {
 	type DashboardDeps,
 	type DiscordGuild,
@@ -244,6 +246,27 @@ export function createAuthRouter(
 		}
 		userPreferences.set(userId, favoris as string[], "favoris");
 		res.json({ ok: true });
+	});
+
+	/** Roll display and sort order used outside servers with the bot (account install, DMs). */
+	router.get("/display", requireAuth, (req: Request, res: Response) => {
+		const prefs = userPreferences.get(req.auth!.userId);
+		res.json({ rollDisplay: prefs?.rollDisplay ?? {}, sortOrder: prefs?.sortOrder });
+	});
+
+	router.put("/display", requireAuth, (req: Request, res: Response) => {
+		const userId = req.auth!.userId;
+		const body = req.body as { rollDisplay?: unknown; sortOrder?: unknown };
+		const rollDisplay = cleanRollDisplay(body.rollDisplay);
+		const sortOrder = cleanSortOrder(body.sortOrder);
+		if (rollDisplay === false || sortOrder === false) {
+			res.status(400).json({ error: "Invalid display" });
+			return;
+		}
+		if (!userPreferences.has(userId)) userPreferences.set(userId, {});
+		storeAt(userPreferences, userId, "rollDisplay", rollDisplay);
+		storeAt(userPreferences, userId, "sortOrder", sortOrder);
+		res.json({ rollDisplay: rollDisplay ?? {}, sortOrder });
 	});
 
 	router.get("/guild-events", (req: Request, res: Response) => {
