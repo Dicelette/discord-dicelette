@@ -1,7 +1,7 @@
 import DeleteIcon from "@mui/icons-material/Delete";
 import { Box, IconButton, TextField, Tooltip } from "@mui/material";
 import { memo, useState } from "react";
-import { useShake } from "../../hooks";
+import { useDraft, useShake } from "../../hooks";
 import { SHAKE_KEYFRAMES } from "./styles";
 
 export interface SnippetRowProps {
@@ -55,7 +55,7 @@ const SnippetRow = memo(function SnippetRow({
 	onDelete,
 }: SnippetRowProps) {
 	const [localName, setLocalName] = useState(name);
-	const [localValue, setLocalValue] = useState(value);
+	const [localValue, setLocalValue] = useDraft(value);
 	const [nameError, setNameError] = useState<string | null>(null);
 	const nameShaking = useShake(nameError);
 	const valueShaking = useShake(error);

@@ -12,27 +12,6 @@ export const USER_OPTIONS = {
 		helperLink: { href: "https://mathjs.org", text: "Mathjs" },
 		kind: "string",
 		section: "general",
-		slash: {
-			display: {
-				description: "userSettings.formula.display.description",
-				empty: "userSettings.formula.noDisplay",
-				reply: "userSettings.formula.display.reply",
-				subcommand: "display.title",
-			},
-			group: "userSettings.formula.title",
-			groupDescription: "userSettings.formula.description",
-			description: "userSettings.formula.set.description",
-			messages: {
-				invalid: "userSettings.formula.invalid",
-				notFound: "userSettings.formula.notFound",
-				reset: "userSettings.formula.reset",
-				saved: "userSettings.formula.saved",
-			},
-			subcommand: "userSettings.formula.set.title",
-			valueDescription: "userSettings.formula.set.formula",
-			valueName: "common.formula",
-			valueParam: "formula",
-		},
 		validate: (value) => {
 			const result = validateCustomFormula(value);
 			return result.ok ? null : result.error;
@@ -47,13 +26,8 @@ export const USER_OPTIONS = {
 			}
 			return value;
 		},
-		slash: {
-			messages: {
-				reset: "userSettings.prefixEditComment.reset",
-			},
-		},
 		section: "general",
-		context: "male",
+		serverOnly: true,
 		validate: (value: string) => {
 			if (regexTest(value)) {
 				try {
@@ -68,18 +42,5 @@ export const USER_OPTIONS = {
 	},
 	ignoreNotfound: {
 		kind: "string",
-		slash: {
-			description: "userSettings.attributes.replaceUnknown.description",
-			display: false,
-			group: "userSettings.attributes.title",
-			groupDescription: "userSettings.attributes.description",
-			messages: {
-				reset: "userSettings.attributes.replaceUnknown.reset",
-				saved: "userSettings.attributes.replaceUnknown.set",
-			},
-			subcommand: "userSettings.attributes.replaceUnknown.title",
-			valueDescription: "userSettings.attributes.replaceUnknown.options",
-			valueName: "common.value",
-		},
 	},
 } as const satisfies Record<string, UserOptionDef>;

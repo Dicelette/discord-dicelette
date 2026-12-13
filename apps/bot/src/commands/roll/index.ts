@@ -9,5 +9,4 @@ import snippets from "./snippets";
 
 export * from "./base_roll";
 export const ROLL_AUTO = [dbRoll, macro];
-export const ROLL_CMDLIST = [snippets];
-export const GLOBAL_CMD = [diceRoll, choose, info, balls];
+export const GLOBAL_CMD = [diceRoll, snippets, choose, info, balls];

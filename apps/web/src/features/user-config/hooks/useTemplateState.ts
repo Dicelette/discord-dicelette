@@ -88,8 +88,10 @@ export function useTemplateState(
 		try {
 			await saveFn(state.template);
 			dispatch({ type: "set_success", value: true });
+			return true;
 		} catch {
 			dispatch({ type: "set_error", value: t(errorKey) });
+			return false;
 		} finally {
 			dispatch({ type: "saving", value: false });
 		}

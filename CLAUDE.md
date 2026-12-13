@@ -53,7 +53,7 @@ pnpm install              # install deps (Node version pinned in .nvmrc / engine
 pnpm dev                  # watch-run the bot only (tsx watch)
 pnpm --filter @dicelette/web dev   # Vite dev server for the dashboard frontend
 task                      # (Taskfile) runs bot + web dashboard together
-task tunnel                # ngrok tunnel for local OAuth callback testing
+task beta                  # bot + web dashboard served on port 4173 (--host)
 
 # Build
 pnpm build                 # tsc6 --build + tsc-alias (bot/packages/dashboard-server)
@@ -79,7 +79,7 @@ Notes:
 - `packages/parse_result` and `packages/utils` each have their own standalone `vitest.config.ts` too, but their tests already fall under the root config's `packages/**/tests` include, so `pnpm test` covers them; `apps/bot/tests` does not match that glob and needs the explicit `--config` invocation above.
 - Path aliases (`@dicelette/*`, plus bare `client`/`commands`/`database`/`event`/`features`/`locales`/`messages`/`utils` inside `apps/bot`) are defined once in `tsconfig.json` — mirror any new alias there, and in `vitest.config.ts`/`apps/bot/vitest.config.ts` if tests need to resolve it too.
 - `pnpm lint` runs `biome check --write --unsafe` — it auto-fixes, including potentially-unsafe fixes; review the diff after running it.
-- Environment config: `.env` (dev), `.env.prod` (loaded when `PROD=true`), `.env.beta`. Dashboard server additionally needs `SESSION_SECRET`, `FRONTEND_URL`, `DASHBOARD_PORT`, `DASHBOARD_ENABLED=true` on the bot side to mount the dashboard.
+- Environment config: `.env` (dev), `.env.prod` (loaded when `PROD=true`), `.env.beta`. Dashboard server additionally needs `SESSION_SECRET`, `FRONTEND_URL`, `DASHBOARD_PORT`, `DASHBOARD_ENABLED=true` on the bot side to mount the dashboard. Optional: `PLAYGROUND_URL` (playground link in the share previews, default `https://playground.dicelette.app`), `ALLOWED_HOSTS` (comma-separated hosts accepted by the Vite dev/preview server, e.g. `.ts.net`).
 
 # Additional Instructions
 

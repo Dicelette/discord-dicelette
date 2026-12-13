@@ -26,45 +26,8 @@ export function lError(
 	userLang?: Djs.Locale
 ) {
 	const ul = ln(userLang ?? interaction?.locale ?? Djs.Locale.EnglishUS);
-	if (e instanceof DiceTypeError) {
-		if (e.cause !== "noBulkRoll") return diceTypeError(ul, e);
-		return ul("error.noBulkRoll");
-	}
-	if (e instanceof ZodError) {
-		const issues = e.issues;
-		if (issues.length === 0) return ul("error.generic.withWarning", { e });
-		const errorMessage: string[] = [];
-		for (const issue of issues) {
-			const mess = issue.message;
-			if (mess.includes("Max_Greater")) {
-				const max = issue.message.split(";")[2];
-				const min = issue.message.split(";")[1];
-				errorMessage.push(ul("error.mustBeGreater", { max, value: min }));
-			} else if (mess.includes("TooManyDice")) errorMessage.push(ul("error.tooMuchDice"));
-			else if (mess.includes("TooManyStats"))
-				errorMessage.push(ul("error.stats.tooMuch"));
-			else errorMessage.push(mess);
-		}
-		if (errorMessage.length === 0) return ul("error.generic.withWarning", { e });
-		if (errorMessage.length === 1) return errorMessage[0];
-		return `- ${errorMessage.join("\n- ")}`;
-	}
-	if (e instanceof FormulaError)
-		return ul("error.invalidFormula", { formula: e.formula });
-
-	if (e.message.includes("Max_Greater")) {
-		const max = e.message.split(";")[2];
-		const min = e.message.split(";")[1];
-		return ul("error.mustBeGreater", { max: max, value: min });
-	}
-
-	if (e instanceof EmptyObjectError) return ul("error.damage.empty");
-
-	if (e.message.includes("TooManyDice")) return ul("error.tooMuchDice");
-
-	if (e instanceof NoStatisticsError) return ul("error.stats.empty");
-
-	if (e.message.includes("TooManyStats")) return ul("error.stats.tooMuch");
+	const dice = lDiceError(e, ul);
+	if (dice) return dice;
 
 	if (e instanceof NoEmbed) return ul("error.embed.notFound");
 
@@ -89,6 +52,52 @@ export function lError(
 	return ul("error.generic.withWarning", { e });
 }
 
+/** Localizes dice, formula and template validation errors; undefined for any other error. */
+export function lDiceError(
+	e: Error,
+	ul: TFunction<"translation", undefined>
+): string | undefined {
+	if (e instanceof DiceTypeError) {
+		if (e.cause !== "noBulkRoll") return diceTypeError(ul, e);
+		return ul("error.noBulkRoll");
+	}
+	if (e instanceof ZodError) {
+		const issues = e.issues;
+		if (issues.length === 0) return ul("error.generic.withWarning", { e });
+		const errorMessage: string[] = [];
+		for (const issue of issues) {
+			const mess = issue.message;
+			if (mess.includes("Max_Greater")) {
+				const max = issue.message.split(";")[2];
+				const min = issue.message.split(";")[1];
+				errorMessage.push(ul("error.mustBeGreater", { max, value: min }));
+			} else if (mess.includes("TooManyDice")) errorMessage.push(ul("error.tooMuchDice"));
+			else if (mess.includes("TooManyStats"))
+				errorMessage.push(ul("error.stats.tooMuch"));
+			else if (mess.startsWith("DuplicateStats;"))
+				errorMessage.push(
+					ul("error.stats.duplicate", { stats: mess.split(";")[1].trim() })
+				);
+			else errorMessage.push(mess);
+		}
+		if (errorMessage.length === 0) return ul("error.generic.withWarning", { e });
+		if (errorMessage.length === 1) return errorMessage[0];
+		return `- ${errorMessage.join("\n- ")}`;
+	}
+	if (e instanceof FormulaError)
+		return ul("error.invalidFormula", { formula: e.formula });
+	if (e.message.includes("Max_Greater")) {
+		const max = e.message.split(";")[2];
+		const min = e.message.split(";")[1];
+		return ul("error.mustBeGreater", { max: max, value: min });
+	}
+	if (e instanceof EmptyObjectError) return ul("error.damage.empty");
+	if (e.message.includes("TooManyDice")) return ul("error.tooMuchDice");
+	if (e instanceof NoStatisticsError) return ul("error.stats.empty");
+	if (e.message.includes("TooManyStats")) return ul("error.stats.tooMuch");
+	return undefined;
+}
+
 export function cmdLn(key: string) {
 	const localized: Djs.LocalizationMap = {};
 	for (const locale of Object.values(Djs.Locale)) {
@@ -107,6 +116,8 @@ export function diceTypeError(
 	if (error.cause === "no_dice_type") return ul("error.noDiceType");
 	if (error.cause === "unknown_stats")
 		return ul("error.invalidDice.stats", { stats: error.message });
+	if (error.cause === "duplicate_stats")
+		return ul("error.stats.duplicate", { stats: error.message });
 	if (error.message === "testDiceRegistered")
 		return ul("error.noRollResult", {
 			dice: error.dice,

@@ -28,7 +28,7 @@ import {
 	Tooltip,
 	Typography,
 } from "@mui/material";
-import { useI18n } from "@shared";
+import { guildIconUrl, useI18n } from "@shared";
 import {
 	startTransition,
 	useCallback,
@@ -303,8 +303,7 @@ export default function Servers() {
 		[filteredBotGuilds, favorites]
 	);
 
-	const getGuildIcon = (guild: DiscordGuild) =>
-		guild.icon ? `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png` : null;
+	const getGuildIcon = (guild: DiscordGuild) => guildIconUrl(guild.id, guild.icon);
 
 	const handleAddBot = async (guild: DiscordGuild) => {
 		const res = await guildApi.addBot(guild.id);

@@ -7,6 +7,7 @@ import {
 	BotErrorLevel,
 	type BotErrorOptions,
 	getIdFromMention,
+	NAME_MENTION_PATTERN,
 } from "@dicelette/utils";
 import { rename } from "commands";
 import { getUserByEmbed, updateMemory } from "database";
@@ -89,6 +90,11 @@ export class RenameFeature extends BaseFeature {
 		await interaction.deferReply({ flags: Djs.MessageFlags.Ephemeral });
 		const newName = interaction.fields.getTextInputValue("newName");
 		if (!newName || !interaction.channel) return;
+		if (NAME_MENTION_PATTERN.test(newName))
+			throw new BotError(
+				this.ul("error.charNameMention", { charName: newName }),
+				botErrorOptions
+			);
 		const embed = getEmbeds(message, "user");
 		if (!embed) throw new BotError(this.ul("error.embed.notFound"), botErrorOptions);
 		const userId = getIdFromMention(

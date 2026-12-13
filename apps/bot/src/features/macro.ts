@@ -35,6 +35,7 @@ import {
 	logger,
 	NoEmbed,
 	QUERY_URL_PATTERNS,
+	selfRegisterAllowance,
 	stripBareComment,
 } from "@dicelette/utils";
 import {
@@ -57,7 +58,7 @@ import {
 	stripFooter,
 	updateUserEmbedThumbnail,
 } from "messages";
-import { allowEdit, editUserButtons, selectEditMenu, selfRegisterAllowance } from "utils";
+import { allowEdit, editUserButtons, selectEditMenu } from "utils";
 import { BaseFeature } from "./base";
 
 const botErrorOptions: BotErrorOptions = {

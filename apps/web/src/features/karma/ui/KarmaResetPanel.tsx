@@ -1,7 +1,10 @@
 import type { ApiKarmaEntry } from "@dicelette/api";
 import { karmaApi } from "@dicelette/api";
-import { RestartAlt } from "@mui/icons-material";
+import { ExpandMore, RestartAlt, WarningAmber } from "@mui/icons-material";
 import {
+	Accordion,
+	AccordionDetails,
+	AccordionSummary,
 	Autocomplete,
 	Box,
 	Button,
@@ -9,7 +12,6 @@ import {
 	DialogActions,
 	DialogContent,
 	DialogTitle,
-	Paper,
 	TextField,
 	Typography,
 } from "@mui/material";
@@ -17,7 +19,16 @@ import { useI18n } from "@shared";
 import { useState } from "react";
 import { useToast } from "../../../providers";
 
-const panelPaperSx = { p: 3, mb: 3 } as const;
+const dangerSx = {
+	mt: 3,
+	border: 1,
+	borderColor: "error.main",
+	"&::before": { display: "none" },
+} as const;
+const dangerSummarySx = {
+	color: "error.main",
+	"& .MuiAccordionSummary-content": { gap: 1 },
+} as const;
 const controlsRowSx = {
 	display: "flex",
 	alignItems: "stretch",
@@ -27,7 +38,6 @@ const controlsRowSx = {
 } as const;
 const searchFieldSx = { flex: "1 1 240px", minWidth: 200 } as const;
 const buttonSx = { flexShrink: 0 } as const;
-const selfButtonSx = { mb: 3 } as const;
 
 interface Props {
 	guildId: string;
@@ -90,54 +100,50 @@ export default function KarmaResetPanel({ guildId, isAdmin, users, onReset }: Pr
 		</Dialog>
 	);
 
-	if (!isAdmin) {
-		return (
-			<>
-				<Button
-					sx={selfButtonSx}
-					size="large"
-					variant="outlined"
-					color="error"
-					startIcon={<RestartAlt />}
-					onClick={() => setConfirmOpen(true)}
-				>
-					{t("karma.reset.button")}
-				</Button>
-				{confirmDialog}
-			</>
-		);
-	}
-
 	return (
-		<Paper variant="outlined" sx={panelPaperSx}>
-			<Typography variant="h6" sx={{ fontWeight: 600 }}>
-				{t("karma.reset.title")}
-			</Typography>
-			<Box sx={controlsRowSx}>
-				<Autocomplete
-					sx={searchFieldSx}
-					size="small"
-					options={users}
-					getOptionLabel={(u) => u.displayName ?? u.userId}
-					isOptionEqualToValue={(a, b) => a.userId === b.userId}
-					value={target}
-					onChange={(_e, newValue) => setTarget(newValue)}
-					renderInput={(params) => (
-						<TextField {...params} label={t("karma.reset.searchLabel")} />
-					)}
-				/>
-				<Button
-					sx={buttonSx}
-					variant="outlined"
-					color="error"
-					startIcon={<RestartAlt />}
-					disabled={!target}
-					onClick={() => setConfirmOpen(true)}
-				>
-					{t("karma.reset.button")}
-				</Button>
-			</Box>
-			{confirmDialog}
-		</Paper>
+		<Accordion disableGutters elevation={0} sx={dangerSx}>
+			<AccordionSummary expandIcon={<ExpandMore color="error" />} sx={dangerSummarySx}>
+				<WarningAmber />
+				<Typography sx={{ fontWeight: 600 }}>{t("karma.reset.title")}</Typography>
+			</AccordionSummary>
+			<AccordionDetails>
+				{isAdmin ? (
+					<Box sx={controlsRowSx}>
+						<Autocomplete
+							sx={searchFieldSx}
+							size="small"
+							options={users}
+							getOptionLabel={(u) => u.displayName ?? u.userId}
+							isOptionEqualToValue={(a, b) => a.userId === b.userId}
+							value={target}
+							onChange={(_e, newValue) => setTarget(newValue)}
+							renderInput={(params) => (
+								<TextField {...params} label={t("karma.reset.searchLabel")} />
+							)}
+						/>
+						<Button
+							sx={buttonSx}
+							variant="outlined"
+							color="error"
+							startIcon={<RestartAlt />}
+							disabled={!target}
+							onClick={() => setConfirmOpen(true)}
+						>
+							{t("karma.reset.button")}
+						</Button>
+					</Box>
+				) : (
+					<Button
+						variant="outlined"
+						color="error"
+						startIcon={<RestartAlt />}
+						onClick={() => setConfirmOpen(true)}
+					>
+						{t("karma.reset.button")}
+					</Button>
+				)}
+				{confirmDialog}
+			</AccordionDetails>
+		</Accordion>
 	);
 }

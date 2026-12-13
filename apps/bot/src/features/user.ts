@@ -7,22 +7,24 @@ import {
 	reuploadAvatar,
 } from "@dicelette/helpers";
 import { parseEmbedFields } from "@dicelette/parse_result";
-import type { UserData } from "@dicelette/types";
+import { SELF_REGISTER_LEGACY_CHANNEL, type UserData } from "@dicelette/types";
 import {
 	allValueUndefOrEmptyString,
 	cleanAvatarUrl,
 	getIdFromMention,
 	logger,
+	NAME_MENTION_PATTERN,
 	NoChannel,
 	NoEmbed,
 	QUERY_URL_PATTERNS,
+	selfRegisterAllowance,
 	verifyAvatarUrl,
 } from "@dicelette/utils";
 import { getTemplateByInteraction } from "database";
 import * as Djs from "discord.js";
 import { MacroFeature, STATS_PER_PAGE, StatsFeature } from "features";
 import * as Messages from "messages";
-import { continueCancelButtons, selfRegisterAllowance } from "utils";
+import { continueCancelButtons } from "utils";
 import { BaseFeature } from "./base";
 
 /**
@@ -39,7 +41,8 @@ export class UserFeature extends BaseFeature {
 		const moderatorPermission = interaction.guild?.members.cache
 			.get(this.interactionUser.id)
 			?.permissions.has(Djs.PermissionsBitField.Flags.ManageRoles);
-		const isModerator = this.selfRegister || moderatorPermission;
+		const isModerator =
+			selfRegisterAllowance(this.selfRegister).allowSelfRegister || moderatorPermission;
 
 		if (isModerator) await this.show(moderatorPermission);
 		else
@@ -114,11 +117,11 @@ export class UserFeature extends BaseFeature {
 					)
 			);
 		const components = [charNameInput, avatarInputs];
-		if (!this.selfRegister || isModerator)
+		const selfRegister = selfRegisterAllowance(this.selfRegister);
+		if (!selfRegister.allowSelfRegister || isModerator)
 			//set the userIdInput in the first position if selfRegister is false or the user is a moderator
 			components.unshift(userIdInputs);
-		if (!this.selfRegister?.toString().endsWith("_channel") || isModerator)
-			components.push(channelIdInput);
+		if (!selfRegister.disallowChannel || isModerator) components.push(channelIdInput);
 		if (this.havePrivate && isModerator) {
 			const privateInput: Djs.LabelBuilder = new Djs.LabelBuilder()
 				.setLabel(this.ul("modals.private.name"))
@@ -233,6 +236,15 @@ export class UserFeature extends BaseFeature {
 			: undefined;
 
 		const charName = interaction.fields.getTextInputValue("charName");
+		if (NAME_MENTION_PATTERN.test(charName)) {
+			await interaction.botReply({
+				embeds: [
+					Messages.embedError(this.ul("error.charNameMention", { charName }), this.ul),
+				],
+				flags: Djs.MessageFlags.Ephemeral,
+			});
+			return;
+		}
 
 		const privateChannel = this.client.settings.get(
 			interaction.guild!.id,
@@ -335,7 +347,7 @@ export class UserFeature extends BaseFeature {
 		if (!this.template) return;
 
 		const isModerator =
-			this.selfRegister ||
+			selfRegisterAllowance(this.selfRegister).allowSelfRegister ||
 			interaction.guild?.members.cache
 				.get(this.interactionUser.id)
 				?.permissions.has(Djs.PermissionsBitField.Flags.ManageRoles);
@@ -385,13 +397,11 @@ export class UserFeature extends BaseFeature {
 	async button(): Promise<void> {
 		const interaction = this.interaction as Djs.ButtonInteraction;
 		if (!this.template || !this.client || !this.characters) return;
-		const selfAllow = this.client.settings.get(
-			interaction.guild!.id,
-			"allowSelfRegister"
+		const { allowSelfRegister, moderation } = selfRegisterAllowance(
+			this.client.settings.get(interaction.guild!.id, "allowSelfRegister")
 		);
-		const selfRegisterAllow = selfAllow ? /true/.test(selfAllow.toString()) : false;
 		const isModerator =
-			selfRegisterAllow ||
+			(allowSelfRegister && !moderation) ||
 			interaction.guild?.members.cache
 				.get(this.interactionUser.id)
 				?.permissions.has(Djs.PermissionsBitField.Flags.ManageRoles);
@@ -416,45 +426,41 @@ export class UserFeature extends BaseFeature {
 			| Djs.ModalSubmitInteraction;
 		if (!this.client) return;
 
-		const logChannel = this.client.settings.get(interaction.guild!.id, "logs");
-		if (!url) url = interaction.message?.url ?? "";
-		if (logChannel)
-			await Messages.sendLogs(
-				this.ul("logs.validationWaiting", {
-					role: `\n-# ${pingModeratorRole(interaction.guild!)}`,
-					url,
-					user: `${this.interactionUser.id}`,
-				}),
-				interaction.guild!,
-				this.client.settings,
-				true
-			);
-		else {
-			const systemChannel = interaction.guild?.safetyAlertsChannel;
-			if (systemChannel?.isSendable()) {
-				await systemChannel.send({
-					content: this.ul("logs.validationWaiting", {
-						role: `\n-# ${pingModeratorRole(interaction.guild!)}`,
-						url,
-						user: `${this.interactionUser.id}`,
-					}),
-				});
-			} else {
-				const owner = await interaction.guild?.fetchOwner();
-				if (owner) {
-					try {
-						await owner.send({
-							content: this.ul("logs.validationWaiting", {
-								role: "",
-								url,
-								user: `${this.interactionUser.id}`,
-							}),
-						});
-					} catch (e) {
-						logger.warn(e as Error, "button: can't send DM to the owner");
-					}
-				}
-			}
+		const guild = interaction.guild!;
+		const settings = this.client.settings;
+		const allowSelfRegister = settings.get(guild.id, "allowSelfRegister");
+		const legacyChannel =
+			typeof allowSelfRegister === "string" &&
+			SELF_REGISTER_LEGACY_CHANNEL.test(allowSelfRegister)
+				? allowSelfRegister
+				: undefined;
+		const channels = new Set(
+			[
+				settings.get(guild.id, "validationChannel"),
+				legacyChannel,
+				settings.get(guild.id, "logs"),
+			].filter((id): id is string => !!id)
+		);
+		const content = (role: string) =>
+			this.ul("logs.validationWaiting", {
+				role,
+				url: url || interaction.message?.url || "",
+				user: `${this.interactionUser.id}`,
+			});
+		const moderators = `\n-# ${pingModeratorRole(guild)}`;
+		for (const channel of channels)
+			if (await Messages.sendLogs(content(moderators), guild, settings, true, channel))
+				return;
+		const systemChannel = guild.safetyAlertsChannel;
+		if (systemChannel?.isSendable()) {
+			await systemChannel.send({ content: content(moderators) });
+			return;
+		}
+		try {
+			const owner = await guild.fetchOwner();
+			await owner.send({ content: content("") });
+		} catch (e) {
+			logger.warn(e as Error, "button: can't send DM to the owner");
 		}
 	}
 

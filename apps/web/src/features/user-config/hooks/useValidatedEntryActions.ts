@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { type RefObject, useCallback } from "react";
 import { readJsonObjectFile } from "./utils";
 
 interface ValidationResult<TValue> {
@@ -10,6 +10,7 @@ interface UseValidatedEntryActionsParams<TValue> {
 	newName: string;
 	newValue: string;
 	hasDuplicateName: (name: string, excludeName?: string) => boolean;
+	generation: RefObject<number>;
 	validateEntries: (
 		entries: Record<string, unknown>
 	) => Promise<ValidationResult<TValue>>;
@@ -30,6 +31,7 @@ export function useValidatedEntryActions<TValue>({
 	newName,
 	newValue,
 	hasDuplicateName,
+	generation,
 	validateEntries,
 	addEntry,
 	mergeData,
@@ -54,8 +56,10 @@ export function useValidatedEntryActions<TValue>({
 
 		setAdding(true);
 		setAddError(null);
+		const gen = generation.current;
 		try {
 			const result = await validateEntries({ [trimmedName]: trimmedValue });
+			if (gen !== generation.current) return;
 			const addErrorMessage = getInvalidAddMessage(trimmedName, result.errors);
 			if (addErrorMessage) {
 				setAddError(addErrorMessage);
@@ -66,7 +70,7 @@ export function useValidatedEntryActions<TValue>({
 			if (validatedValue === undefined) return;
 			addEntry(trimmedName, validatedValue);
 		} catch {
-			setAddError(getAddRequestErrorMessage());
+			if (gen === generation.current) setAddError(getAddRequestErrorMessage());
 		} finally {
 			setAdding(false);
 		}
@@ -74,6 +78,7 @@ export function useValidatedEntryActions<TValue>({
 		newName,
 		newValue,
 		hasDuplicateName,
+		generation,
 		setAddError,
 		getDuplicateMessage,
 		setAdding,
@@ -88,9 +93,11 @@ export function useValidatedEntryActions<TValue>({
 			const file = e.target.files?.[0];
 			if (!file) return;
 
+			const gen = generation.current;
 			try {
 				const parsed = await readJsonObjectFile(file);
 				const result = await validateEntries(parsed);
+				if (gen !== generation.current) return;
 				mergeData(result.valid);
 
 				const errCount = Object.keys(result.errors).length;
@@ -102,12 +109,13 @@ export function useValidatedEntryActions<TValue>({
 					setSuccess(true);
 				}
 			} catch {
-				setError(getImportErrorMessage());
+				if (gen === generation.current) setError(getImportErrorMessage());
 			} finally {
 				e.target.value = "";
 			}
 		},
 		[
+			generation,
 			validateEntries,
 			mergeData,
 			setError,

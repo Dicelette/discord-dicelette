@@ -24,7 +24,7 @@ export default function AutoRole({ control, roles }: Props) {
 							label={t("common.statistic").toTitle()}
 							value={field.value}
 							roles={roles}
-							onChange={(v) => field.onChange(v || undefined)}
+							onChange={(v) => field.onChange(v ?? "")}
 						/>
 					)}
 				/>
@@ -36,7 +36,7 @@ export default function AutoRole({ control, roles }: Props) {
 							label={t("common.macro").toTitle()}
 							value={field.value}
 							roles={roles}
-							onChange={(v) => field.onChange(v || undefined)}
+							onChange={(v) => field.onChange(v ?? "")}
 						/>
 					)}
 				/>
