@@ -50,6 +50,7 @@ export function createConfigRouter(deps: DashboardDeps) {
 			"context",
 			"linkToLogs",
 			"allowSelfRegister",
+			"validationChannel",
 			"pity",
 			"disableCompare",
 			"sortOrder",

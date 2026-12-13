@@ -12,6 +12,7 @@ export * from "./src/karma";
 export * from "./src/logger";
 export * from "./src/redosGuard";
 export * from "./src/regex";
+export * from "./src/selfRegister";
 
 export const random = new Random(getEngine("nodeCrypto"));
 

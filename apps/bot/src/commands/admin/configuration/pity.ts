@@ -1,28 +1,6 @@
 import type { EClient } from "@dicelette/client";
-import { t } from "@dicelette/localization";
-import type { Translation } from "@dicelette/types";
 import { random } from "@dicelette/utils";
 import type * as Djs from "discord.js";
-
-/** Sets or clears the guild's pity threshold and replies with confirmation (clears if `pity` is falsy). */
-export async function setPity(
-	interaction: Djs.CommandInteraction,
-	options: Djs.CommandInteractionOptionResolver,
-	client: EClient,
-	ul: Translation
-) {
-	const pity = options.getInteger(t("config.pity.option.name"));
-	if (!pity) {
-		client.settings.delete(interaction.guild!.id, "pity");
-		return await interaction.botReply({
-			content: ul("config.pity.delete"),
-		});
-	}
-	client.settings.set(interaction.guild!.id, pity, "pity");
-	return await interaction.botReply({
-		content: ul("config.pity.success", { pity }),
-	});
-}
 
 /** Whether pity triggers for a user: never below 75% of `threshold`, always at/above it, and linearly scaling
  * from 50% to 100% chance in between. */

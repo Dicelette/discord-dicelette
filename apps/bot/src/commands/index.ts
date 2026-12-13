@@ -5,7 +5,6 @@ import { PRIVATES_COMMANDS } from "./private";
 import { GLOBAL_CMD, mjRoll, ROLL_AUTO } from "./roll";
 import snippets from "./roll/snippets";
 import { commandHelp, GIMMICK, getCount, help, math, newScene } from "./tools";
-import { userSettings } from "./userSettings";
 
 export const AUTOCOMPLETE_COMMANDS = [
 	...ROLL_AUTO,
@@ -13,7 +12,6 @@ export const AUTOCOMPLETE_COMMANDS = [
 	deleteChar,
 	commandHelp,
 	snippets,
-	userSettings,
 	mjRoll,
 ];
 export const COMMANDS_GLOBAL = [
@@ -23,7 +21,6 @@ export const COMMANDS_GLOBAL = [
 	help,
 	newScene,
 	getCount,
-	userSettings,
 	...GLOBAL_CMD,
 	mjRoll,
 	math,

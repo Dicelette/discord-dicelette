@@ -34,35 +34,14 @@ export function getHelpDBCmd(
 		t("graph.name"),
 		t("display.title"),
 		t("calc.title"),
-		t("register.name"),
 	];
 	return getCommandIds(commandsID, commandToFind);
 }
 
-export function getConfigIds(
+export function getConfigId(
 	commandsID: Djs.Collection<string, Djs.ApplicationCommand<unknown>>
 ) {
-	const ids: Record<string, string | undefined> = {};
-	const idConfig = commandsID.findKey((command) => command.name === t("config.name"));
-	if (!idConfig) return;
-
-	ids[t("logs.name")] = idConfig;
-	ids[t("changeThread.name")] = idConfig;
-	ids[t("timer.name")] = idConfig;
-	ids[t("timestamp.name")] = idConfig;
-	ids[t("display.title")] = idConfig;
-	ids[t("config.lang.name")] = idConfig;
-	ids[t("config.selfRegister.name")] = idConfig;
-	ids[t("config.lang.options.name")] = idConfig;
-
-	// Finds subcommands that start with /config
-	commandsID.forEach((command) => {
-		if (command.name.startsWith(t("config.name"))) {
-			ids[command.name] = command.id;
-		}
-	});
-
-	return ids;
+	return commandsID.findKey((command) => command.name === t("config.name"));
 }
 
 export function getIDForAdminDB(
@@ -73,7 +52,6 @@ export function getIDForAdminDB(
 	if (!guildID || !db.has(guildID, "templateID.channelId")) return;
 	const commandToFind = [
 		t("deleteChar.name"),
-		t("config.name"),
 		t("mjRoll.name"),
 		t("dbRoll.name"),
 		t("common.macro"),
@@ -85,11 +63,6 @@ export function getIDForAdminDB(
 		ids["gm macro"] = ids[t("mjRoll.name")];
 		ids["gm dbroll"] = ids[t("mjRoll.name")];
 		ids["gm calc"] = ids[t("mjRoll.name")];
-	}
-
-	if (ids[t("config.name")]) {
-		ids["auto_role statistics"] = ids[t("config.name")];
-		ids["auto_role dice"] = ids[t("config.name")];
 	}
 
 	return ids;

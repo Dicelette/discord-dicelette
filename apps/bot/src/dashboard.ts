@@ -6,7 +6,6 @@ import type { UserData, UserGuildData } from "@dicelette/types";
 import * as Djs from "discord.js";
 import type { EClient } from "./client";
 import { exportCharactersCsv } from "./commands/admin/export";
-import { templateEmbed } from "./commands/admin/template";
 import { getTemplate, updateMemory } from "./database";
 import {
 	bulkEditTemplateUser,
@@ -15,6 +14,7 @@ import {
 	createEmbedsList,
 	createStatsEmbed,
 	createUserEmbed,
+	templateEmbed,
 } from "./messages";
 import { editUserButtons, parseCSV, selectEditMenu } from "./utils";
 import "@dicelette/discord_ext";

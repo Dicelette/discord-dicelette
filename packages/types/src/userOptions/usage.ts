@@ -13,10 +13,6 @@ export function getUserOption(key: UserOptionKey): UserOptionDef {
 
 export const USER_OPTION_KEYS = Object.keys(USER_OPTIONS) as UserOptionKey[];
 
-export const SLASH_USER_OPTION_KEYS = USER_OPTION_KEYS.filter(
-	(key) => getUserOption(key).slash
-);
-
 export function getUserOptionsBySection(section: UserOptionSection) {
 	return USER_OPTION_KEYS.filter((key) => getUserOption(key).section === section);
 }
