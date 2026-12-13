@@ -34,6 +34,7 @@ const warningSx = { "& .MuiFormHelperText-root": { color: "warning.main" } } as 
 
 /** Error key of a message template that can't be saved. */
 export function templateError(template?: string) {
+	if (!template?.trim()) return "config.rollDisplay.templateEmpty";
 	const issues = templateIssues(template);
 	if (issues.author) return "config.rollDisplay.templateNoAuthor";
 	if (issues.roll) return "config.rollDisplay.templateNoRoll";

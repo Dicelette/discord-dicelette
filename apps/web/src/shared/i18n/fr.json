@@ -194,6 +194,7 @@
 				}
 			},
 			"templateNoVerdict": "Sans {{verdict}}, les succès et échecs ne seront plus comptés dans les statistiques de critiques.",
+			"templateEmpty": "Le modèle ne peut pas être vide.",
 			"templateNoAuthor": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
 			"templateNoRoll": "Le modèle doit contenir au moins une variable de jet ({{total}}, {{verdict}}…).",
 			"hideReplyMention": "Masquer la mention du joueur",
