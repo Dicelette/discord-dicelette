@@ -75,13 +75,17 @@ export async function addAutoRole(
 		db.delete(interaction.guild!.id, "autoRole");
 		const dbLogs = db.get(interaction.guild!.id, "logs");
 		const errorMessage = `\`\`\`\n${(e as Error).message}\n\`\`\``;
-		if (dbLogs) {
-			const logs = await fetchChannel(interaction.guild!, dbLogs);
-			if (logs?.isSendable()) await logs.send(errorMessage);
-		} else {
-			// DM the server owner; this is important enough to surface directly.
-			const owner = await interaction.guild!.fetchOwner();
-			await owner.send(errorMessage);
+		try {
+			if (dbLogs) {
+				const logs = await fetchChannel(interaction.guild!, dbLogs);
+				if (logs?.isSendable()) await logs.send(errorMessage);
+			} else {
+				// DM the server owner; this is important enough to surface directly.
+				const owner = await interaction.guild!.fetchOwner();
+				await owner.send(errorMessage);
+			}
+		} catch (notifyError) {
+			logger.warn("Can't report the auto-role failure", notifyError);
 		}
 	}
 }
