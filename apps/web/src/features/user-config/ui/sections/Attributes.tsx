@@ -1,20 +1,13 @@
-import { Add, FileDownload, FileUpload } from "@mui/icons-material";
-import {
-	Alert,
-	Box,
-	Button,
-	CircularProgress,
-	TextField,
-	Tooltip,
-	Typography,
-} from "@mui/material";
+import { FileDownload, FileUpload } from "@mui/icons-material";
+import { Alert, Box, Button, TextField, Tooltip, Typography } from "@mui/material";
 import { resolveFormulaHint, useI18n } from "@shared";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { List, type RowComponentProps } from "react-window";
 import type { AttributeSectionProps } from "../../types.ts";
 import { exportJson } from "../../utils.ts";
 import { AttributeRow, FormAccordion } from "../atoms";
-import { useAutoScrollToNewItem, useListStyle, useSaveSuccessToast } from "./hooks";
+import AddEntryButton from "./AddEntryButton.tsx";
+import { useAutoScrollToNewItem, useListStyle } from "./hooks";
 import {
 	actionsBoxSx,
 	addRowBoxSx,
@@ -99,8 +92,6 @@ function Attributes({ state }: AttributeSectionProps) {
 		adding,
 		addError,
 		error,
-		success,
-		saving,
 
 		importRef,
 		setReplaceUnknown,
@@ -112,11 +103,8 @@ function Attributes({ state }: AttributeSectionProps) {
 		onValueChange,
 		onDelete,
 		onAdd,
-		onSave,
 		onImportChange,
 	} = state;
-
-	useSaveSuccessToast(success);
 
 	const entries = useMemo(
 		() => Object.entries(attributes) as [string, number | string][],
@@ -174,7 +162,6 @@ function Attributes({ state }: AttributeSectionProps) {
 						setReplaceUnknown(e.target.value);
 						setError(null);
 					}}
-					onKeyDown={(e) => e.key === "Enter" && onSave()}
 					sx={replaceUnknownFieldSx}
 				/>
 			</Box>
@@ -258,14 +245,11 @@ function Attributes({ state }: AttributeSectionProps) {
 						onKeyDown={(e) => e.key === "Enter" && onAdd()}
 					/>
 				</Tooltip>
-				<Button
-					variant="outlined"
-					startIcon={adding ? <CircularProgress size={16} /> : <Add />}
+				<AddEntryButton
+					adding={adding}
+					disabled={!newName.trim() || newValue === ""}
 					onClick={onAdd}
-					disabled={adding || !newName.trim() || newValue === ""}
-				>
-					{t("common.add")}
-				</Button>
+				/>
 			</Box>
 			{addError && (
 				<Alert
@@ -282,14 +266,6 @@ function Attributes({ state }: AttributeSectionProps) {
 				</Alert>
 			)}
 			<Box sx={actionsBoxSx}>
-				<Button
-					variant="contained"
-					onClick={onSave}
-					disabled={saving}
-					startIcon={saving ? <CircularProgress size={16} /> : undefined}
-				>
-					{saving ? t("common.saving") : t("common.save")}
-				</Button>
 				<Tooltip title={t("userConfig.exportTooltip")}>
 					<span>
 						<Button

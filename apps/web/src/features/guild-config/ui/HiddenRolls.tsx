@@ -1,15 +1,14 @@
 import { FormControlLabel, Switch, Typography } from "@mui/material";
-import { ChannelSelect, type HiddenRoleProps, SectionTitle, useI18n } from "@shared";
+import { ChannelSelect, type HiddenRoleProps, useI18n } from "@shared";
 import { memo } from "react";
 import { Controller, useWatch } from "react-hook-form";
 
-function HiddenRolls({ control, textChannels, allChannels }: HiddenRoleProps) {
+function HiddenRolls({ control, messageChannels, allChannels }: HiddenRoleProps) {
 	const hiddenRoll = useWatch({ control, name: "hiddenRoll" });
 	const { t } = useI18n();
 
 	return (
 		<>
-			<SectionTitle>{t("config.sections.hiddenRolls")}</SectionTitle>
 			<Typography variant="subtitle2">{t("config.sections.hiddenRollsDesc")}</Typography>
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 				<Controller
@@ -41,7 +40,7 @@ function HiddenRolls({ control, textChannels, allChannels }: HiddenRoleProps) {
 										<ChannelSelect
 											label={t("config.fields.channelId")}
 											value={typeof field.value === "string" ? field.value : ""}
-											channels={textChannels}
+											channels={messageChannels}
 											allChannels={allChannels}
 											onChange={(v) => field.onChange(v)}
 										/>

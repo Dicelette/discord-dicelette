@@ -8,7 +8,7 @@ import {
 	verifyTemplateValue,
 } from "@dicelette/core";
 import { Box, useMediaQuery, useTheme } from "@mui/material";
-import { useI18n } from "@shared";
+import { createFormItemId, useI18n } from "@shared";
 import { Form, Formik, type FormikHelpers } from "formik";
 import type { FC } from "react";
 import { useCallback, useMemo } from "react";
@@ -20,16 +20,11 @@ import Macro from "./Blocks/Macro";
 import Statistics from "./Blocks/Statistics";
 import { errorCode } from "./errorsTranslation";
 import type { DataForm } from "./interfaces";
-import { createFormItemId } from "./utils";
 
 const engine = getEngine("browserCrypto");
 
 export type TemplateTab =
-	| "channels"
-	| "general"
-	| "statistics"
-	| "macros"
-	| "customCritical";
+	"channels" | "general" | "statistics" | "macros" | "customCritical";
 
 const hiddenSx = { display: "none" } as const;
 const visibleSx = {} as const;
@@ -182,7 +177,7 @@ const TemplateForm: FC<TemplateFormProps> = ({
 	formId,
 	activeTab,
 }) => {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	// Single media-query call: all button children read this via CompactContext.
 	const theme = useTheme();
 	const isNarrow = useMediaQuery(theme.breakpoints.down("xl"));
@@ -199,12 +194,12 @@ const TemplateForm: FC<TemplateFormProps> = ({
 			try {
 				await onSave(dataFormToTemplate(values));
 			} catch (error) {
-				onError(errorCode(error, t));
+				onError(errorCode(error, t, locale));
 			} finally {
 				setSubmitting(false);
 			}
 		},
-		[onSave, onError, t]
+		[onSave, onError, t, locale]
 	);
 
 	return (

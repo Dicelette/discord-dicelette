@@ -1,24 +1,7 @@
 import type { TemplateResult } from "@dicelette/types";
-import {
-	Alert,
-	Box,
-	Button,
-	CircularProgress,
-	Divider,
-	Link,
-	TextField,
-	Typography,
-} from "@mui/material";
+import { Alert, Box, Button, Divider, Link, TextField, Typography } from "@mui/material";
 import { useI18n } from "@shared";
-import {
-	type ChangeEvent,
-	type ComponentProps,
-	memo,
-	useCallback,
-	useEffect,
-	useMemo,
-} from "react";
-import { useToast } from "../../../../providers";
+import { type ChangeEvent, type ComponentProps, memo, useCallback, useMemo } from "react";
 import type { TemplateSectionProps } from "../../types";
 import { FormAccordion } from "../atoms";
 import { descriptionSx } from "./styles.ts";
@@ -80,17 +63,7 @@ const TemplateInput = memo(function TemplateInput({
 
 function Links({ state, isTemplate }: TemplateSectionProps) {
 	const { t } = useI18n();
-	const { enqueueToast } = useToast();
-	const {
-		value: template,
-		setValue: setTemplate,
-		saving,
-		success,
-		error,
-		setError,
-		onSave,
-		onReset,
-	} = state;
+	const { value: template, setValue: setTemplate, error, setError, onReset } = state;
 
 	const updateFinal = useCallback(
 		(value: string) => setTemplate((previous) => ({ ...previous, final: value })),
@@ -124,10 +97,6 @@ function Links({ state, isTemplate }: TemplateSectionProps) {
 		[updateFormatField]
 	);
 	const closeError = useCallback(() => setError(null), [setError]);
-
-	useEffect(() => {
-		if (success) enqueueToast(t("userConfig.saveSuccess"));
-	}, [success, enqueueToast, t]);
 
 	return (
 		<FormAccordion title={t("userConfig.sections.template")}>
@@ -199,14 +168,6 @@ function Links({ state, isTemplate }: TemplateSectionProps) {
 			</Box>
 			{!isTemplate && (
 				<Box sx={actionsBoxSx}>
-					<Button
-						variant="contained"
-						onClick={onSave}
-						disabled={saving}
-						startIcon={saving ? <CircularProgress size={16} /> : undefined}
-					>
-						{saving ? t("common.saving") : t("common.save")}
-					</Button>
 					<Button variant="outlined" onClick={onReset}>
 						{t("userSettings.createLink.reset.description")}
 					</Button>

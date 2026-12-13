@@ -2,7 +2,7 @@ import { Delete } from "@mui/icons-material";
 import { Box, IconButton, TextField, Tooltip } from "@mui/material";
 import { resolveFormulaHint, useI18n } from "@shared";
 import { memo, useEffect, useRef, useState } from "react";
-import { useShake } from "../../hooks";
+import { useDraft, useShake } from "../../hooks";
 import type { AttributeRowProps } from "../../types";
 import { SHAKE_KEYFRAMES } from "./styles";
 
@@ -48,12 +48,23 @@ const AttributeRow = memo(function AttributeRow({
 	tRef.current = t;
 
 	const [localName, setLocalName] = useState(name);
-	const [localValue, setLocalValue] = useState(String(value));
+	const [localValue, setLocalValue] = useDraft(String(value));
 	const [nameError, setNameError] = useState<string | null>(null);
 	const [formulaHint, setFormulaHint] = useState<string | null>(null);
 	const [formulaError, setFormulaError] = useState(false);
 	const [valueFocused, setValueFocused] = useState(false);
 	const nameShaking = useShake(nameError);
+
+	// Blur is not dispatched when a focused field is removed: commit the draft on unmount.
+	const draft = useRef({ name, value: String(value), localValue, onValueChange });
+	draft.current = { name, value: String(value), localValue, onValueChange };
+	useEffect(
+		() => () => {
+			const { name, value, localValue, onValueChange } = draft.current;
+			if (localValue.trim() !== value) onValueChange(name, localValue.trim());
+		},
+		[]
+	);
 
 	useEffect(() => {
 		const trimmed = localValue.trim();

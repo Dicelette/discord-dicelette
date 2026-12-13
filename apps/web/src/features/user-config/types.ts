@@ -19,11 +19,12 @@ export interface EditableEntriesState<TValue> {
 	onValueChange: (name: string, value: string) => void;
 	onDelete: (name: string) => void;
 	onAdd: () => void;
-	onSave: () => void;
+	onSave: () => Promise<boolean>;
 	onImportChange: (e: InputEvent & { target: HTMLInputElement }) => void;
 }
 
 export interface SnippetsState extends EditableEntriesState<string> {
+	reset: (data: Record<string, string>) => void;
 	entryErrors: Record<string, string>;
 	warning: string | null;
 	setWarning: (v: string | null) => void;
@@ -41,7 +42,7 @@ export interface TemplateState {
 	success: boolean;
 	error: string | null;
 	setError: (v: string | null) => void;
-	onSave: () => void;
+	onSave: () => Promise<boolean>;
 	onReset: () => void;
 }
 

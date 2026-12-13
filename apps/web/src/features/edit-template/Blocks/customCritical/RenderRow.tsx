@@ -1,6 +1,6 @@
 import { Draggable } from "@hello-pangea/dnd";
 import { Autocomplete, Box, TextField, Tooltip } from "@mui/material";
-import { SIGN_OPTIONS, useI18n } from "@shared";
+import { createFormItemId, SIGN_OPTIONS, useI18n } from "@shared";
 import {
 	memo,
 	type ReactElement,
@@ -13,7 +13,6 @@ import CopyButton from "../../Atoms/button/copyButton";
 import RemoveButton from "../../Atoms/button/removeButton";
 import StandaloneToggleButton from "../../Atoms/toggle-custom";
 import type { DataForm } from "../../interfaces";
-import { createFormItemId } from "../../utils";
 import { BTN_CELL_SX, CELL_SX, DUPLICATE_ROW_SX, ROW_SX } from "../styles";
 import { customCriticalErrorMessage } from "./errors";
 
