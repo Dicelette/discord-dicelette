@@ -85,7 +85,8 @@
 			"stripOocRegexPreview": "Regex générée : {regex}",
 			"stripOocSuffix": "Suffixe",
 			"stripOocThreadMode": "Mode fil (ignore le channel global)",
-			"timestamp": "Afficher l'horodatage dans les logs"
+			"timestamp": "Afficher l'horodatage dans les logs",
+			"validationChannel": "Channel des demandes de validation (défaut : logs)"
 		},
 		"sections": {
 			"channels": "Channels",

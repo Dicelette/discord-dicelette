@@ -416,45 +416,31 @@ export class UserFeature extends BaseFeature {
 			| Djs.ModalSubmitInteraction;
 		if (!this.client) return;
 
-		const logChannel = this.client.settings.get(interaction.guild!.id, "logs");
-		if (!url) url = interaction.message?.url ?? "";
-		if (logChannel)
-			await Messages.sendLogs(
-				this.ul("logs.validationWaiting", {
-					role: `\n-# ${pingModeratorRole(interaction.guild!)}`,
-					url,
-					user: `${this.interactionUser.id}`,
-				}),
-				interaction.guild!,
-				this.client.settings,
-				true
-			);
-		else {
-			const systemChannel = interaction.guild?.safetyAlertsChannel;
-			if (systemChannel?.isSendable()) {
-				await systemChannel.send({
-					content: this.ul("logs.validationWaiting", {
-						role: `\n-# ${pingModeratorRole(interaction.guild!)}`,
-						url,
-						user: `${this.interactionUser.id}`,
-					}),
-				});
-			} else {
-				const owner = await interaction.guild?.fetchOwner();
-				if (owner) {
-					try {
-						await owner.send({
-							content: this.ul("logs.validationWaiting", {
-								role: "",
-								url,
-								user: `${this.interactionUser.id}`,
-							}),
-						});
-					} catch (e) {
-						logger.warn(e as Error, "button: can't send DM to the owner");
-					}
-				}
-			}
+		const guild = interaction.guild!;
+		const settings = this.client.settings;
+		const channel =
+			settings.get(guild.id, "validationChannel") || settings.get(guild.id, "logs");
+		const content = (role: string) =>
+			this.ul("logs.validationWaiting", {
+				role,
+				url: url || interaction.message?.url || "",
+				user: `${this.interactionUser.id}`,
+			});
+		const moderators = `\n-# ${pingModeratorRole(guild)}`;
+		if (channel) {
+			await Messages.sendLogs(content(moderators), guild, settings, true, channel);
+			return;
+		}
+		const systemChannel = guild.safetyAlertsChannel;
+		if (systemChannel?.isSendable()) {
+			await systemChannel.send({ content: content(moderators) });
+			return;
+		}
+		try {
+			const owner = await guild.fetchOwner();
+			await owner.send({ content: content("") });
+		} catch (e) {
+			logger.warn(e as Error, "button: can't send DM to the owner");
 		}
 	}
 
