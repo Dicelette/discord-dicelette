@@ -277,7 +277,7 @@ function buildLinePattern(
 	);
 }
 
-const AUTHOR_KEYS = ["name", "player", "character"] as const;
+export const AUTHOR_KEYS = ["name", "player", "character"] as const;
 const mention = (id: string, link: string) =>
 	`[*_~\`'"]*(?:<@!?(${id}\\d+)>|\\[[^\\n]*?\\]\\(<?https:\\/\\/discord\\.com\\/users\\/(${link}\\d+))`;
 /** Author value: a mention or a link to the profile, else `Name (<@id>)` (the name may hold brackets). */
