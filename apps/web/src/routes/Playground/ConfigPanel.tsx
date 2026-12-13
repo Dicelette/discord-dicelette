@@ -37,6 +37,8 @@ import {
 	type ReactNode,
 	type SetStateAction,
 	useCallback,
+	useEffect,
+	useRef,
 	useState,
 } from "react";
 import FlagSymbolsFields from "../../features/guild-config/ui/FlagSymbolsFields";
@@ -79,10 +81,20 @@ export default function ConfigPanel({
 	const { t } = useI18n();
 	const [page, setPage] = useState<SubPage | null>(null);
 	const [direction, setDirection] = useState<"forward" | "back" | null>(null);
+	const backRef = useRef<HTMLButtonElement>(null);
+	const navRefs = useRef<Partial<Record<SubPage, HTMLButtonElement | null>>>({});
+	const returnTo = useRef<SubPage | null>(null);
 	const openPage = (next: SubPage | null) => {
+		if (!next) returnTo.current = page;
 		setDirection(next ? "forward" : "back");
 		setPage(next);
 	};
+	// The focused control is unmounted on navigation: move focus to the new view.
+	useEffect(() => {
+		if (!direction) return;
+		if (page) backRef.current?.focus();
+		else if (returnTo.current) navRefs.current[returnTo.current]?.focus();
+	}, [page, direction]);
 	const {
 		pseudo,
 		criticalSuccess,
@@ -335,7 +347,14 @@ export default function ConfigPanel({
 	};
 
 	const navRow = (key: SubPage, count?: number) => (
-		<ButtonBase key={key} onClick={() => openPage(key)} sx={[summarySx, navRowSx]}>
+		<ButtonBase
+			key={key}
+			ref={(el) => {
+				navRefs.current[key] = el;
+			}}
+			onClick={() => openPage(key)}
+			sx={[summarySx, navRowSx]}
+		>
 			<Typography sx={[summaryTitleSx, { flex: 1 }]}>
 				{t(`playground.sections.${key}`)}
 			</Typography>
@@ -367,6 +386,7 @@ export default function ConfigPanel({
 				<Stack spacing={2}>
 					<Box>
 						<Button
+							ref={backRef}
 							size="small"
 							color="inherit"
 							startIcon={<ArrowBack fontSize="small" />}
