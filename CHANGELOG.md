@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.0.0](https://github.com/Dicelette/discord-dicelette/compare/5.0.4...6.0.0) (2026-12-13)
+
+### ⚠ BREAKING CHANGES
+
+* Remove all configuration: all should use the dashboard
+
+### Features
+
+* **dashboard:** separate dashboard and playground link previews with Discord component embeds ([dba3c27](https://github.com/Dicelette/discord-dicelette/commit/dba3c27e2d4adb68f3d0efbe7b5635558f78f89b))
+* **dashboard:** separate dashboard and playground link previews with Discord component embeds ([d3c9b55](https://github.com/Dicelette/discord-dicelette/commit/d3c9b5599c8c292a32d1bcab11f6786289a84970))
+* v6 API ([38b8202](https://github.com/Dicelette/discord-dicelette/commit/38b82025376c463162be7410f1eeba6539c16c65))
+
+### Bug Fixes
+
+* **character:** forbid mentions in character names ([ec87613](https://github.com/Dicelette/discord-dicelette/commit/ec876139c31c2535bd7d563964aea81021179979))
+
 ## [5.0.4](https://github.com/Dicelette/discord-dicelette/compare/5.0.3...5.0.4) (2026-10-14)
 
 ## [5.0.3](https://github.com/Dicelette/discord-dicelette/compare/5.0.2...5.0.3) (2026-10-11)
