@@ -18,7 +18,7 @@ import {
 	Tabs,
 	Typography,
 } from "@mui/material";
-import { type Channel, ChannelSelect } from "@shared";
+import { type Channel, ChannelSelect, DiscordMarkdown } from "@shared";
 
 import TemplateForm from "../../edit-template/TemplateForm";
 import type { ImportTemplateData } from "../types";
@@ -144,7 +144,7 @@ export default function EditTemplateModal({ hasCharacters, channels, ...props }:
 							onClose={() => dispatch({ type: "set_error", value: null })}
 							sx={{ mb: 1 }}
 						>
-							{state.error}
+							<DiscordMarkdown content={state.error} />
 						</Alert>
 					)}
 					<Tabs

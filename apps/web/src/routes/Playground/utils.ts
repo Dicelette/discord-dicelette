@@ -1,13 +1,7 @@
 import { type CustomCritical, isNumber } from "@dicelette/core";
 import { parseCustomCritical, rollCustomCritical } from "@dicelette/parse_result";
 import { resolveFormulaHint } from "@shared";
-import { Locale } from "discord-api-types/v10";
 import type { CustomCriticalEntry } from "./types";
-
-/** Maps the web UI locale to the Discord `Locale` the formatter expects. */
-export function toDiscordLocale(locale: "en" | "fr"): Locale {
-	return locale === "en" ? Locale.EnglishUS : Locale.French;
-}
 
 export function newCustomCritical(): CustomCriticalEntry {
 	return {

@@ -15,7 +15,6 @@
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.4.1",
-		"@dice-roller/rpg-dice-roller": "^5.5.1",
 		"@dicelette/api": "workspace:*",
 		"@dicelette/core": "^1.29.3",
 		"@dicelette/localization": "workspace:*",

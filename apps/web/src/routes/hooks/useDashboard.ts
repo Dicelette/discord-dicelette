@@ -39,6 +39,7 @@ function getInitialTab(admin: boolean, userCharCount: number): ActiveTab {
 
 export type ActiveTab =
 	| "admin"
+	| "display"
 	| "template"
 	| "user"
 	| "characters"

@@ -34,6 +34,8 @@ interface Props {
 	count: Count;
 	/** When set, shows a share icon (top-right, level with the name) linking here. */
 	shareHref?: string;
+	/** Inside a leaderboard row: no paper and no identity header, which the row already shows. */
+	embedded?: boolean;
 }
 
 export default function KarmaCountCard({
@@ -42,6 +44,7 @@ export default function KarmaCountCard({
 	avatar,
 	count,
 	shareHref,
+	embedded,
 }: Props) {
 	const { t } = useI18n();
 	const total = count.total ?? count.success + count.failure;
@@ -108,8 +111,45 @@ export default function KarmaCountCard({
 		});
 	}
 
+	const share = shareHref && (
+		<Tooltip title={t("karma.share")}>
+			<IconButton
+				component={RouterLink}
+				to={shareHref}
+				size="small"
+				aria-label={t("karma.share")}
+				sx={shareButtonSx}
+			>
+				<Share fontSize="small" />
+			</IconButton>
+		</Tooltip>
+	);
+	const rollCount = (
+		<Typography variant="body2" sx={{ color: "text.secondary" }}>
+			{t(total === 1 ? "karma.rollCountOne" : "karma.rollCountOther", { total })}
+		</Typography>
+	);
+	const grid = (
+		<Box sx={statsGridSx}>
+			{tiles.map((tile) => (
+				<KarmaStatTile key={tile.tone} {...tile} />
+			))}
+		</Box>
+	);
+
+	if (embedded)
+		return (
+			<Box>
+				<Box sx={{ ...headerBoxSx, mb: 1, justifyContent: "space-between" }}>
+					{rollCount}
+					{share}
+				</Box>
+				{grid}
+			</Box>
+		);
+
 	return (
-		<Paper variant="outlined" sx={cardPaperSx}>
+		<Paper sx={cardPaperSx}>
 			<Box sx={headerBoxSx}>
 				<Avatar src={avatar ?? undefined} alt={name} sx={{ width: 40, height: 40 }}>
 					<PersonIcon />
@@ -127,29 +167,11 @@ export default function KarmaCountCard({
 							{username}
 						</Typography>
 					)}
-					<Typography variant="body2" sx={{ color: "text.secondary" }}>
-						{t(total === 1 ? "karma.rollCountOne" : "karma.rollCountOther", { total })}
-					</Typography>
+					{rollCount}
 				</Box>
-				{shareHref && (
-					<Tooltip title={t("karma.share")}>
-						<IconButton
-							component={RouterLink}
-							to={shareHref}
-							size="small"
-							aria-label={t("karma.share")}
-							sx={shareButtonSx}
-						>
-							<Share fontSize="small" />
-						</IconButton>
-					</Tooltip>
-				)}
+				{share}
 			</Box>
-			<Box sx={statsGridSx}>
-				{tiles.map((tile) => (
-					<KarmaStatTile key={tile.tone} {...tile} />
-				))}
-			</Box>
+			{grid}
 		</Paper>
 	);
 }

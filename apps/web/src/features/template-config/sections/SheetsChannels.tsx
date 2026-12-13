@@ -23,7 +23,7 @@ export default function SheetsChannels({ control, textChannels, disabled }: Prop
 							label={t("config.defaultSheet")}
 							value={field.value}
 							channels={textChannels}
-							onChange={(v: string) => field.onChange(v || undefined)}
+							onChange={(v: string) => field.onChange(v ?? "")}
 							disabled={disabled}
 						/>
 					)}
@@ -36,7 +36,7 @@ export default function SheetsChannels({ control, textChannels, disabled }: Prop
 							label={t("config.fields.privateChannel")}
 							value={field.value}
 							channels={textChannels}
-							onChange={(v: string) => field.onChange(v || undefined)}
+							onChange={(v: string) => field.onChange(v ?? "")}
 							disabled={disabled}
 						/>
 					)}

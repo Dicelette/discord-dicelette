@@ -1,6 +1,6 @@
 import type { ApiKarmaOverview } from "@dicelette/api";
 import { Box, Paper, type SxProps, type Theme, Typography } from "@mui/material";
-import { useI18n } from "@shared";
+import { SectionTitle, useI18n } from "@shared";
 import KarmaStatTile, { type KarmaTone } from "./KarmaStatTile";
 import { statsGridSx as baseStatsGridSx, tilePositionSx } from "./karmaStatGrid";
 
@@ -57,10 +57,8 @@ export default function KarmaServerStats({ server }: Props) {
 	}
 
 	return (
-		<Paper variant="outlined" sx={cardPaperSx}>
-			<Typography variant="h6" sx={{ fontWeight: 600 }}>
-				{t("karma.serverStats")}
-			</Typography>
+		<Paper sx={cardPaperSx}>
+			<SectionTitle>{t("karma.serverStats")}</SectionTitle>
 			<Typography variant="body2" sx={{ color: "text.secondary" }}>
 				{t("karma.totalRolls", { rollTotal, usersWithCounts })}
 			</Typography>

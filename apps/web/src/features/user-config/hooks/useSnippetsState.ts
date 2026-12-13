@@ -1,13 +1,13 @@
-import { userApi } from "@dicelette/api";
 import { useI18n } from "@shared";
 import { useCallback, useMemo, useState } from "react";
+import type { UserConfigApi } from "../api";
 import type { SnippetsState } from "../types";
 import { useEditableEntriesState } from "./useEditableEntriesState";
 import { useValidatedEntryActions } from "./useValidatedEntryActions";
 
 // Encapsulates all snippet-related state and actions for the user-config form.
 export function useSnippetsState(
-	guildId: string,
+	configApi: UserConfigApi,
 	initialSnippets: Record<string, string>,
 	attributes: Record<string, number | string>,
 	replaceUnknownForValidation: string | undefined
@@ -19,8 +19,7 @@ export function useSnippetsState(
 
 	const validateSnippets = useCallback(
 		async (nextEntries: Record<string, unknown>) => {
-			const res = await userApi.validateEntries(
-				guildId,
+			const res = await configApi.validate(
 				"snippets",
 				nextEntries,
 				attributes,
@@ -31,7 +30,7 @@ export function useSnippetsState(
 				errors: res.data.errors as Record<string, unknown>,
 			};
 		},
-		[guildId, attributes, replaceUnknownForValidation]
+		[configApi, attributes, replaceUnknownForValidation]
 	);
 
 	const { onAdd, onImportChange } = useValidatedEntryActions<string>({
@@ -137,19 +136,21 @@ export function useSnippetsState(
 			const errCount = Object.keys(rawErrors).length;
 			if (okCount === 0 && errCount > 0) {
 				entries.actions.setError(t("userConfig.saveNoValidSnippets"));
-				return;
+				return false;
 			}
 
-			await userApi.updateUserConfig(guildId, { snippets: validSnippets });
+			await configApi.update({ snippets: validSnippets });
 
 			if (errCount > 0) {
 				setWarningState(t("userConfig.savePartial", { ok: okCount, err: errCount }));
-				return;
+				return false;
 			}
 
 			entries.actions.setSuccess(true);
+			return true;
 		} catch {
 			entries.actions.setError(t("userConfig.saveError"));
+			return false;
 		} finally {
 			entries.actions.setSaving(false);
 		}
@@ -159,7 +160,7 @@ export function useSnippetsState(
 		entries.actions.setSaving,
 		entries.actions.setError,
 		entries.actions.setSuccess,
-		guildId,
+		configApi,
 		t,
 	]);
 
@@ -167,9 +168,19 @@ export function useSnippetsState(
 		setWarningState(value);
 	}, []);
 
+	const reset = useCallback(
+		(data: Record<string, string>) => {
+			entries.actions.setData(data);
+			setEntryErrors({});
+			setWarningState(null);
+		},
+		[entries.actions.setData]
+	);
+
 	return useMemo<SnippetsState>(
 		() => ({
 			...entries.baseState,
+			reset,
 			entryErrors,
 			warning,
 			setWarning,
@@ -182,6 +193,7 @@ export function useSnippetsState(
 		}),
 		[
 			entries.baseState,
+			reset,
 			entryErrors,
 			warning,
 			setWarning,
