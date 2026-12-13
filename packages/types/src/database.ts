@@ -44,6 +44,7 @@ export interface GuildData {
 		valid?: boolean;
 	};
 	user: Record<string, UserGuildData[]>;
+	/** @see SelfRegisterAllowance */
 	allowSelfRegister?: boolean | string;
 	stripOOC?: Partial<StripOOC>;
 	/** Format used when exporting a result as text via the menu. @see LinksVariables */
@@ -206,3 +207,10 @@ export type AccountSettings = {
 	snippets?: Snippets;
 	attributes?: Record<string, number | string>;
 } & Partial<UserOptionValues>;
+
+/** Parsed `allowSelfRegister`: `true`, `"moderation"`, `"true_channel"` or `"moderation_channel"`. */
+export interface SelfRegisterAllowance {
+	allowSelfRegister: boolean;
+	disallowChannel: boolean;
+	moderation: boolean;
+}

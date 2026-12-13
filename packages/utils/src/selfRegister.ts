@@ -1,11 +1,7 @@
-export interface SelfRegisterAllowance {
-	allowSelfRegister: boolean;
-	disallowChannel: boolean;
-	moderation: boolean;
-}
-
-/** Snowflake saved by older dashboards as the "moderation channel": it meant moderation. */
-const LEGACY_CHANNEL_ID = /^\d{17,20}$/;
+import {
+	SELF_REGISTER_LEGACY_CHANNEL,
+	type SelfRegisterAllowance,
+} from "@dicelette/types";
 
 /** Reads the `allowSelfRegister` setting: `true`, `"moderation"`, `"true_channel"` or `"moderation_channel"`. */
 export function selfRegisterAllowance(value?: string | boolean): SelfRegisterAllowance {
@@ -19,7 +15,7 @@ export function selfRegisterAllowance(value?: string | boolean): SelfRegisterAll
 	return {
 		allowSelfRegister: mode !== "false",
 		disallowChannel: channel === "channel",
-		moderation: mode === "moderation" || LEGACY_CHANNEL_ID.test(value),
+		moderation: mode === "moderation" || SELF_REGISTER_LEGACY_CHANNEL.test(value),
 	};
 }
 

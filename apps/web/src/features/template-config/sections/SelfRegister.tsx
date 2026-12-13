@@ -1,9 +1,5 @@
-import type { ApiGuildData } from "@dicelette/types";
-import {
-	type SelfRegisterAllowance,
-	selfRegisterAllowance,
-	selfRegisterValue,
-} from "@dicelette/utils";
+import type { ApiGuildData, SelfRegisterAllowance } from "@dicelette/types";
+import { selfRegisterAllowance, selfRegisterValue } from "@dicelette/utils";
 import { FormControlLabel, Switch } from "@mui/material";
 import { SectionTitle, useI18n } from "@shared";
 import { type Control, useController } from "react-hook-form";
