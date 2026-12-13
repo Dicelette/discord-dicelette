@@ -9,6 +9,7 @@ import { Box, Button, IconButton, Typography } from "@mui/material";
 import { useI18n } from "@shared";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useToast } from "../../providers";
 import { type DashboardNavGroup, NavLayout } from "../DashboardNav";
 import DataSection from "./DataSection";
 import DisplaySection from "./DisplaySection";
@@ -23,14 +24,16 @@ const SECTIONS = {
 type SectionKey = keyof typeof SECTIONS;
 
 const isSection = (value: string | null): value is SectionKey =>
-	!!value && value in SECTIONS;
+	!!value && Object.hasOwn(SECTIONS, value);
 
 /** Account settings, used where no server with the bot applies its own. */
 export default function AccountPage() {
 	const { t } = useI18n();
 	const navigate = useNavigate();
 	const [params, setParams] = useSearchParams();
+	const { enqueueToast } = useToast();
 	const [drawerOpen, setDrawerOpen] = useState(false);
+	const [dirty, setDirty] = useState(false);
 	const tabParam = params.get("tab");
 	const current: SectionKey = isSection(tabParam) ? tabParam : "display";
 	const { Component } = SECTIONS[current];
@@ -51,6 +54,11 @@ export default function AccountPage() {
 
 	const select = (value: SectionKey) => {
 		setDrawerOpen(false);
+		if (value === current) return;
+		if (dirty) {
+			enqueueToast(t("config.unsaved"), "warning");
+			return;
+		}
 		setParams({ tab: value }, { replace: true });
 	};
 
@@ -80,7 +88,7 @@ export default function AccountPage() {
 				drawerOpen={drawerOpen}
 				onDrawerClose={() => setDrawerOpen(false)}
 			>
-				<Component />
+				<Component onDirtyChange={setDirty} />
 			</NavLayout>
 		</Box>
 	);

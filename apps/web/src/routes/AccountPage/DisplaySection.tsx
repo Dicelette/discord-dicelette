@@ -1,20 +1,28 @@
 import { type ApiUserDisplay, authApi } from "@dicelette/api";
 import { Alert, Stack, Typography } from "@mui/material";
-import { ConfigFormFooter, LoadingSpinner, SortOrderSelect, useI18n } from "@shared";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import {
+	ConfigFormFooter,
+	LoadingSpinner,
+	SortOrderSelect,
+	useDirtyReport,
+	useI18n,
+} from "@shared";
+import { type FormEvent, useCallback, useState } from "react";
 import RollDisplayFields, {
 	templateError,
 } from "../../features/guild-config/ui/RollDisplayFields";
 import RollDisplayPreview from "../../features/guild-config/ui/RollDisplayPreview";
+import { LoadError, type SectionProps, useSectionData } from "./load";
 
 const EMPTY: ApiUserDisplay = { rollDisplay: {} };
+const fetchDisplay = () => authApi.getDisplay().then(({ data }) => data);
 
 /** Roll display of the player, used outside servers with the bot (account install, DMs). */
-export default function DisplaySection() {
+export default function DisplaySection({ onDirtyChange }: SectionProps) {
 	const { t } = useI18n();
-	const [saved, setSaved] = useState<ApiUserDisplay>();
+	const [saved, setSaved] = useState<ApiUserDisplay>(EMPTY);
 	const [value, setValue] = useState<ApiUserDisplay>(EMPTY);
-	const [error, setError] = useState<string>();
+	const [saveFailed, setSaveFailed] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [saveSuccess, setSaveSuccess] = useState(false);
 
@@ -22,13 +30,10 @@ export default function DisplaySection() {
 		setSaved(data);
 		setValue(data);
 	}, []);
+	const { loaded, failed, retry } = useSectionData(fetchDisplay, load);
 
-	useEffect(() => {
-		authApi
-			.getDisplay()
-			.then(({ data }) => load(data))
-			.catch(() => setError(t("userDisplay.loadError")));
-	}, [t, load]);
+	const isDirty = JSON.stringify(value) !== JSON.stringify(saved);
+	useDirtyReport(isDirty, onDirtyChange);
 
 	const { rollDisplay, sortOrder } = value;
 	const invalid = rollDisplay.advanced ? templateError(rollDisplay.template) : undefined;
@@ -36,21 +41,25 @@ export default function DisplaySection() {
 	const submit = async (event: FormEvent) => {
 		event.preventDefault();
 		if (invalid) return;
+		const sent = value;
 		setSaving(true);
 		setSaveSuccess(false);
+		setSaveFailed(false);
 		try {
-			const { data } = await authApi.updateDisplay(value);
-			load(data);
+			const { data } = await authApi.updateDisplay(sent);
+			setSaved(data);
+			setValue((current) => (current === sent ? data : current));
 			setSaveSuccess(true);
 		} catch {
-			setError(t("common.unexpectedError"));
+			setSaveFailed(true);
 		} finally {
 			setSaving(false);
 		}
 	};
 
-	if (!saved && !error) return <LoadingSpinner />;
-	const reset = () => setValue(saved ?? EMPTY);
+	if (failed) return <LoadError message={t("userDisplay.loadError")} onRetry={retry} />;
+	if (!loaded) return <LoadingSpinner />;
+	const reset = () => setValue(saved);
 
 	return (
 		<form onSubmit={submit} onReset={reset}>
@@ -58,7 +67,7 @@ export default function DisplaySection() {
 				<Typography variant="body2" color="text.secondary">
 					{t("userDisplay.description")}
 				</Typography>
-				{error && <Alert severity="error">{error}</Alert>}
+				{saveFailed && <Alert severity="error">{t("common.unexpectedError")}</Alert>}
 				{invalid && <Alert severity="error">{t(invalid)}</Alert>}
 				<RollDisplayFields
 					value={rollDisplay}
@@ -73,7 +82,7 @@ export default function DisplaySection() {
 				<RollDisplayPreview rollDisplay={rollDisplay} sortOrder={sortOrder} />
 			</Stack>
 			<ConfigFormFooter
-				isDirty={JSON.stringify(value) !== JSON.stringify(saved ?? EMPTY)}
+				isDirty={isDirty}
 				saving={saving}
 				onReset={reset}
 				saveSuccess={saveSuccess}
