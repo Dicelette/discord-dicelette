@@ -34,6 +34,9 @@ export const LINKS = {
 export const DISCORD_ERROR_CODE = [50001, 50013, 50007];
 export const MATCH_API_ERROR = /DiscordAPIError\[(50001|50013|50007)\]/;
 
+/** Snowflake saved by older dashboards as the self-registration "moderation channel": it meant moderation. */
+export const SELF_REGISTER_LEGACY_CHANNEL = /^\d{17,20}$/;
+
 export const EMOJI_MATH = `<:math:${process.env.MATH_EMOJI_ID ?? "1394002540143710358"}>_ _`;
 
 export const AND = "&";

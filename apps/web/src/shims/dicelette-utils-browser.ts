@@ -3,6 +3,7 @@
 export * from "@dicelette/utils/errors";
 export * from "@dicelette/utils/karma";
 export * from "@dicelette/utils/regex";
+export * from "@dicelette/utils/selfRegister";
 
 type LogFn = (...args: unknown[]) => void;
 

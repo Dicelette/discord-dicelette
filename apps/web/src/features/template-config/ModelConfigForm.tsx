@@ -20,10 +20,7 @@ export default function ModelConfigForm({
 	channels,
 	roles,
 }: ConfigFormProps) {
-	const { control, handleSubmit, isDirty, reset, textChannels } = useConfigForm(
-		config,
-		channels
-	);
+	const { control, handleSubmit, isDirty, reset } = useConfigForm(config, channels);
 
 	useEffect(() => {
 		onDirtyChange?.(isDirty);
@@ -55,11 +52,7 @@ export default function ModelConfigForm({
 					</Paper>
 
 					<Paper sx={paperSx}>
-						<SelfRegister
-							control={control}
-							textChannels={textChannels}
-							allChannels={channels}
-						/>
+						<SelfRegister control={control} />
 					</Paper>
 				</Stack>
 

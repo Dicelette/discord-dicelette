@@ -129,33 +129,3 @@ export function isValidInteraction(interaction: Djs.BaseInteraction) {
 		interaction.type === Djs.InteractionType.ModalSubmit
 	);
 }
-
-export function selfRegisterAllowance(value?: string | boolean) {
-	if (typeof value === "boolean")
-		return {
-			allowSelfRegister: value,
-			disallowChannel: false,
-			moderation: false,
-		};
-	if (typeof value === "string") {
-		const res = {
-			allowSelfRegister: true,
-			disallowChannel: false,
-			moderation: false,
-		};
-		if (value.startsWith("moderation")) res.moderation = true;
-		if (value.endsWith("_channel")) {
-			const listValue = value.split("_"); // expected ["true", "channel"], ["false", "channel"], ["moderation", "channel"]
-			if (listValue.length === 2) {
-				res.allowSelfRegister = listValue[0] === "true" || listValue[0] === "moderation";
-				res.disallowChannel = listValue[1] === "channel";
-			}
-		}
-		return res;
-	}
-	return {
-		allowSelfRegister: false,
-		disallowChannel: false,
-		moderation: false,
-	};
-}
