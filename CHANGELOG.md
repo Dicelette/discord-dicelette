@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.0.1](https://github.com/Dicelette/discord-dicelette/compare/6.0.0...6.0.1) (2026-12-13)
+
+### Bug Fixes
+
+* **parse_result:** ignore messages with invalid {{formula}} blocks ([#90](https://github.com/Dicelette/discord-dicelette/issues/90)) ([4ba283a](https://github.com/Dicelette/discord-dicelette/commit/4ba283a5c0382f19fa8dd0a1ee47e5029caaa58e))
+
 ## [6.0.0](https://github.com/Dicelette/discord-dicelette/compare/5.0.4...6.0.0) (2026-12-13)
 
 ### ⚠ BREAKING CHANGES
