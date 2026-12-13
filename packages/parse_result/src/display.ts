@@ -235,9 +235,17 @@ function tokensPattern(
 		.join("\\s*");
 }
 
+/** Keeps the `head` first tokens and the last placeholder and literal: chained wildcards
+ * (`.*-.*-.*`) backtrack polynomially on lines repeating their separators. */
+function squeeze(tokens: string[], head: number) {
+	return tokens.length > head + 2
+		? [...tokens.slice(0, head), ...tokens.slice(-2)]
+		: tokens;
+}
+
 /** Pattern of the tokens before a value; optional when a placeholder in them may have vanished with its separator. */
 function prefixPattern(tokens: string[], greedy?: boolean) {
-	const pattern = tokensPattern(tokens, () => (greedy ? ".*" : ".*?"));
+	const pattern = tokensPattern(squeeze(tokens, 1), () => (greedy ? ".*" : ".*?"));
 	return greedy && tokens.length === 1 ? pattern : `(?:${pattern}|\\s*)`;
 }
 
@@ -269,7 +277,11 @@ function buildLinePattern(
 	const after =
 		anchored && next
 			? `(?<value>.+?)(?:\\s*${next}|\\s*$)`
-			: tokensPattern(tokens.slice(at), (_token, i) => (i ? ".*?" : valuePattern), 1);
+			: tokensPattern(
+					squeeze(tokens.slice(at), 2),
+					(_token, i) => (i ? ".*?" : valuePattern),
+					1
+				);
 	// Anchored lines may go on after the value's line.
 	return new RegExp(
 		`${anchored ? "^\\s*" : ""}${before}\\s*${after}${anchored ? "" : "$"}`,

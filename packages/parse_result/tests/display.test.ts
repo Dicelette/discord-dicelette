@@ -7,6 +7,7 @@ import {
 	renderHeader,
 	rollFormat,
 	templateAuthor,
+	templateLinePattern,
 } from "../src/display";
 import { replaceRollComment } from "../src/edit_comment";
 import { ResultAsText } from "../src/result_as_text";
@@ -389,5 +390,18 @@ describe("templateAuthor", () => {
 
 	it("is undefined when no line matches", () => {
 		expect(templateAuthor("*<@222>*", template)).toBeUndefined();
+	});
+});
+
+describe("template patterns on long lines", () => {
+	const line = "- lorem ".repeat(150);
+	it.each([
+		"{{time}} {{stat}} {{comment}} **{{verdict}}** `{{total}}`",
+		"{{time}} - {{stat}} - {{comment}} - **{{verdict}}** `{{total}}`",
+	])("reads %s without backtracking", (template) => {
+		const start = performance.now();
+		templateLinePattern(template, "verdict", false, true)?.exec(line);
+		templateAuthor(line, template.replace("{{comment}}", "{{player}}"));
+		expect(performance.now() - start).toBeLessThan(200);
 	});
 });
