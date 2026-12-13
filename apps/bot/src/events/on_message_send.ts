@@ -191,7 +191,7 @@ export default (client: EClient): void => {
 			const logsId = guildSettings?.logs;
 			if (logsId) {
 				const logs = await fetchChannel(message.guild, logsId);
-				if (logs instanceof Djs.TextChannel) {
+				if (logs?.isSendable()) {
 					await logs.send(`\`\`\`\n${(e as Error).message}\n\`\`\``);
 				}
 			}

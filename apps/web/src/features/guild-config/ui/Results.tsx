@@ -17,11 +17,11 @@ const deleteBoxSx = { mt: 3 } as const;
 
 interface Props {
 	control: Control<ApiGuildData>;
-	textChannels: Channel[];
+	messageChannels: Channel[];
 	allChannels?: Channel[];
 }
 
-function Results({ control, textChannels, allChannels }: Props) {
+function Results({ control, messageChannels, allChannels }: Props) {
 	const { t } = useI18n();
 	const disableThread = useWatch({ control, name: "disableThread" });
 	const { field: rollChannel } = useController({ control, name: "rollChannel" });
@@ -72,7 +72,7 @@ function Results({ control, textChannels, allChannels }: Props) {
 						<ChannelSelect
 							label={t("config.fields.rollChannel")}
 							value={rollChannel.value}
-							channels={textChannels}
+							channels={messageChannels}
 							allChannels={allChannels}
 							onChange={(v) => rollChannel.onChange(v ?? "")}
 						/>

@@ -1,9 +1,9 @@
 import { ln, t } from "@dicelette/localization";
-import type { Settings, Translation } from "@dicelette/types";
+import { LINKS, type Settings, type Translation } from "@dicelette/types";
 import { logger } from "@dicelette/utils";
 import dedent from "dedent";
 import * as Djs from "discord.js";
-import { fetchAllCommands, getConfigIds, getHelpDBCmd } from "./commandId";
+import { fetchAllCommands, getConfigId, getHelpDBCmd } from "./commandId";
 
 export function createHelpMessageDB(
 	guildID: Djs.Snowflake,
@@ -38,25 +38,10 @@ export async function helpAtInvit(guild: Djs.Guild): Promise<void> {
 	)
 		systemChannel = "dm";
 
-	const ids = getConfigIds(cmdsId);
-	const commandId = {
-		delete: ids?.[t("timer.name")],
-		lang: ids?.[t("config.lang.name")],
-		result: ids?.[t("changeThread.name")],
-	};
-	if (!ids) return;
 	const msg = dedent(`
 	${ul("help.invit.serv", { serv: guild.name })}
-	${ul("help.dashboard.link", { link: "https://dashboard.dicelette.app/" })}
-	${ul("help.invit.change_language", { id: commandId, lang })}
-	
-	${ul("help.invit.copy", { id: commandId })}
-	- ${ul("help.invit.disable", { id: commandId })}
-	- ${ul("help.invit.channel", { id: commandId })}
-	
-	${ul("help.invit.timer", { id: commandId })}
-	${ul("help.invit.default")}
-	
+	${ul("help.invit.dashboard", { id: getConfigId(cmdsId) ?? 0, lang, link: LINKS.buttons.dashboard })}
+
 	${ul("help.invit.link", { docLink })}`);
 	const owner = await guild.fetchOwner();
 	if (systemChannel === "dm") {

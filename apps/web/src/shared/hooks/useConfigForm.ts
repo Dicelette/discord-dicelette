@@ -1,4 +1,4 @@
-import type { ApiGuildData } from "@dicelette/types";
+import { type ApiGuildData, MESSAGE_CHANNEL_TYPES } from "@dicelette/types";
 import { useEffect, useMemo } from "react";
 import { useForm, useFormState } from "react-hook-form";
 import type { Channel } from "../types";
@@ -23,7 +23,10 @@ export function useConfigForm(config: ApiGuildData, channels: Channel[]) {
 		return () => window.removeEventListener("beforeunload", handler);
 	}, [isDirty]);
 
-	const textChannels = useMemo(() => channels.filter((c) => c.type === 0), [channels]);
+	const messageChannels = useMemo(
+		() => channels.filter((c) => MESSAGE_CHANNEL_TYPES.includes(c.type)),
+		[channels]
+	);
 
-	return { control, handleSubmit, isDirty, reset, textChannels };
+	return { control, handleSubmit, isDirty, reset, messageChannels };
 }
