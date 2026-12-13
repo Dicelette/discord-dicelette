@@ -39,6 +39,9 @@ export function startBotDashboard(client: EClient, guildEvents: EventEmitter): v
 		refreshTemplateAutocompleteCache: (templateID) => {
 			client.refreshTemplateAutocompleteCache(templateID);
 		},
+		clearGuildLocale: (guildId) => {
+			client.guildLocale.delete(guildId);
+		},
 		botGuilds: {
 			has: (id) => client.guilds.cache.has(id),
 			get: (id) => {
