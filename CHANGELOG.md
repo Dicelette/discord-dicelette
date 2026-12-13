@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.0.2](https://github.com/Dicelette/discord-dicelette/compare/6.0.1...6.0.2) (2026-12-13)
+
+### Bug Fixes
+
+* **display:** show dropped dice with the d flag ([#91](https://github.com/Dicelette/discord-dicelette/issues/91)) ([20e9494](https://github.com/Dicelette/discord-dicelette/commit/20e9494fde909b2b81e4aa032a7f57087dd175d9))
+
 ## [6.0.1](https://github.com/Dicelette/discord-dicelette/compare/6.0.0...6.0.1) (2026-12-13)
 
 ### Bug Fixes
