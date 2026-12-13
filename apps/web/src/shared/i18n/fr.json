@@ -53,7 +53,7 @@
 			"dashboardAccess": "Rôles autorisés",
 			"dashboardAccessAdminOnly": "Seuls les administrateurs du serveur peuvent modifier ce paramètre.",
 			"dashboardAccessHelper": "Seuls les utilisateurs possédant l'un de ces rôles pourront accéder au panneau d'administration du dashboard. Les administrateurs ont toujours accès.",
-			"dashboardAccessWarning": "Attention : lorsque cette option est active, les utilisateurs ayant la permission « Gérer le serveur » n'auront plus accès au dashboard par défaut. N'oubliez pas de leur assigner l'un des rôles sélectionnés.",
+			"dashboardAccessWarning": "Attention : lorsque cette option est active, les utilisateurs ayant les permissions « Gérer le serveur » ou « Gérer les rôles » n'auront plus accès au dashboard par défaut. N'oubliez pas de leur assigner l'un des rôles sélectionnés.",
 			"defaultChannel": "Channel par défaut (fiches)",
 			"deleteAfter": "Suppression automatique",
 			"deleteAfterHelper": "Des résultats de jet, après {duration}.",
