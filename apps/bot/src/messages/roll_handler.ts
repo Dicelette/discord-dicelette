@@ -1,9 +1,10 @@
 import type { EClient } from "@dicelette/client";
-import type { ComparedValue, Critical, CustomCritical, Resultat } from "@dicelette/core";
+import type { Critical, CustomCritical, Resultat } from "@dicelette/core";
 import { ResultAsText } from "@dicelette/parse_result";
 import {
 	DEFAULT_DELETE_AFTER,
 	type DiscordTextChannel,
+	type Opposition,
 	type Settings,
 	type Translation,
 } from "@dicelette/types";
@@ -30,7 +31,7 @@ interface RollHandlerOptions {
 	/** Custom criticals from dice formula */
 	criticalsFromDice?: Record<string, CustomCritical>;
 	/** Opposition/comparator data */
-	opposition?: ComparedValue;
+	opposition?: Opposition;
 	/** Should delete the original message */
 	deleteInput?: boolean;
 	/** Original message or interaction */

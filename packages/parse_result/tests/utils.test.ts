@@ -257,7 +257,7 @@ describe("parseComparator", () => {
 
 	it("should detect a real opposition", () => {
 		const result = parseComparator("1d100>50>=20");
-		expect(result).toEqual({ sign: ">=", value: 20 });
+		expect(result).toEqual([{ sign: ">=", value: 20 }]);
 	});
 
 	// Regression: a comparator inside a {{...}} custom-formula block (e.g. {{x>20}})
@@ -277,7 +277,7 @@ describe("parseComparator", () => {
 		const dice = applyCustomFormula("1d100<=[$dexterite]>=10", "$");
 		expect(dice).toBe("1d100<={{($dexterite)}}>=10");
 		const result = parseComparator(dice, stats);
-		expect(result).toEqual({ sign: ">=", value: 10 });
+		expect(result).toEqual([{ sign: ">=", value: 10 }]);
 	});
 
 	it("should read text after a space as a comment, not an opposition", () => {
@@ -322,17 +322,24 @@ describe("edge cases and integration", () => {
 
 describe("extractOpposition", () => {
 	it("finds two comparisons on the same dice", () => {
-		expect(extractOpposition("1d20>10>15")).toMatchObject({
+		expect(extractOpposition("1d20>10>15")).toEqual({
 			dice: "1d20>10",
-			second: ">15",
+			segments: [{ first: ">10", second: ">15" }],
 		});
 	});
 
-	it("removes the opposition of every shared segment", () => {
-		expect(extractOpposition("1d100<=80<=15;&+5<=25>=26")).toMatchObject({
+	it("finds the opposition of every shared segment", () => {
+		expect(extractOpposition("1d100<=80<=15;&+5<=25>=26")).toEqual({
 			dice: "1d100<=80;&+5<=25",
-			second: "<=15",
+			segments: [
+				{ first: "<=80", second: "<=15" },
+				{ first: "<=25", second: ">=26" },
+			],
 		});
+		expect(parseComparator("1d20>10[a;b];&+2>5>8")).toEqual([
+			undefined,
+			{ sign: ">", value: 8 },
+		]);
 	});
 
 	it("leaves the library compare points alone", () => {

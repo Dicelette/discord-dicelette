@@ -16,6 +16,7 @@ import {
 	AND,
 	type CustomCriticalRoll,
 	IGNORE_COUNT_KEY,
+	type Opposition,
 	type Translation,
 	type VerdictLabel,
 } from "@dicelette/types";
@@ -91,7 +92,7 @@ export class ResultAsText {
 		charName?: string,
 		infoRoll?: { name: string; standardized: string },
 		customCritical?: Record<string, CustomCritical>,
-		opposition?: ComparedValue,
+		opposition?: Opposition,
 		statsPerSegment?: string[]
 	) {
 		this.data = data;
@@ -308,7 +309,8 @@ export class ResultAsText {
 	private sharedLine(
 		index: number,
 		critical?: { failure?: number; success?: number },
-		customCritical?: Record<string, CustomCritical>
+		customCritical?: Record<string, CustomCritical>,
+		opposition?: ComparedValue
 	): string | undefined {
 		const segment = this.resultat?.segments?.[index];
 		if (!segment?.roll) return undefined;
@@ -320,13 +322,24 @@ export class ResultAsText {
 				...naturalDice(roll),
 				...(main?.roll ? naturalDice(main.roll) : []),
 			];
+			const total = rolledTotal(roll);
+			const opposed = !!opposition && segment.symbol === "✓";
+			const tested = opposed ? opposition : compare;
+			const crit = this.critical(natural, total, critical, customCritical);
 			const verdict =
-				this.critical(natural, rolledTotal(roll), critical, customCritical)
-					?.successOrFailure ??
-				this.verdict(segment.symbol === "✓" ? "success" : "failure");
+				crit?.successOrFailure ??
+				this.verdict(
+					matchComparison(tested.sign, total, tested.value) ? "success" : "failure"
+				);
+			const shown = opposed
+				? {
+						comparisons: this.comparisons(tested, crit, compare, opposition),
+						joiner: AND,
+					}
+				: { compare };
 			const presenter = new DiscordPresenter({
 				labels: this.resultat?.labels,
-				compare,
+				...shown,
 				format: this.format,
 				flagSymbols: this.rollDisplay?.flagSymbols,
 				verdict: () => verdict,
@@ -356,15 +369,16 @@ export class ResultAsText {
 		interaction?: boolean,
 		critical?: { failure?: number; success?: number },
 		customCritical?: Record<string, CustomCritical>,
-		opposition?: ComparedValue
+		opposition?: Opposition
 	) {
 		if (!this.resultat) return "";
 		this.headerCompare = undefined;
 		const lines = this.resultat.result.split(";");
+		const oppositions = [opposition].flat();
 		const rendered = lines.map((r, index) =>
 			this.withSegmentHeader(
 				index,
-				this.line(r, index, critical, customCritical, opposition)
+				this.line(r, index, critical, customCritical, oppositions[index])
 			)
 		);
 		const comment = this.comment(interaction);
@@ -391,7 +405,7 @@ export class ResultAsText {
 			: !/^[✓✕◈]/.test(r);
 		if (!this.resultat?.compare || !isCompared)
 			return (
-				this.sharedLine(index, critical, customCritical) ??
+				this.sharedLine(index, critical, customCritical, opposition) ??
 				this.presented(index) ??
 				this.plainLine(r)
 			);
