@@ -77,3 +77,45 @@ export function buildStats(entries: Record<string, string>): {
 	}
 	return { stats, statsName };
 }
+
+const STAT_KEYS = ["stats", "statistics", "attributes"] as const;
+
+function toStatRecord(value: unknown): Record<string, string> {
+	const record: Record<string, string> = {};
+	if (!value || typeof value !== "object" || Array.isArray(value)) return record;
+	for (const [name, raw] of Object.entries(value)) {
+		if (typeof raw === "number" || (typeof raw === "string" && raw.trim()))
+			record[name] = String(raw).trim();
+	}
+	return record;
+}
+
+/** Reads statistics from an imported JSON: a flat record, or an object (or array of objects) holding one
+ * under `stats`/`statistics`/`attributes`. */
+export function statsFromJson(data: unknown): {
+	stats: Record<string, string>;
+	charName?: string;
+} {
+	const item = Array.isArray(data) ? data[0] : data;
+	if (!item || typeof item !== "object") return { stats: {} };
+	const obj = item as Record<string, unknown>;
+	const key = STAT_KEYS.find((k) => obj[k] && typeof obj[k] === "object");
+	if (!key) return { stats: toStatRecord(obj) };
+	const name = obj.charName ?? obj.userName;
+	return {
+		stats: toStatRecord(obj[key]),
+		charName: typeof name === "string" ? name : undefined,
+	};
+}
+
+/** Character sheet embed fields (`` `12` `` or `` `a+b` = 12 ``) to statistics. */
+export function statsFromFields(
+	fields: { name: string; value: string }[] | null
+): Record<string, string> {
+	const record: Record<string, string> = {};
+	for (const { name, value } of fields ?? []) {
+		const raw = value.removeBacktick().split("=").at(-1)?.trim() ?? "";
+		if (parseNumber(raw) !== undefined) record[name.removeBacktick().trim()] = raw;
+	}
+	return record;
+}

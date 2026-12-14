@@ -225,3 +225,15 @@ export interface SelfRegisterAllowance {
 	disallowChannel: boolean;
 	moderation: boolean;
 }
+
+/** Playground import sources: account attributes and servers where the user has data. */
+export interface ApiImportSources {
+	attributes?: Record<string, number | string>;
+	guilds: {
+		id: string;
+		name: string;
+		icon: string | null;
+		attributes?: Record<string, number | string>;
+		characters: number;
+	}[];
+}

@@ -5,6 +5,8 @@ import {
 	ChevronRight,
 	DeleteOutlined,
 	ExpandMore,
+	FileDownload,
+	RestartAlt,
 } from "@mui/icons-material";
 import {
 	Accordion,
@@ -70,6 +72,7 @@ interface Props {
 	setOptions: Dispatch<SetStateAction<PlaygroundOptions>>;
 	pendingStat: PendingStat;
 	setPendingStat: Dispatch<SetStateAction<PendingStat>>;
+	onImport: () => void;
 }
 
 export default function ConfigPanel({
@@ -77,6 +80,7 @@ export default function ConfigPanel({
 	setOptions,
 	pendingStat,
 	setPendingStat,
+	onImport,
 }: Props) {
 	const { t } = useI18n();
 	const [page, setPage] = useState<SubPage | null>(null);
@@ -186,6 +190,25 @@ export default function ConfigPanel({
 				<Typography variant="body2" sx={{ color: "text.secondary" }}>
 					{t("playground.statistics.helper")}
 				</Typography>
+				<Stack direction="row" spacing={1}>
+					<Button
+						size="small"
+						variant="outlined"
+						startIcon={<FileDownload fontSize="small" />}
+						onClick={onImport}
+					>
+						{t("playground.import.button")}
+					</Button>
+					<Button
+						size="small"
+						color="inherit"
+						startIcon={<RestartAlt fontSize="small" />}
+						disabled={!Object.keys(statistics).length}
+						onClick={() => setOptions((o) => ({ ...o, statistics: {} }))}
+					>
+						{t("playground.config.reset")}
+					</Button>
+				</Stack>
 				{Object.entries(statistics).map(([name, value]) => (
 					<AttributeRow
 						key={name}

@@ -1,4 +1,9 @@
-import { type AccountSettings, storeAt, USER_OPTION_KEYS } from "@dicelette/types";
+import {
+	type AccountSettings,
+	type ApiImportSources,
+	storeAt,
+	USER_OPTION_KEYS,
+} from "@dicelette/types";
 import type { Request, Response } from "express";
 import { Router } from "express";
 import type { DashboardDeps } from "./types";
@@ -7,7 +12,7 @@ import { requireAuth } from "./utils";
 
 /** Account settings: player option defaults, plus snippets and attributes used outside servers. */
 export function createAccountRouter(deps: DashboardDeps) {
-	const { userPreferences, userSettings, criticalCount, botGuilds } = deps;
+	const { userPreferences, userSettings, criticalCount, botGuilds, settings } = deps;
 	const router = Router();
 
 	const accountSettings = (userId: string): AccountSettings => {
@@ -60,6 +65,34 @@ export function createAccountRouter(deps: DashboardDeps) {
 			`attachment; filename="dicelette-${userId}.json"`
 		);
 		res.json({ account: userPreferences.get(userId) ?? {}, guilds, userId });
+	});
+
+	/** Servers where the user has attributes or characters, for the playground import. */
+	router.get("/import-sources", requireAuth, (req: Request, res: Response) => {
+		const userId = req.auth!.userId;
+		const guilds: ApiImportSources["guilds"] = [];
+		const guildIds = new Set([...userSettings.keys(), ...settings.keys()]);
+		for (const id of guildIds) {
+			const guild = botGuilds.get(id);
+			if (!guild) continue;
+			const attributes = userSettings.get(id, userId)?.attributes;
+			const characters = settings.get(id)?.user?.[userId]?.length ?? 0;
+			const hasAttributes = !!attributes && Object.keys(attributes).length > 0;
+			if (!hasAttributes && !characters) continue;
+			guilds.push({
+				id,
+				name: guild.name,
+				icon: guild.icon,
+				attributes: hasAttributes ? attributes : undefined,
+				characters,
+			});
+		}
+		guilds.sort((a, b) => a.name.localeCompare(b.name));
+		const attributes = userPreferences.get(userId)?.attributes;
+		res.json({
+			attributes: attributes && Object.keys(attributes).length ? attributes : undefined,
+			guilds,
+		} satisfies ApiImportSources);
 	});
 
 	router.delete("/data", requireAuth, (req: Request, res: Response) => {
