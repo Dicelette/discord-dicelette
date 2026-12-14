@@ -88,9 +88,9 @@ export const DICE_COMPILED_PATTERNS = {
 	DICE_EXPRESSION: /\{exp( ?\|\| ?(?<default>\d+))?\}/gi,
 	/** Matches dice notation (e.g. `1d6`, `d20`, `2d10`) within a larger expression. Used for search-and-replace inside `{{...}}` formula blocks. */
 	DOUBLE_TARGET: /^\{2}(?<dice>.*?)\{{2}(?<comments>(?:^|\s)# ?(.*))?$/,
-	/** Two comparators on the SAME dice (e.g. `1d20>15>20`); also works in shared dice. */
+	/** Two comparators glued on the SAME dice (`1d20>15>20`); text after a space is a comment. */
 	OPPOSITION:
-		/(?<first>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))\s*(?<second>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))/,
+		/(?<first>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))(?<second>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))/,
 	/** `(stat1|stat2|…)` compiled once per alphabet. Used by `filterStatsInDamage`. */
 	STATS_REGEX_CACHE: new Map<string, RegExp>(),
 	/** `\((stat1|stat2|…)\)` for `replaceStatInDiceName` — same hot path, same keys. */
@@ -110,8 +110,6 @@ export const PARSE_RESULT_PATTERNS = {
 export const CHARACTER_DETECTION = / @([\p{L}\p{M}._-]+)/u;
 /** A user, role or channel mention, or a profile link: forbidden in character names, read as the roll author. */
 export const NAME_MENTION_PATTERN = /<(?:@[!&]?|#)\d+>|discord\.com\/users\/\d+/;
-/** Discord markup (mentions, channels, emojis, timestamps): its `<`/`>` are never comparison signs. */
-export const DISCORD_MARKUP = /<(?:@[!&]?\d+|#\d+|a?:\w+:\d+|t:-?\d+(?::[a-zA-Z])?)>/g;
 export const MENTION_ID_DETECTION = /<[@#]&?(\d+)>>?/;
 export const COMPILED_COMMENTS = /^(_ _|\s+)?(?<comment>\*.*?\*)$/gm;
 /** The roll author in a rendered roll-result message: the first mention, or the profile link on the character name. */

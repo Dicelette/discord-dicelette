@@ -280,9 +280,9 @@ describe("parseComparator", () => {
 		expect(result).toEqual({ sign: ">=", value: 10 });
 	});
 
-	it("should not read a Discord mention after a space as an opposition", () => {
-		for (const mention of ["<@123456789012345678>", "<@&123>", "<#123>", "<:dice:123>"])
-			expect(parseComparator(`1d100<=50 ${mention}`)).toBeUndefined();
+	it("should read text after a space as a comment, not an opposition", () => {
+		for (const comment of ["<@123456789012345678>", "<@&123>", "<#123>", ">=20", "<3"])
+			expect(parseComparator(`1d100<=50 ${comment}`)).toBeUndefined();
 	});
 
 	it("should still throw for a genuinely invalid opposition value", () => {
