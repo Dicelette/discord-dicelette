@@ -9,7 +9,7 @@ import {
 } from "@mui/material";
 import { TransWithLink, useI18n } from "@shared";
 import { memo } from "react";
-import type { GeneralState } from "../../hooks/useGeneralState";
+import type { GeneralState } from "../../hooks";
 import { FormAccordion } from "../atoms";
 import { alertMbSx } from "./styles.ts";
 
