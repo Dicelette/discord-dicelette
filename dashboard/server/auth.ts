@@ -13,7 +13,6 @@ import {
 	type DiscordGuild,
 	type DiscordUser,
 	OAUTH_SCOPES,
-	USER_GUILD_CACHE_TTL_MS,
 	userGuildCache,
 } from "./types";
 import {
@@ -198,21 +197,16 @@ export function createAuthRouter(
 
 		try {
 			const userId = req.auth.userId;
-			const cached = userGuildCache.get(userId);
 			const userGuilds: DiscordGuild[] =
-				cached && Date.now() < cached.expiresAt
-					? cached.guilds
-					: await (async () => {
-							const guilds = (await discordFetch(
-								"/users/@me/guilds",
-								req.auth!.accessToken
-							)) as DiscordGuild[];
-							userGuildCache.set(userId, {
-								guilds,
-								expiresAt: Date.now() + USER_GUILD_CACHE_TTL_MS,
-							});
-							return guilds;
-						})();
+				userGuildCache.get(userId) ??
+				(await (async () => {
+					const guilds = (await discordFetch(
+						"/users/@me/guilds",
+						req.auth!.accessToken
+					)) as DiscordGuild[];
+					userGuildCache.set(userId, guilds);
+					return guilds;
+				})());
 
 			const ManageGuild = BigInt(0x20);
 

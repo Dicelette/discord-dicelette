@@ -1,3 +1,4 @@
+import { LRUCache } from "lru-cache";
 import type { ApiCharacter, DiscordGuild } from "./types";
 
 /** Cache TTL: 5 min for character sheets */
@@ -5,23 +6,6 @@ export const CHAR_CACHE_TTL = 5 * 60 * 1000;
 /** Cache TTL: 5 min for permissions */
 export const PERM_CACHE_TTL = 5 * 60 * 1000;
 export const USER_GUILD_CACHE_TTL_MS = 5 * 60 * 1000;
-
-interface CharEntry {
-	data: ApiCharacter[];
-	ts: number;
-}
-
-interface PermEntry {
-	result: boolean;
-	expiresAt: number;
-}
-
-/**
- * Character-sheet cache. Keys: `${guildId}:${userId}` or `${guildId}:*all*`.
- * Entries past CHAR_CACHE_TTL are evicted lazily on read.
- */
-const charStore = new Map<string, CharEntry>();
-const charByGuild = new Map<string, Set<string>>();
 
 function indexAdd(index: Map<string, Set<string>>, guildId: string, key: string) {
 	let set = index.get(guildId);
@@ -44,36 +28,36 @@ function guildIdOf(key: string): string {
 	return i === -1 ? key : key.slice(0, i);
 }
 
-export const charCache = {
-	get(key: string): CharEntry | undefined {
-		const entry = charStore.get(key);
-		if (!entry) return undefined;
-		if (Date.now() - entry.ts >= CHAR_CACHE_TTL) {
-			charStore.delete(key);
-			indexRemove(charByGuild, guildIdOf(key), key);
-			return undefined;
-		}
-		return entry;
-	},
-	set(key: string, value: CharEntry): void {
-		charStore.set(key, value);
-		indexAdd(charByGuild, guildIdOf(key), key);
-	},
-	delete(key: string): boolean {
-		const had = charStore.delete(key);
-		if (had) indexRemove(charByGuild, guildIdOf(key), key);
-		return had;
-	},
-	deleteGuild(guildId: string): void {
-		const keys = charByGuild.get(guildId);
-		if (!keys) return;
-		for (const key of keys) charStore.delete(key);
-		charByGuild.delete(guildId);
-	},
-	get size(): number {
-		return charStore.size;
-	},
-};
+/** TTL cache whose entries can be dropped per guild. */
+function guildCache<V extends {}>(
+	ttl: number,
+	max: number,
+	guildOf: (key: string) => string
+) {
+	const byGuild = new Map<string, Set<string>>();
+	const store = new LRUCache<string, V>({
+		max,
+		ttl,
+		dispose: (_value, key) => indexRemove(byGuild, guildOf(key), key),
+	});
+	return {
+		get: (key: string) => store.get(key),
+		set(key: string, value: V): void {
+			store.set(key, value);
+			indexAdd(byGuild, guildOf(key), key);
+		},
+		delete: (key: string) => store.delete(key),
+		deleteGuild(guildId: string): void {
+			for (const key of [...(byGuild.get(guildId) ?? [])]) store.delete(key);
+		},
+		get size(): number {
+			return store.size;
+		},
+	};
+}
+
+/** Character-sheet cache. Keys: `${guildId}:${userId}` or `${guildId}:*all*`. */
+export const charCache = guildCache<ApiCharacter[]>(CHAR_CACHE_TTL, 5000, guildIdOf);
 
 /** Set of cache keys that must bypass the Discord message cache on next read */
 const forceRefreshStore = new Set<string>();
@@ -100,14 +84,7 @@ export const charForceRefresh = {
 	},
 };
 
-/**
- * Permission cache.
- * Keys end with `:${guildId}`
- * Entries past `expiresAt` are evicted lazily on read.
- */
-const permStore = new Map<string, PermEntry>();
-const permByGuild = new Map<string, Set<string>>();
-
+/** Permission cache. Keys end with `:${guildId}`. */
 function permGuildIdOf(key: string): string {
 	const i = key.lastIndexOf(":");
 	// For channel keys we want the guildId, not the channelId. Walk back one more segment.
@@ -118,38 +95,9 @@ function permGuildIdOf(key: string): string {
 	return key.slice(i + 1);
 }
 
-export const permCache = {
-	get(key: string): PermEntry | undefined {
-		const entry = permStore.get(key);
-		if (!entry) return undefined;
-		if (Date.now() >= entry.expiresAt) {
-			permStore.delete(key);
-			indexRemove(permByGuild, permGuildIdOf(key), key);
-			return undefined;
-		}
-		return entry;
-	},
-	set(key: string, value: PermEntry): void {
-		permStore.set(key, value);
-		indexAdd(permByGuild, permGuildIdOf(key), key);
-	},
-	delete(key: string): boolean {
-		const had = permStore.delete(key);
-		if (had) indexRemove(permByGuild, permGuildIdOf(key), key);
-		return had;
-	},
-	deleteGuild(guildId: string): void {
-		const keys = permByGuild.get(guildId);
-		if (!keys) return;
-		for (const key of keys) permStore.delete(key);
-		permByGuild.delete(guildId);
-	},
-	get size(): number {
-		return permStore.size;
-	},
-};
+export const permCache = guildCache<boolean>(PERM_CACHE_TTL, 10_000, permGuildIdOf);
 
-export const userGuildCache = new Map<
-	string,
-	{ guilds: DiscordGuild[]; expiresAt: number }
->();
+export const userGuildCache = new LRUCache<string, DiscordGuild[]>({
+	max: 5000,
+	ttl: USER_GUILD_CACHE_TTL_MS,
+});

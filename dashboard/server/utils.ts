@@ -9,7 +9,6 @@ import {
 	DISCORD_API,
 	type DiscordGuild,
 	type EmbedField,
-	PERM_CACHE_TTL,
 	permCache,
 	type RawEmbed,
 	SNOWFLAKE_RE,
@@ -68,13 +67,11 @@ const EMBED_CLASSIFIERS: ReadonlyArray<EmbedClassifier> = [
 ];
 
 function getCached(key: string): boolean | null {
-	const cached = permCache.get(key);
-	if (cached && Date.now() < cached.expiresAt) return cached.result;
-	return null;
+	return permCache.get(key) ?? null;
 }
 
 function setCached(key: string, result: boolean): boolean {
-	permCache.set(key, { result, expiresAt: Date.now() + PERM_CACHE_TTL });
+	permCache.set(key, result);
 	return result;
 }
 
