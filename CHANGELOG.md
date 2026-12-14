@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.2.0](https://github.com/Dicelette/discord-dicelette/compare/6.1.0...6.2.0) (2026-12-14)
+
+### Features
+
+* **user-config:** option to send DM when GM rolls ([d87e731](https://github.com/Dicelette/discord-dicelette/commit/d87e731ba6fa5cb8e35b5db29090523b22a63974))
+
 ## [6.1.0](https://github.com/Dicelette/discord-dicelette/compare/6.0.2...6.1.0) (2026-12-14)
 
 ### Features
