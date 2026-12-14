@@ -35,7 +35,7 @@ function App() {
 				<Route index element={<Servers />} />
 				<Route path="dashboard/:guildId" element={<Dashboard />} />
 				<Route path="account" element={<AccountPage />} />
-				<Route path="display" element={<Navigate to="/account" replace />} />
+				<Route path="display" element={<Navigate to="/account?tab=display" replace />} />
 			</Route>
 		</Routes>
 	);

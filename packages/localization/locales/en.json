@@ -746,6 +746,7 @@
 	},
 	"mjRoll": {
 		"description": "Allows you to roll dice for other players",
+		"dm": "🎲 {{- gm}} rolled for you on **{{- server}}**: {{- link}}",
 		"name": "gm",
 		"user": "Player to roll the die on"
 	},

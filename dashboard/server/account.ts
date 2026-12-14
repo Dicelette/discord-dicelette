@@ -33,7 +33,7 @@ export function createAccountRouter(deps: DashboardDeps) {
 		if (!userPreferences.has(userId)) userPreferences.set(userId, {});
 		const write = (key: keyof AccountSettings, value: unknown) =>
 			storeAt(userPreferences, userId, key, value);
-		const error = applyUserConfig(body, userPreferences.get(userId), write);
+		const error = applyUserConfig(body, userPreferences.get(userId), write, true);
 		if (error) {
 			res.status(400).json(error);
 			return;

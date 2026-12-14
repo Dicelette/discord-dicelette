@@ -1,33 +1,44 @@
 import { getUserOption } from "@dicelette/types";
-import { Alert, Box, FormControlLabel, Switch, TextField } from "@mui/material";
+import {
+	Alert,
+	Box,
+	FormControlLabel,
+	FormHelperText,
+	Switch,
+	TextField,
+} from "@mui/material";
 import { TransWithLink, useI18n } from "@shared";
 import { memo } from "react";
-import { GENERAL_KEYS, type GeneralState } from "../../hooks/useGeneralState";
+import type { GeneralState } from "../../hooks/useGeneralState";
 import { FormAccordion } from "../atoms";
 import { alertMbSx } from "./styles.ts";
 
 function General({ state }: { state: GeneralState }) {
 	const { t } = useI18n();
-	const { values, errors, saveError, setSaveError, onChange } = state;
+	const { keys, values, errors, saveError, setSaveError, onChange } = state;
 
 	return (
 		<FormAccordion title={t("userConfig.sections.general")} defaultExpanded>
 			<Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
-				{GENERAL_KEYS.map((key) => {
+				{keys.map((key) => {
 					const def = getUserOption(key);
 					const label = t(`userConfig.${key}.label`);
 					if (def.kind === "boolean")
 						return (
-							<FormControlLabel
-								key={key}
-								label={label}
-								control={
-									<Switch
-										checked={values[key] === true}
-										onChange={(e) => onChange(key, e.target.checked)}
-									/>
-								}
-							/>
+							<Box key={key}>
+								<FormControlLabel
+									label={label}
+									control={
+										<Switch
+											checked={values[key] === true}
+											onChange={(e) => onChange(key, e.target.checked)}
+										/>
+									}
+								/>
+								<FormHelperText sx={{ mt: 0 }}>
+									{t(`userConfig.${key}.helper`)}
+								</FormHelperText>
+							</Box>
 						);
 					const helperKey = def.helperLink
 						? `userConfig.${key}.helper`

@@ -1,6 +1,7 @@
 import Enmap from "enmap";
 import { describe, expect, it } from "vitest";
 import {
+	getUserOptionKeys,
 	getUserOptionsBySection,
 	parseUserOption,
 	storeUserOption,
@@ -35,11 +36,22 @@ describe("USER_OPTIONS", () => {
 			"customFormula",
 			"prefixEditComment",
 			"ignoreNotfound",
+			"sendDmWhenGmRoll",
 		]);
 		expect(getUserOptionsBySection("general")).toEqual([
 			"customFormula",
 			"prefixEditComment",
 		]);
+		expect(getUserOptionsBySection("general", true)).toEqual([
+			"customFormula",
+			"prefixEditComment",
+			"sendDmWhenGmRoll",
+		]);
+	});
+
+	it("leaves account-only options out of servers", () => {
+		expect(getUserOptionKeys()).not.toContain("sendDmWhenGmRoll");
+		expect(getUserOptionKeys(true)).toContain("sendDmWhenGmRoll");
 	});
 });
 

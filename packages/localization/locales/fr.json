@@ -746,6 +746,7 @@
 	},
 	"mjRoll": {
 		"description": "Permet de lancer des dés pour d'autres joueurs",
+		"dm": "🎲 {{- gm}} a lancé un jet pour vous sur **{{- server}}** : {{- link}}",
 		"name": "mj",
 		"user": "Joueur sur lequel lancer le dé"
 	},

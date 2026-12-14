@@ -36,6 +36,7 @@ test("la page Personnel s'enregistre avec la barre commune", async ({ page }) =>
 	await page.getByText(fr.dashboard.tabs.user, { exact: true }).first().click();
 	await expect(page.getByText(fr.userConfig.sections.attributes)).toBeVisible();
 	await expect(page.getByText(fr.config.unsaved)).toHaveCount(0);
+	await expect(page.getByLabel(fr.userConfig.sendDmWhenGmRoll.label)).toHaveCount(0);
 
 	await page
 		.getByLabel(fr.userConfig.customFormula.label)
@@ -47,4 +48,5 @@ test("la page Personnel s'enregistre avec la barre commune", async ({ page }) =>
 	await expect(page.getByText(fr.config.unsaved)).toHaveCount(0);
 	expect(patches).toHaveLength(1);
 	expect(patches[0]).toMatchObject({ customFormula: "$*2" });
+	expect(patches[0]).not.toHaveProperty("sendDmWhenGmRoll");
 });

@@ -11,11 +11,12 @@ import type { UserConfigApi } from "../api";
 
 export type OptionValue = string | boolean;
 
-export const GENERAL_KEYS = getUserOptionsBySection("general");
-
-export function generalValues(config?: Partial<UserSettingsData> | null) {
+export function generalValues(
+	config?: Partial<UserSettingsData> | null,
+	account = false
+) {
 	return Object.fromEntries(
-		GENERAL_KEYS.map((key) => {
+		getUserOptionsBySection("general", account).map((key) => {
 			const def = getUserOption(key);
 			return [key, config?.[key] ?? (def.kind === "boolean" ? false : "")];
 		})
@@ -24,10 +25,12 @@ export function generalValues(config?: Partial<UserSettingsData> | null) {
 
 export function useGeneralState(
 	configApi: UserConfigApi,
-	initialConfig?: Partial<UserSettingsData> | null
+	initialConfig?: Partial<UserSettingsData> | null,
+	account = false
 ) {
 	const { t } = useI18n();
-	const [values, setValues] = useState(() => generalValues(initialConfig));
+	const keys = useMemo(() => getUserOptionsBySection("general", account), [account]);
+	const [values, setValues] = useState(() => generalValues(initialConfig, account));
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -54,7 +57,7 @@ export function useGeneralState(
 
 	const onSave = useCallback(async () => {
 		const newErrors: Record<string, string> = {};
-		for (const key of GENERAL_KEYS) {
+		for (const key of keys) {
 			const error = validate(key, values[key]);
 			if (error) newErrors[key] = error;
 		}
@@ -68,7 +71,7 @@ export function useGeneralState(
 			setSaveError(t("userConfig.saveError"));
 			return false;
 		}
-	}, [configApi, values, validate, t]);
+	}, [configApi, keys, values, validate, t]);
 
 	const reset = useCallback((next: Record<string, OptionValue>) => {
 		setValues(next);
@@ -77,8 +80,8 @@ export function useGeneralState(
 	}, []);
 
 	return useMemo(
-		() => ({ values, errors, saveError, setSaveError, onChange, onSave, reset }),
-		[values, errors, saveError, onChange, onSave, reset]
+		() => ({ keys, values, errors, saveError, setSaveError, onChange, onSave, reset }),
+		[keys, values, errors, saveError, onChange, onSave, reset]
 	);
 }
 

@@ -28,7 +28,7 @@ export default function UserConfigForm({ guildId, initialConfig, onDirtyChange }
 		() => (guildId ? guildConfigApi(guildId) : accountConfigApi),
 		[guildId]
 	);
-	const general = useGeneralState(configApi, initialConfig);
+	const general = useGeneralState(configApi, initialConfig, !guildId);
 	const attrs = useAttributesState(
 		configApi,
 		initialConfig?.attributes ?? {},
@@ -47,7 +47,7 @@ export default function UserConfigForm({ guildId, initialConfig, onDirtyChange }
 	const template = useTemplateState(initialConfig?.createLinkTemplate, saveFn);
 
 	const [saved, setSaved] = useState(() => ({
-		general: generalValues(initialConfig),
+		general: generalValues(initialConfig, !guildId),
 		attributes: initialConfig?.attributes ?? {},
 		ignoreNotfound: initialConfig?.ignoreNotfound ?? "",
 		snippets: initialConfig?.snippets ?? {},
