@@ -28,7 +28,7 @@ import {
 import { guildIconUrl, useI18n } from "@shared";
 import { type ChangeEvent, useEffect, useState } from "react";
 import { useAuth } from "../../providers";
-import { DASHBOARD_URL } from "./constants";
+import { LOGIN_URL } from "./constants";
 import { statsFromFields, statsFromJson } from "./utils";
 
 const ACCOUNT = "@account";
@@ -155,7 +155,7 @@ export default function ImportDialog({ open, onClose, onImport }: Props) {
 					<Alert
 						severity="info"
 						action={
-							<Button color="inherit" size="small" href={DASHBOARD_URL}>
+							<Button color="inherit" size="small" href={LOGIN_URL}>
 								{t("playground.import.loginButton")}
 							</Button>
 						}
