@@ -11,6 +11,7 @@ import {
 	Stack,
 	Typography,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { guildIconUrl, useI18n } from "@shared";
 import type { ReactNode } from "react";
 
@@ -69,14 +70,18 @@ function SnippetChips({ snippets }: { snippets: [string, string][] }) {
 					<Chip
 						label={name}
 						size="small"
-						color="primary"
-						sx={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
+						sx={(theme) => ({
+							borderTopRightRadius: 0,
+							borderBottomRightRadius: 0,
+							bgcolor: alpha(theme.palette.primary.main, 0.12),
+							color: "primary.main",
+							fontWeight: 600,
+						})}
 					/>
 					<Chip
 						label={value}
 						size="small"
 						variant="outlined"
-						color="primary"
 						sx={{
 							borderTopLeftRadius: 0,
 							borderBottomLeftRadius: 0,
