@@ -11,13 +11,6 @@ import {
 	trimAll,
 } from "../src/utils";
 
-// Mock moment
-vi.mock("moment", () => ({
-	default: () => ({
-		unix: () => 1700000000,
-	}),
-}));
-
 describe("timestamp", () => {
 	it("should return empty string when time is false", () => {
 		const result = timestamp(false);
@@ -30,7 +23,9 @@ describe("timestamp", () => {
 	});
 
 	it("should return formatted timestamp when time is true", () => {
+		vi.useFakeTimers({ now: 1700000000 * 1000 });
 		const result = timestamp(true);
+		vi.useRealTimers();
 		expect(result).toContain("<t:");
 		expect(result).toContain(":d>");
 		expect(result).toContain(":t>");
