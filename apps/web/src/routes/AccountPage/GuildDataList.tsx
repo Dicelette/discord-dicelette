@@ -27,13 +27,33 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 	);
 }
 
-function Chips({ items }: { items: string[] }) {
+function SnippetList({ snippets }: { snippets: [string, string][] }) {
 	return (
-		<Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-			{items.map((item) => (
-				<Chip key={item} label={item} size="small" variant="outlined" />
+		<Stack spacing={0.5}>
+			{snippets.map(([name, value]) => (
+				<Box
+					key={name}
+					sx={{ display: "flex", gap: 1, alignItems: "baseline", minWidth: 0 }}
+				>
+					<Typography variant="body2" sx={{ fontWeight: 600, flexShrink: 0 }}>
+						{name}
+					</Typography>
+					<Typography
+						variant="body2"
+						component="code"
+						sx={{
+							fontFamily: "monospace",
+							bgcolor: "action.hover",
+							borderRadius: 0.5,
+							px: 0.75,
+							overflowWrap: "anywhere",
+						}}
+					>
+						{value}
+					</Typography>
+				</Box>
 			))}
-		</Box>
+		</Stack>
 	);
 }
 
@@ -73,7 +93,7 @@ function AttributeGrid({ attributes }: { attributes: [string, number | string][]
 function GuildAccordion({ guild }: { guild: GuildData }) {
 	const { t } = useI18n();
 	const attributes = Object.entries(guild.settings?.attributes ?? {});
-	const snippets = Object.keys(guild.settings?.snippets ?? {});
+	const snippets = Object.entries(guild.settings?.snippets ?? {});
 	const karma = guild.criticalCount;
 	const rolls = karma ? karma.success + karma.failure : 0;
 
@@ -139,7 +159,7 @@ function GuildAccordion({ guild }: { guild: GuildData }) {
 					)}
 					{snippets.length > 0 && (
 						<Section title={t("account.data.snippets")}>
-							<Chips items={snippets} />
+							<SnippetList snippets={snippets} />
 						</Section>
 					)}
 					{karma && (
