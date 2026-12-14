@@ -77,3 +77,20 @@ test("importe un fichier JSON", async ({ page }) => {
 	await statsPage(page).click();
 	await expect(page.locator('input[value="Agilite"]')).toBeVisible();
 });
+
+test("réinitialise uniquement les statistiques", async ({ page }) => {
+	await mockAuthNotLoggedIn(page);
+	await page.addInitScript(() => localStorage.setItem("dicelette-locale", "fr"));
+	await page.goto("/playground");
+	await statsPage(page).click();
+	await page.getByRole("textbox", { name: fr.template.name }).fill("Force");
+	await page.getByRole("textbox", { name: fr.userConfig.attrValue }).fill("3");
+	await page.getByRole("textbox", { name: fr.template.name }).press("Enter");
+	await expect(page.locator('input[value="Force"]')).toBeVisible();
+	await page
+		.getByRole("button", { name: fr.playground.config.reset, exact: true })
+		.last()
+		.click();
+	await expect(page.locator('input[value="Force"]')).toBeHidden();
+	await expect(page.getByLabel(fr.playground.expression.label)).toHaveValue("1d20+5>=15");
+});

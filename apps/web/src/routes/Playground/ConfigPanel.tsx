@@ -6,6 +6,7 @@ import {
 	DeleteOutlined,
 	ExpandMore,
 	FileDownload,
+	RestartAlt,
 } from "@mui/icons-material";
 import {
 	Accordion,
@@ -189,15 +190,25 @@ export default function ConfigPanel({
 				<Typography variant="body2" sx={{ color: "text.secondary" }}>
 					{t("playground.statistics.helper")}
 				</Typography>
-				<Button
-					size="small"
-					variant="outlined"
-					startIcon={<FileDownload fontSize="small" />}
-					onClick={onImport}
-					sx={{ alignSelf: "flex-start" }}
-				>
-					{t("playground.import.button")}
-				</Button>
+				<Stack direction="row" spacing={1}>
+					<Button
+						size="small"
+						variant="outlined"
+						startIcon={<FileDownload fontSize="small" />}
+						onClick={onImport}
+					>
+						{t("playground.import.button")}
+					</Button>
+					<Button
+						size="small"
+						color="inherit"
+						startIcon={<RestartAlt fontSize="small" />}
+						disabled={!Object.keys(statistics).length}
+						onClick={() => setOptions((o) => ({ ...o, statistics: {} }))}
+					>
+						{t("playground.config.reset")}
+					</Button>
+				</Stack>
 				{Object.entries(statistics).map(([name, value]) => (
 					<AttributeRow
 						key={name}
