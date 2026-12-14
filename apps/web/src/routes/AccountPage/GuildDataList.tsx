@@ -70,6 +70,7 @@ function SnippetChips({ snippets }: { snippets: [string, string][] }) {
 					<Chip
 						label={name}
 						size="small"
+						variant="outlined"
 						sx={(theme) => ({
 							borderTopRightRadius: 0,
 							borderBottomRightRadius: 0,
@@ -86,7 +87,7 @@ function SnippetChips({ snippets }: { snippets: [string, string][] }) {
 							borderTopLeftRadius: 0,
 							borderBottomLeftRadius: 0,
 							borderLeft: 0,
-							fontFamily: "monospace",
+							fontFamily: "var(--code-font-family)",
 							minWidth: 0,
 						}}
 					/>
