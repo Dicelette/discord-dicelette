@@ -305,6 +305,28 @@ describe("opposition in the advanced mode", () => {
 	});
 });
 
+describe("opposition per shared segment", () => {
+	it("tests each segment against its own opposition", () => {
+		const res = rollUntil(
+			"1d100<=80;&+5<=90",
+			(r) => (r.segments?.[0]?.total ?? 99) <= 40
+		);
+		const lines = new ResultAsText(
+			res,
+			{ lang: Djs.Locale.French },
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			[undefined, { sign: "<=", value: 20 }]
+		).output.split("\n");
+		expect(lines[1]).not.toContain("opposition");
+		expect(lines[2]).toMatch(
+			/^ ◈ \*\*Échec\*\* — .* ⩾ 20` \(__opposition__\) +& `⩽ 90` \(__base__\)$/
+		);
+	});
+});
+
 describe("advanced template values", () => {
 	it("keeps placeholders written in a label", () => {
 		const text = render("1d20>=10", {
