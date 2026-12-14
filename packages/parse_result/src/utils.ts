@@ -15,7 +15,7 @@ import {
 	replaceUnknown,
 } from "@dicelette/core";
 import type { Translation } from "@dicelette/types";
-import { DICE_COMPILED_PATTERNS, logger } from "@dicelette/utils";
+import { DICE_COMPILED_PATTERNS, logger, maskBracketComments } from "@dicelette/utils";
 import { evaluate } from "mathjs";
 import moment from "moment";
 import { parseOpposition } from "./custom_critical";
@@ -194,29 +194,45 @@ export function filterStatsInDamage(
 	return Object.keys(damages).filter((key) => !damages[key].standardize().match(regex));
 }
 
-/** Finds a dice's opposition comparator (`1d20>15>20` → `>20`) and the dice without it. Critical/`{{...}}` blocks
- * are masked (not removed) so a comparator inside an unresolved block isn't mistaken for one, and offsets stay intact. */
+const OPPOSITIONS = new RegExp(DICE_COMPILED_PATTERNS.OPPOSITION.source, "g");
+
+/** Finds the opposition comparator of each `;` segment (`1d20>15>20` → `>20`) and the dice without them.
+ * Critical/`{{...}}` blocks are masked (not removed) so a comparator inside an unresolved block isn't mistaken
+ * for one, and offsets stay intact. */
 export function extractOpposition(
 	dice: string
-): { dice: string; first: string; second: string } | undefined {
+):
+	| { dice: string; segments: ({ first: string; second: string } | undefined)[] }
+	| undefined {
 	const mask = (block: string) => "0".repeat(block.length);
 	const masked = dice
 		.replace(REMOVER_PATTERN.CRITICAL_BLOCK, mask)
 		.replace(FORMULA_BLOCK, mask);
-	const match = DICE_COMPILED_PATTERNS.OPPOSITION.exec(masked);
-	if (!match?.groups) return undefined;
-	const { first, second } = match.groups;
-	const start = match.index + match[0].length - second.length;
-	const beforeSign = [masked.slice(0, match.index), masked.slice(0, start)];
+	const separators = maskBracketComments(masked);
 	const isComparePoint = (text: string) =>
 		COMPARE_POINT_MODIFIER.test(text) || EXPLODE_COMPARE_POINT.test(text);
-	if (beforeSign.some(isComparePoint)) return undefined;
-	if (isPoolChain(first, second)) return undefined;
-	return {
-		dice: `${dice.slice(0, start)}${dice.slice(start + second.length)}`.trim(),
-		first: dice.slice(match.index, match.index + first.length),
-		second: dice.slice(start, start + second.length),
-	};
+	const found = [...masked.matchAll(OPPOSITIONS)].flatMap((match) => {
+		const { first, second } = match.groups!;
+		const start = match.index + match[0].length - second.length;
+		const beforeSign = [masked.slice(0, match.index), masked.slice(0, start)];
+		if (beforeSign.some(isComparePoint) || isPoolChain(first, second)) return [];
+		const segment = separators.slice(0, match.index).split(";").length - 1;
+		return [
+			{ index: match.index, start, first: first.length, second: second.length, segment },
+		];
+	});
+	if (!found.length) return undefined;
+	const segments: ({ first: string; second: string } | undefined)[] = [];
+	for (const { index, start, first, second, segment } of found)
+		segments[segment] ??= {
+			first: dice.slice(index, index + first),
+			second: dice.slice(start, start + second),
+		};
+	const cleaned = found.reduceRight(
+		(text, { start, second }) => text.slice(0, start) + text.slice(start + second),
+		dice
+	);
+	return { dice: cleaned.trim(), segments: Array.from(segments) };
 }
 
 /** Library compare points chained in a pool, not an opposition: a dice term after the first point
@@ -225,15 +241,18 @@ function isPoolChain(first: string, second: string) {
 	return first.search(DICE_NOTATION) >= 0 || /[:#]/.test(second);
 }
 
+/** Oppositions per `;` segment (`undefined` where a segment has none). */
 export function parseComparator(
 	dice: string,
 	userStatistique?: Record<string, number>,
 	userStatStr?: string,
 	sort?: SortOrder
 ) {
-	const found = extractOpposition(dice);
-	if (!found) return undefined;
-	return parseOpposition(found.second, found.first, userStatistique, userStatStr, sort);
+	return extractOpposition(dice)?.segments.map(
+		(found) =>
+			found &&
+			parseOpposition(found.second, found.first, userStatistique, userStatStr, sort)
+	);
 }
 
 /** Early-return check for messages that are obviously not dice: empty, "_ _", a link, or starting with a character that can't lead a valid dice. */

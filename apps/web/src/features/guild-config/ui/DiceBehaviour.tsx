@@ -1,7 +1,7 @@
 import { validateCustomFormula } from "@dicelette/core";
 import type { ApiGuildData } from "@dicelette/types";
 import { FormControlLabel, Switch, TextField } from "@mui/material";
-import { NumberField, TransWithLink, useI18n } from "@shared";
+import { NumberField, SortOrderSelect, TransWithLink, useI18n } from "@shared";
 import { memo } from "react";
 import { type Control, Controller } from "react-hook-form";
 
@@ -53,6 +53,27 @@ function DiceBehaviour({ control }: Props) {
 				)}
 			/>
 			<Controller
+				name="pity"
+				control={control}
+				render={({ field }) => (
+					<NumberField
+						label={t("config.fields.pity")}
+						size="small"
+						value={field.value ?? null}
+						min={0}
+						onValueChange={(e) => field.onChange(e ?? undefined)}
+						helperText={t("config.fields.pityHelperText")}
+					/>
+				)}
+			/>
+			<Controller
+				name="sortOrder"
+				control={control}
+				render={({ field: sort }) => (
+					<SortOrderSelect value={sort.value} onChange={sort.onChange} />
+				)}
+			/>
+			<Controller
 				name="disableCompare"
 				control={control}
 				render={({ field }) => (
@@ -64,20 +85,6 @@ function DiceBehaviour({ control }: Props) {
 							/>
 						}
 						label={t("config.fields.disableCompare")}
-					/>
-				)}
-			/>
-			<Controller
-				name="pity"
-				control={control}
-				render={({ field }) => (
-					<NumberField
-						label={t("config.fields.pity")}
-						size="small"
-						value={field.value ?? null}
-						min={0}
-						onValueChange={(e) => field.onChange(e ?? undefined)}
-						helperText={t("config.fields.pityHelperText")}
 					/>
 				)}
 			/>

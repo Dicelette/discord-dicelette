@@ -88,9 +88,9 @@ export const DICE_COMPILED_PATTERNS = {
 	DICE_EXPRESSION: /\{exp( ?\|\| ?(?<default>\d+))?\}/gi,
 	/** Matches dice notation (e.g. `1d6`, `d20`, `2d10`) within a larger expression. Used for search-and-replace inside `{{...}}` formula blocks. */
 	DOUBLE_TARGET: /^\{2}(?<dice>.*?)\{{2}(?<comments>(?:^|\s)# ?(.*))?$/,
-	/** Two comparators on the SAME dice (e.g. `1d20>15>20`); also works in shared dice. */
+	/** Two comparators glued on the SAME dice (`1d20>15>20`); text after a space is a comment. */
 	OPPOSITION:
-		/(?<first>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))\s*(?<second>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))/,
+		/(?<first>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))(?<second>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))/,
 	/** `(stat1|stat2|…)` compiled once per alphabet. Used by `filterStatsInDamage`. */
 	STATS_REGEX_CACHE: new Map<string, RegExp>(),
 	/** `\((stat1|stat2|…)\)` for `replaceStatInDiceName` — same hot path, same keys. */

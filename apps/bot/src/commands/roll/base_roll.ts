@@ -19,12 +19,8 @@ import * as Djs from "discord.js";
 
 import { getCritical, rollWithInteraction } from "utils";
 import "@dicelette/discord_ext";
-import {
-	type ComparedValue,
-	type CustomCritical,
-	REMOVER_PATTERN,
-} from "@dicelette/core";
-import type { RollOptions, Translation } from "@dicelette/types";
+import { type CustomCritical, REMOVER_PATTERN } from "@dicelette/core";
+import type { Opposition, RollOptions, Translation } from "@dicelette/types";
 import {
 	accountUserData,
 	getCharFromText,
@@ -135,7 +131,7 @@ export async function baseRoll(
 		? getGuildContext(client, interaction.guild.id)
 		: undefined;
 
-	let opposition: ComparedValue | undefined;
+	let opposition: Opposition | undefined;
 	const evaluated = DICE_COMPILED_PATTERNS.TARGET_VALUE.exec(dice);
 	const disableMatch = ctx?.disableCompare;
 	const sortOrder = getSortOrder(client, interaction.guild?.id, user.id);

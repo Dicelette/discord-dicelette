@@ -1,8 +1,7 @@
 import type { CriticalValues } from "../../interfaces";
 
 type CriticalErrorKey =
-	| "template.errors.critical.sameValues"
-	| "template.errors.critical.negative";
+	"template.errors.critical.sameValues" | "template.errors.critical.negative";
 
 export function criticalErrorMessage(
 	values: CriticalValues,

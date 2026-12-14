@@ -26,6 +26,9 @@ export interface DiceData {
 	diceValue: RegExpMatchArray | null;
 }
 
+/** The main roll's opposition, or one per `;` segment of a shared roll. */
+export type Opposition = ComparedValue | (ComparedValue | undefined)[];
+
 export type RollOptions = {
 	critical?: { failure?: number | undefined; success?: number | undefined };
 	user?: Djs.User;
@@ -34,7 +37,7 @@ export type RollOptions = {
 	hideResult?: false | true | null;
 	customCritical?: Record<string, CustomCritical> | undefined;
 	criticalOverrides?: Record<string, CustomCritical> | undefined;
-	opposition?: ComparedValue;
+	opposition?: Opposition;
 	silent?: boolean;
 	/** Stats names per segment for shared rolls (e.g., ['Dext', 'Force'] for `1d100+$dext;&+$force`) */
 	statsPerSegment?: string[];

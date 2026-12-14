@@ -209,10 +209,7 @@ async function resolveCharacterDetailMeta(
 }
 
 export type ShareRouteKind =
-	| "karma-leaderboard"
-	| "karma-profile"
-	| "characters"
-	| "character";
+	"karma-leaderboard" | "karma-profile" | "characters" | "character";
 
 async function resolveMeta(
 	kind: ShareRouteKind,

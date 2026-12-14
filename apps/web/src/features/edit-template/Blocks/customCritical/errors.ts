@@ -2,8 +2,7 @@ import type { DataForm } from "../../interfaces";
 
 type TextualCriticalField = "selection" | "name" | "formula" | "text";
 type CustomCriticalErrorKey =
-	| "template.errors.shared.duplicateName"
-	| "template.errors.customCritical.emptyText";
+	"template.errors.shared.duplicateName" | "template.errors.customCritical.emptyText";
 
 export function customCriticalErrorMessage({
 	index,

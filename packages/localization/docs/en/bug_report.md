@@ -1,10 +1,12 @@
 Please file your bug report [here](<{{- link}}>).
 
 ### Before Reporting:
+
 1. **Check Existing Reports**: Ensure there isn't already a report for your bug.
 2. **Read the Documentation**: Visit the [documentation](<https://www.dicelette.app/en/>) to find answers to common questions.
 
 ### What to Include in Your Report:
+
 - **Command Used**: Specify the command and arguments that caused the issue.
 - **Observed Behavior**: Describe what happened when the bug occurred.
 - **Screenshots**: Attach images related to the bug, such as error messages or affected character sheets.
