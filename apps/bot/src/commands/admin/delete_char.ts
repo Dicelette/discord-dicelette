@@ -155,7 +155,7 @@ export const deleteChar = {
 			messageId: userData.messageId[0],
 		};
 		const userChannel: DiscordChannel | undefined = Array.isArray(userData.messageId)
-			? await searchUserChannel(client.settings, interaction, ul, sheetLocation.channelId)
+			? await searchUserChannel(interaction, sheetLocation.channelId)
 			: undefined;
 		const msg = `${mention}${charName ? ` *(${charName.capitalize()})*` : ""}`;
 		const deleteMsg = ul("deleteChar.allOne", {
@@ -209,14 +209,9 @@ export const deleteChar = {
 	},
 };
 
-async function deleteMessages(
-	ids: UserMessageId[],
-	client: EClient,
-	interaction: Djs.CommandInteraction,
-	ul: Translation
-) {
+async function deleteMessages(ids: UserMessageId[], interaction: Djs.CommandInteraction) {
 	for (const id of ids) {
-		const userThread = await searchUserChannel(client.settings, interaction, ul, id[1]);
+		const userThread = await searchUserChannel(interaction, id[1]);
 		if (!userThread) continue;
 		try {
 			const message = await userThread.messages.fetch(id[1]);
@@ -244,7 +239,7 @@ async function deleteAllUserData(
 		(data) => data.messageId
 	);
 
-	await deleteMessages(idToDelete, client, interaction, ul);
+	await deleteMessages(idToDelete, interaction);
 
 	client.settings.delete(
 		interaction.guild!.id,

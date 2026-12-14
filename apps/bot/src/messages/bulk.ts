@@ -127,7 +127,7 @@ export async function bulkDeleteCharacters(
 			time: 60_000,
 		});
 		if (confirm.customId === "delete_all_confirm") {
-			await deleteMessageChar(client, interaction, ul);
+			await deleteMessageChar(client, interaction);
 			guildData.delete(interaction.guild!.id, "user");
 			client.deleteCharacter(interaction.guild!.id);
 			await rep.edit({
@@ -142,18 +142,14 @@ export async function bulkDeleteCharacters(
 	return;
 }
 
-async function deleteMessageChar(
-	client: EClient,
-	interaction: Djs.CommandInteraction,
-	ul: Translation
-) {
+async function deleteMessageChar(client: EClient, interaction: Djs.CommandInteraction) {
 	const guildData = client.settings;
 	const users = guildData.get(interaction.guild!.id, "user");
 	const jobs = Object.values(users ?? {}).flat();
 	await mapConcurrent(jobs, 3, async (character) => {
 		const [messageId, channelId] = character.messageId;
 		try {
-			const thread = await searchUserChannel(guildData, interaction, ul, channelId);
+			const thread = await searchUserChannel(interaction, channelId);
 			if (!thread) return;
 			await thread.messages.delete(messageId);
 		} catch (err) {

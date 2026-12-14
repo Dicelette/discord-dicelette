@@ -116,7 +116,6 @@ export const editAvatar = {
 		const { thread, sheetLocation } = await findLocation(
 			userData,
 			interaction,
-			client,
 			ul,
 			charData,
 			user

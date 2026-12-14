@@ -286,14 +286,7 @@ export async function getUserFrom(
 	// Get channel/thread and access check following the context
 	let targetMessage: Djs.Message | undefined;
 	if (context.type === "interaction") {
-		const thread = await searchUserChannel(
-			guildData,
-			context.interaction,
-			ul,
-			userMessageId.channelId,
-			undefined,
-			skipNotFound
-		);
+		const thread = await searchUserChannel(context.interaction, userMessageId.channelId);
 		if (!thread) {
 			if (skipNotFound) return;
 			throw new BotError(ul("error.channel.thread"), botErrorOptions);

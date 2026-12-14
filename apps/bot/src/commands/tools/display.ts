@@ -93,7 +93,6 @@ export const displayUser = {
 		const { thread, sheetLocation } = await findLocation(
 			userData,
 			interaction,
-			client,
 			ul,
 			charData,
 			user

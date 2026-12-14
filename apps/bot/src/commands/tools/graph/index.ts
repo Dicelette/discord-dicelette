@@ -229,12 +229,7 @@ async function graphStats(client: EClient, interaction: Djs.ChatInputCommandInte
 			channelId: userData.messageId[1],
 			messageId: userData.messageId[0],
 		};
-		const thread = await searchUserChannel(
-			client.settings,
-			interaction,
-			ul,
-			sheetLocation?.channelId
-		);
+		const thread = await searchUserChannel(interaction, sheetLocation.channelId);
 		if (!thread)
 			return await interaction.botReply({
 				embeds: [embedError(ul("error.channel.thread"), ul)],

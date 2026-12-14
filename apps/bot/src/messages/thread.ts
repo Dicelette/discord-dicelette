@@ -1,4 +1,3 @@
-import type { EClient } from "@dicelette/client";
 import { fetchChannel, fetchMember, haveAccess } from "@dicelette/helpers";
 import type {
 	CharacterData,
@@ -183,7 +182,7 @@ export async function repostInThread(
 		files,
 	};
 	let isForumThread = false;
-	let thread = await searchUserChannel(guildData, interaction, ul, threadId, true);
+	let thread = await searchUserChannel(interaction, threadId);
 	let msg: Djs.Message | undefined;
 	if (!thread) {
 		const channel = await fetchChannel(interaction.guild!, threadId);
@@ -237,7 +236,6 @@ export async function repostInThread(
 export async function findLocation(
 	userData: CharacterData,
 	interaction: Djs.CommandInteraction,
-	client: EClient,
 	ul: Translation,
 	charData: CharDataWithName,
 	user?: Djs.User | null
@@ -253,12 +251,7 @@ export async function findLocation(
 		channelId: userData.messageId[1],
 		messageId: userData.messageId[0],
 	};
-	const thread = await searchUserChannel(
-		client.settings,
-		interaction,
-		ul,
-		sheetLocation?.channelId
-	);
+	const thread = await searchUserChannel(interaction, sheetLocation.channelId);
 	if (!thread) {
 		await interaction.botReply({
 			embeds: [embedError(ul("error.channel.thread"), ul)],
