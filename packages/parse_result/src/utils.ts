@@ -194,8 +194,11 @@ export function filterStatsInDamage(
 	return Object.keys(damages).filter((key) => !damages[key].standardize().match(regex));
 }
 
-/** Finds a dice's opposition comparator (`1d20>15>20` → `>20`) and the dice without it. Critical/`{{...}}` blocks
- * are masked (not removed) so a comparator inside an unresolved block isn't mistaken for one, and offsets stay intact. */
+const OPPOSITIONS = new RegExp(DICE_COMPILED_PATTERNS.OPPOSITION.source, "g");
+
+/** Finds a dice's opposition comparator (`1d20>15>20` → `>20`) and the dice without it; in a shared roll, the
+ * oppositions of every segment are removed and the first one is returned. Critical/`{{...}}` blocks are masked
+ * (not removed) so a comparator inside an unresolved block isn't mistaken for one, and offsets stay intact. */
 export function extractOpposition(
 	dice: string
 ): { dice: string; first: string; second: string } | undefined {
@@ -203,19 +206,25 @@ export function extractOpposition(
 	const masked = dice
 		.replace(REMOVER_PATTERN.CRITICAL_BLOCK, mask)
 		.replace(FORMULA_BLOCK, mask);
-	const match = DICE_COMPILED_PATTERNS.OPPOSITION.exec(masked);
-	if (!match?.groups) return undefined;
-	const { first, second } = match.groups;
-	const start = match.index + match[0].length - second.length;
-	const beforeSign = [masked.slice(0, match.index), masked.slice(0, start)];
 	const isComparePoint = (text: string) =>
 		COMPARE_POINT_MODIFIER.test(text) || EXPLODE_COMPARE_POINT.test(text);
-	if (beforeSign.some(isComparePoint)) return undefined;
-	if (isPoolChain(first, second)) return undefined;
+	const found = [...masked.matchAll(OPPOSITIONS)].flatMap((match) => {
+		const { first, second } = match.groups!;
+		const start = match.index + match[0].length - second.length;
+		const beforeSign = [masked.slice(0, match.index), masked.slice(0, start)];
+		if (beforeSign.some(isComparePoint) || isPoolChain(first, second)) return [];
+		return [{ index: match.index, start, first: first.length, second: second.length }];
+	});
+	if (!found.length) return undefined;
+	const cleaned = found.reduceRight(
+		(text, { start, second }) => text.slice(0, start) + text.slice(start + second),
+		dice
+	);
+	const [{ index, start, first, second }] = found;
 	return {
-		dice: `${dice.slice(0, start)}${dice.slice(start + second.length)}`.trim(),
-		first: dice.slice(match.index, match.index + first.length),
-		second: dice.slice(start, start + second.length),
+		dice: cleaned.trim(),
+		first: dice.slice(index, index + first),
+		second: dice.slice(start, start + second),
 	};
 }
 
