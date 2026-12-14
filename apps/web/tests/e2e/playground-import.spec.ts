@@ -1,0 +1,79 @@
+import type { ApiImportSources } from "@dicelette/api";
+import { expect, type Page, test } from "@playwright/test";
+import {
+	languages,
+	MOCK_CHARACTER,
+	MOCK_GUILD,
+	mockAuthMe,
+	mockAuthNotLoggedIn,
+} from "./fixtures/api-mocks";
+
+const { fr } = languages;
+
+const SOURCES: ApiImportSources = {
+	attributes: { Chance: 3 },
+	guilds: [
+		{
+			id: MOCK_GUILD.id,
+			name: MOCK_GUILD.name,
+			icon: null,
+			attributes: { Bonus: "2" },
+			characters: 1,
+		},
+	],
+};
+
+async function openImport(page: Page) {
+	await page.addInitScript(() => localStorage.setItem("dicelette-locale", "fr"));
+	await page.goto("/playground");
+	await page.getByRole("button", { name: fr.playground.import.button }).click();
+	await expect(page.getByRole("dialog")).toBeVisible();
+}
+
+const statsPage = (page: Page) =>
+	page.getByRole("button", { name: new RegExp(fr.playground.sections.statistics) });
+
+test("importe les statistiques d'un personnage du serveur", async ({ page }) => {
+	await mockAuthMe(page);
+	await page.route("**/api/account/import-sources", (route) =>
+		route.fulfill({ json: SOURCES })
+	);
+	await page.route(`**/api/guilds/${MOCK_GUILD.id}/characters`, (route) =>
+		route.fulfill({
+			json: [
+				{
+					...MOCK_CHARACTER,
+					stats: [
+						{ name: "Force", value: "`18`" },
+						{ name: "Total", value: "`Force+2` = 20" },
+					],
+				},
+			],
+		})
+	);
+	await openImport(page);
+
+	await page.getByLabel(fr.playground.import.server).click();
+	await page.getByRole("option", { name: MOCK_GUILD.name }).click();
+	await page.getByRole("button", { name: /Aragorn/ }).click();
+	await expect(page.getByRole("dialog")).toBeHidden();
+
+	await statsPage(page).click();
+	await expect(page.locator('input[value="Force"]')).toBeVisible();
+	await expect(page.locator('input[value="20"]')).toBeVisible();
+});
+
+test("importe un fichier JSON", async ({ page }) => {
+	await mockAuthNotLoggedIn(page);
+	await openImport(page);
+	await expect(page.getByText(fr.playground.import.login)).toBeVisible();
+
+	await page.locator('input[type="file"]').setInputFiles({
+		name: "stats.json",
+		mimeType: "application/json",
+		buffer: Buffer.from(JSON.stringify({ charName: "Lia", stats: { Agilite: 4 } })),
+	});
+	await expect(page.getByRole("dialog")).toBeHidden();
+	await statsPage(page).click();
+	await expect(page.locator('input[value="Agilite"]')).toBeVisible();
+});

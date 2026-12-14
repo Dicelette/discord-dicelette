@@ -421,7 +421,26 @@
 			"markdown": "Markdown",
 			"preview": "Aperçu"
 		},
-		"title": "Bac à sable"
+		"title": "Bac à sable",
+		"import": {
+			"button": "Importer",
+			"title": "Importer des statistiques",
+			"server": "Serveur",
+			"account": "Mon compte",
+			"source": "Données",
+			"attributes": "Attributs ({count})",
+			"characterStats": "{count} statistiques",
+			"noStats": "Aucune statistique",
+			"noData": "Aucun serveur ne contient d'attributs ou de personnages à importer.",
+			"login": "Connectez-vous au dashboard pour importer depuis un serveur.",
+			"loginButton": "Se connecter",
+			"json": "Importer un JSON",
+			"jsonHelper": "Un objet nom → valeur, ou un objet avec une clé stats, statistics ou attributes.",
+			"jsonInvalid": "Aucune statistique trouvée dans ce fichier.",
+			"replace": "Remplacer les statistiques actuelles",
+			"loadError": "Impossible de charger les données.",
+			"done": "{count} statistiques importées."
+		}
 	},
 	"servers": {
 		"addBotDesc": "Vous êtes administrateur sur ces serveurs — Dicelette peut y être ajouté.",

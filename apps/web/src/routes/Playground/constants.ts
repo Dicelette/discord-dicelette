@@ -7,6 +7,10 @@ export const FAKE_SAVE_CHANNEL = "2".repeat(18);
 export const FAKE_GUILD = "1".repeat(18);
 export const FAKE_MESSAGEID = "3".repeat(18);
 
+export const DASHBOARD_URL = import.meta.env.DEV
+	? "/"
+	: "https://dashboard.dicelette.app";
+
 export const DEFAULT_OPTIONS: PlaygroundOptions = {
 	expression: "1d20+5>=15",
 	pseudo: "",

@@ -11,7 +11,7 @@ import {
 	rollCustomCriticalsFromDice,
 	type Server,
 } from "@dicelette/parse_result";
-import { RestartAlt, Tune } from "@mui/icons-material";
+import { FileDownload, RestartAlt, Tune } from "@mui/icons-material";
 import {
 	Box,
 	Button,
@@ -41,6 +41,7 @@ import {
 	HISTORY_LIMIT,
 } from "./constants";
 import DashboardButton from "./DashboardButton.tsx";
+import ImportDialog, { type ImportedStats } from "./ImportDialog";
 import NotationBar from "./NotationBar";
 import ResultPanel from "./ResultPanel";
 import RollHistory from "./RollHistory";
@@ -80,6 +81,7 @@ export default function Playground() {
 	const [pendingStat, setPendingStat] = useState<PendingStat>({ name: "", value: "" });
 	const desktop = useMediaQuery(useTheme().breakpoints.up("md"));
 	const [mobileOpen, setMobileOpen] = useState(false);
+	const [importOpen, setImportOpen] = useState(false);
 
 	// Roll inputs are snapshotted only on "Roll", so editing options re-formats without re-rolling.
 	const [rollInput, setRollInput] = useState(() => ({
@@ -282,12 +284,19 @@ export default function Playground() {
 			open: o.open,
 			panelOpen: o.panelOpen,
 		}));
+	const importStats = ({ stats, charName }: ImportedStats, replace: boolean) =>
+		setOptions((o) => ({
+			...o,
+			statistics: replace ? stats : { ...o.statistics, ...stats },
+			charName: charName ?? o.charName,
+		}));
 	const configPanel = (
 		<ConfigPanel
 			options={options}
 			setOptions={setOptions}
 			pendingStat={pendingStat}
 			setPendingStat={setPendingStat}
+			onImport={() => setImportOpen(true)}
 		/>
 	);
 
@@ -350,6 +359,14 @@ export default function Playground() {
 									{t("playground.config.reset")}
 								</Button>
 							)}
+							<Button
+								size="small"
+								color="inherit"
+								startIcon={<FileDownload fontSize="small" />}
+								onClick={() => setImportOpen(true)}
+							>
+								{t("playground.import.button")}
+							</Button>
 						</Box>
 					)}
 					<Box
@@ -407,6 +424,11 @@ export default function Playground() {
 					{t("playground.config.title")}
 				</Fab>
 			)}
+			<ImportDialog
+				open={importOpen}
+				onClose={() => setImportOpen(false)}
+				onImport={importStats}
+			/>
 			{!desktop && (
 				<SidePanel
 					open={mobileOpen}

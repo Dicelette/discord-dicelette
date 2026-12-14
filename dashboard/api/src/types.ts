@@ -2,6 +2,7 @@ import type { SortOrder, StatisticalTemplate } from "@dicelette/core";
 import type {
 	AccountSettings,
 	ApiGuildData,
+	ApiImportSources,
 	ApiKarmaEntry,
 	ApiKarmaLeaderboard,
 	ApiKarmaOverview,
@@ -11,7 +12,13 @@ import type {
 } from "@dicelette/types";
 import type { ApiChannel, ApiRole } from "./channel-types";
 
-export type { ApiKarmaEntry, ApiKarmaLeaderboard, ApiKarmaOverview, ApiKarmaPublicEntry };
+export type {
+	ApiImportSources,
+	ApiKarmaEntry,
+	ApiKarmaLeaderboard,
+	ApiKarmaOverview,
+	ApiKarmaPublicEntry,
+};
 
 export interface DiscordUser {
 	id: string;

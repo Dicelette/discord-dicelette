@@ -421,7 +421,26 @@
 			"markdown": "Markdown",
 			"preview": "Preview"
 		},
-		"title": "Playground"
+		"title": "Playground",
+		"import": {
+			"button": "Import",
+			"title": "Import statistics",
+			"server": "Server",
+			"account": "My account",
+			"source": "Data",
+			"attributes": "Attributes ({count})",
+			"characterStats": "{count} statistics",
+			"noStats": "No statistics",
+			"noData": "No server has attributes or characters to import.",
+			"login": "Log in to the dashboard to import from a server.",
+			"loginButton": "Log in",
+			"json": "Import a JSON",
+			"jsonHelper": "A name → value object, or an object with a stats, statistics or attributes key.",
+			"jsonInvalid": "No statistics found in this file.",
+			"replace": "Replace the current statistics",
+			"loadError": "Unable to load the data.",
+			"done": "{count} statistics imported."
+		}
 	},
 	"servers": {
 		"addBotDesc": "You are an administrator on these servers — Dicelette can be added.",

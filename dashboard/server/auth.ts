@@ -31,6 +31,8 @@ export const AUTH_COOKIE = "auth_token";
 
 const OAUTH_STATE_COOKIE = "oauth_state";
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+// Shares the session with the playground subdomain (e.g. `.dicelette.app`).
+const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
 
 function setAuthCookie(
 	res: Response,
@@ -44,6 +46,7 @@ function setAuthCookie(
 		sameSite: "lax",
 		secure,
 		maxAge: COOKIE_MAX_AGE,
+		domain: COOKIE_DOMAIN,
 	});
 }
 
@@ -157,7 +160,7 @@ export function createAuthRouter(
 
 	router.post("/logout", (req: Request, res: Response) => {
 		if (req.auth?.userId) userGuildCache.delete(req.auth.userId);
-		res.clearCookie(AUTH_COOKIE);
+		res.clearCookie(AUTH_COOKIE, { domain: COOKIE_DOMAIN });
 		res.json({ ok: true });
 	});
 
