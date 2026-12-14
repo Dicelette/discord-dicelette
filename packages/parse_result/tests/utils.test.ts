@@ -328,6 +328,13 @@ describe("extractOpposition", () => {
 		});
 	});
 
+	it("removes the opposition of every shared segment", () => {
+		expect(extractOpposition("1d100<=80<=15;&+5<=25>=26")).toMatchObject({
+			dice: "1d100<=80;&+5<=25",
+			second: "<=15",
+		});
+	});
+
 	it("leaves the library compare points alone", () => {
 		for (const dice of [
 			"4d6>4f<3",
