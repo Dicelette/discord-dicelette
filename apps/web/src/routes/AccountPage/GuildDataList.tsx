@@ -37,6 +37,39 @@ function Chips({ items }: { items: string[] }) {
 	);
 }
 
+function AttributeGrid({ attributes }: { attributes: [string, number | string][] }) {
+	return (
+		<Box
+			sx={{
+				display: "grid",
+				gridTemplateColumns: "repeat(auto-fill, minmax(8rem, 1fr))",
+				gap: 1,
+			}}
+		>
+			{attributes.map(([name, value]) => (
+				<Box
+					key={name}
+					sx={{
+						border: 1,
+						borderColor: "divider",
+						borderRadius: 1,
+						px: 1.5,
+						py: 1,
+						minWidth: 0,
+					}}
+				>
+					<Typography variant="caption" color="text.secondary" noWrap component="p">
+						{name}
+					</Typography>
+					<Typography variant="h6" component="p" sx={{ lineHeight: 1.2 }}>
+						{value}
+					</Typography>
+				</Box>
+			))}
+		</Box>
+	);
+}
+
 function GuildAccordion({ guild }: { guild: GuildData }) {
 	const { t } = useI18n();
 	const attributes = Object.entries(guild.settings?.attributes ?? {});
@@ -45,7 +78,11 @@ function GuildAccordion({ guild }: { guild: GuildData }) {
 	const rolls = karma ? karma.success + karma.failure : 0;
 
 	return (
-		<Accordion disableGutters variant="outlined">
+		<Accordion
+			disableGutters
+			variant="outlined"
+			sx={{ borderRadius: 1, "&::before": { display: "none" } }}
+		>
 			<AccordionSummary expandIcon={<ExpandMore />}>
 				<Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
 					<Avatar
@@ -97,7 +134,7 @@ function GuildAccordion({ guild }: { guild: GuildData }) {
 					)}
 					{attributes.length > 0 && (
 						<Section title={t("account.data.attributes")}>
-							<Chips items={attributes.map(([name, value]) => `${name} = ${value}`)} />
+							<AttributeGrid attributes={attributes} />
 						</Section>
 					)}
 					{snippets.length > 0 && (
@@ -149,9 +186,11 @@ export default function GuildDataList({ guilds }: { guilds: GuildData[] }) {
 							{t("account.data.servers.leftHint")}
 						</Typography>
 					)}
-					{group.items.map((guild) => (
-						<GuildAccordion key={guild.id} guild={guild} />
-					))}
+					<Stack spacing={1.5}>
+						{group.items.map((guild) => (
+							<GuildAccordion key={guild.id} guild={guild} />
+						))}
+					</Stack>
 				</Box>
 			))}
 		</Stack>

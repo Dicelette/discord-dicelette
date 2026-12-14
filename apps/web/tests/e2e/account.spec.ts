@@ -116,7 +116,7 @@ test("les données du compte sont listées par serveur, serveurs quittés à par
 	await expect(page.getByText("Lia")).toBeVisible();
 	await expect(page.getByText(fr.account.data.private)).toBeVisible();
 	await page.getByText("Taverne").click();
-	await expect(page.getByText("force = 3")).toBeVisible();
+	await expect(page.getByText("force", { exact: true })).toBeVisible();
 });
 
 test("les données du compte se suppriment après confirmation", async ({ page }) => {
