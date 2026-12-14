@@ -7,11 +7,11 @@ import {
 	gmCommonOptions,
 } from "@dicelette/helpers";
 import { t } from "@dicelette/localization";
-import type { UserMessageId } from "@dicelette/types";
+import type { Translation, UserMessageId } from "@dicelette/types";
 import { filterChoices } from "@dicelette/utils";
 import { getMacro, getStatistics } from "database";
 import * as Djs from "discord.js";
-import { replyEphemeralError } from "messages";
+import { notifyRolledUser, replyEphemeralError } from "messages";
 import { rollMacro, rollStatistique } from "utils";
 import { autoFocuseSign, autofocusTransform, calculate } from "../tools";
 import "@dicelette/discord_ext";
@@ -134,71 +134,85 @@ export const mjRoll = {
 
 		const user = options.getUser(t("display.userLowercase"), false) ?? undefined;
 		const hide = options.getBoolean(t("common.hidden"));
-		const subcommand = options.getSubcommand(true);
-
-		// Handle the simple roll subcommand separately
-		if (subcommand === ul("roll.name")) {
-			const { userComments, customCritical } = extractRollOptions(options, ul);
-			return await baseRoll(
-				options.getString(t("common.dice"), true),
-				interaction,
-				client,
-				hide ?? undefined,
-				undefined,
-				user,
-				userComments,
-				customCritical
-			);
-		}
-
-		// For all other subcommands (dbRoll, macro, calc), get character data
-		const isMacro = subcommand === ul("common.macro");
-		const result = isMacro
-			? await getMacro(client, ul, interaction, true, user)
-			: await getStatistics(interaction, client, true, user);
-		if (!result) return;
-		const { userStatistique: charData, optionChar } = result;
-
-		if (!charData) {
-			const text = ul("error.user.youRegistered");
-			await replyEphemeralError(interaction, text, ul);
-			return;
-		}
-
-		if (subcommand === ul("dbRoll.name"))
-			return await rollStatistique(
-				interaction,
-				client,
-				charData,
-				options,
-				ul,
-				optionChar,
-				user,
-				hide
-			);
-		if (subcommand === ul("common.macro")) {
-			return await rollMacro(
-				interaction,
-				client,
-				charData,
-				options,
-				ul,
-				optionChar,
-				user,
-				hide
-			);
-		}
-		if (subcommand === ul("calc.title"))
-			return await calculate(
-				options,
-				ul,
-				interaction,
-				client,
-				charData,
-				optionChar,
-				hide,
-				user,
-				true
-			);
+		await rollFor(interaction, client, options, ul, user, hide);
+		if (!user || hide) return;
+		const reply = await interaction.fetchReply().catch(() => undefined);
+		if (reply) await notifyRolledUser(client, interaction.user, user, reply, ul);
 	},
 };
+
+async function rollFor(
+	interaction: Djs.ChatInputCommandInteraction,
+	client: EClient,
+	options: Djs.CommandInteractionOptionResolver,
+	ul: Translation,
+	user?: Djs.User,
+	hide?: boolean | null
+) {
+	const subcommand = options.getSubcommand(true);
+
+	// Handle the simple roll subcommand separately
+	if (subcommand === ul("roll.name")) {
+		const { userComments, customCritical } = extractRollOptions(options, ul);
+		return await baseRoll(
+			options.getString(t("common.dice"), true),
+			interaction,
+			client,
+			hide ?? undefined,
+			undefined,
+			user,
+			userComments,
+			customCritical
+		);
+	}
+
+	// For all other subcommands (dbRoll, macro, calc), get character data
+	const isMacro = subcommand === ul("common.macro");
+	const result = isMacro
+		? await getMacro(client, ul, interaction, true, user)
+		: await getStatistics(interaction, client, true, user);
+	if (!result) return;
+	const { userStatistique: charData, optionChar } = result;
+
+	if (!charData) {
+		const text = ul("error.user.youRegistered");
+		await replyEphemeralError(interaction, text, ul);
+		return;
+	}
+
+	if (subcommand === ul("dbRoll.name"))
+		return await rollStatistique(
+			interaction,
+			client,
+			charData,
+			options,
+			ul,
+			optionChar,
+			user,
+			hide
+		);
+	if (subcommand === ul("common.macro")) {
+		return await rollMacro(
+			interaction,
+			client,
+			charData,
+			options,
+			ul,
+			optionChar,
+			user,
+			hide
+		);
+	}
+	if (subcommand === ul("calc.title"))
+		return await calculate(
+			options,
+			ul,
+			interaction,
+			client,
+			charData,
+			optionChar,
+			hide,
+			user,
+			true
+		);
+}

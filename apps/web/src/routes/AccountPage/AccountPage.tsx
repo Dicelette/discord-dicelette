@@ -1,10 +1,4 @@
-import {
-	ArrowBack,
-	Menu as MenuIcon,
-	Palette,
-	Person,
-	Storage,
-} from "@mui/icons-material";
+import { ArrowBack, Menu as MenuIcon, Palette, Storage, Tune } from "@mui/icons-material";
 import { Box, Button, IconButton, Typography } from "@mui/material";
 import { useI18n } from "@shared";
 import { useState } from "react";
@@ -16,8 +10,8 @@ import DisplaySection from "./DisplaySection";
 import PlayerSection from "./PlayerSection";
 
 const SECTIONS = {
+	player: { Component: PlayerSection, Icon: Tune },
 	display: { Component: DisplaySection, Icon: Palette },
-	player: { Component: PlayerSection, Icon: Person },
 	data: { Component: DataSection, Icon: Storage },
 } as const;
 
@@ -35,7 +29,7 @@ export default function AccountPage() {
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [dirty, setDirty] = useState(false);
 	const tabParam = params.get("tab");
-	const current: SectionKey = isSection(tabParam) ? tabParam : "display";
+	const current: SectionKey = isSection(tabParam) ? tabParam : "player";
 	const { Component } = SECTIONS[current];
 
 	const groups: DashboardNavGroup<SectionKey>[] = [
@@ -79,7 +73,7 @@ export default function AccountPage() {
 				</IconButton>
 			</Box>
 			<Typography variant="h5" component="h1" sx={{ mb: 3 }}>
-				{t(`account.tabs.${current}`)}
+				{t("account.menu")}
 			</Typography>
 			<NavLayout
 				groups={groups}

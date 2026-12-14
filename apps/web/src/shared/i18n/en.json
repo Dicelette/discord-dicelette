@@ -1,4 +1,24 @@
 {
+	"account": {
+		"data": {
+			"confirmText": "Your account settings, your settings on each server (snippets, attributes, options) and your critical statistics will be permanently deleted.",
+			"confirmTitle": "Delete your data?",
+			"delete": "Delete my data",
+			"deleted": "Your data has been deleted.",
+			"description": "Download everything the bot keeps about you (account settings, per-server settings and critical statistics), or delete it. Character sheets belong to the servers and are not affected.",
+			"export": "Export my data"
+		},
+		"loadError": "Could not load your account settings.",
+		"menu": "My account",
+		"player": {
+			"description": "Options are defaults everywhere, including servers where you didn't set them. Snippets and attributes only apply outside servers with the bot (direct messages, group chats, bot added to your account). Editing a comment by replying only works on servers with the bot: elsewhere, Discord doesn't send it the messages."
+		},
+		"tabs": {
+			"data": "My data",
+			"display": "Roll display",
+			"player": "General"
+		}
+	},
 	"characters": {
 		"backToList": "Back to characters",
 		"damage": "Skill dice",
@@ -56,13 +76,13 @@
 			"dashboardAccessWarning": "Warning: when this option is active, users with the \"Manage Server\" or \"Manage Roles\" permission will no longer have dashboard access by default. Make sure to assign one of the selected roles to them.",
 			"defaultChannel": "Default channel (sheets)",
 			"deleteAfter": "Auto-deletion",
-			"deleteAfterHelper": "Of roll results, after {duration}.",
 			"deleteAfterDisabled": "Of roll results: disabled (0 = never).",
+			"deleteAfterHelper": "Of roll results, after {duration}.",
 			"disableCompare": "Disable success/fail comparison",
 			"disableThread": "Disable result threads",
-			"keepInput": "Keep the command",
 			"hiddenRollDm": "Send via DM (otherwise: specific channel)",
 			"hiddenRollEnable": "Enable hidden rolls",
+			"keepInput": "Keep the command",
 			"lang": "Language",
 			"linkToLogs": "Link results to logs",
 			"logs": "Logs channel",
@@ -88,138 +108,24 @@
 			"timestamp": "Show timestamp in logs",
 			"validationChannel": "Validation requests channel (default: logs)"
 		},
-		"sections": {
-			"channels": "Channels",
-			"dashboardAccess": "Dashboard access restriction",
-			"diceBehaviour": "Dice behaviour",
-			"general": "Language & General",
-			"hiddenRolls": "Hidden rolls (GM)",
-			"hiddenRollsDesc": "Allow GM to hide some rolls.",
-			"results": "Result threads & channel",
-			"selfRegister": "Self-registration",
-			"sheetsChannels": "Sheet channels",
-			"stripOoc": "OOC suppression",
-			"rollDisplay": "Roll display"
-		},
-		"unsaved": "Warning: there are unsaved changes!",
 		"rollDisplay": {
-			"hideNotation": "Hide the notation (1d20+3)",
-			"hideDetails": "Hide the dice details ([4]+3)",
-			"hideHeaderCompare": "Hide the comparison next to the player",
-			"labels": {
-				"success": "Success",
-				"failure": "Failure",
-				"criticalSuccess": "Critical success",
-				"criticalFailure": "Critical failure"
-			},
 			"advanced": "Advanced mode",
-			"template": "Message template",
-			"templateHelper": "Raw values, free markdown. ? button for the list of variables.",
-			"header": "Roll header",
-			"player": "Displayed name",
-			"playerChoices": {
-				"both": "Character and mention",
-				"character": "Character only",
-				"mention": "Mention only"
+			"commentChoices": {
+				"inline": "Next to the player",
+				"line": "On its own line"
 			},
 			"commentPosition": "Comment position",
-			"commentChoices": {
-				"line": "On its own line",
-				"inline": "Next to the player"
-			},
-			"previewComment": "Attack",
-			"previewCharacter": "Aria",
-			"preview": "Preview",
-			"reroll": "Reroll",
-			"help": {
-				"button": "Variables help",
-				"close": "Close",
-				"variable": "Variable",
-				"description": "Description",
-				"example": "Example",
-				"title": "Template variables",
-				"intro": "The template describes the whole message. Values are raw: write the markdown around them yourself (**bold**, *italic*, `code`, > quote, -# small text…).",
-				"headerGroup": "Message (once)",
-				"rollGroup": "Roll lines (repeated for each result)",
-				"rules": "Lines containing a roll variable are repeated for each result (shared rolls). An empty variable removes the markdown and quotes around it, the separator (—, •, |, :, #, or an arrow such as ←, →, ⟵) before it (or after it when there is none before), and the line if it becomes empty. The template must contain {{name}}, {{player}} or {{character}} so the bot can find who rolled, and at least one roll variable. Without {{verdict}}, successes and failures are no longer counted in the critical statistics (karma).",
-				"keys": {
-					"name": {
-						"description": "The character and the mention, as the bot shows them",
-						"example": "**__Aria__** (*@Player*)"
-					},
-					"character": {
-						"description": "The character name, if any",
-						"example": "Aria"
-					},
-					"player": {
-						"description": "The player mention",
-						"example": "@Player"
-					},
-					"compare": {
-						"description": "The roll comparison",
-						"example": "⩾ 10"
-					},
-					"time": {
-						"description": "The date and time, when timestamps are enabled",
-						"example": "12/07/2026 08:57"
-					},
-					"stat": {
-						"description": "The statistic used",
-						"example": "Strength"
-					},
-					"comment": {
-						"description": "The roll comment",
-						"example": "Attack"
-					},
-					"verdict": {
-						"description": "The verdict (success, failure, critical), with your custom words",
-						"example": "Success"
-					},
-					"notation": {
-						"description": "The rolled dice, with the statistics values",
-						"example": "1d20+3"
-					},
-					"details": {
-						"description": "The details of the rolled dice",
-						"example": "[14]+3"
-					},
-					"dice": {
-						"description": "The rolled dice alone, without modifiers",
-						"example": "[14]"
-					},
-					"total": {
-						"description": "The result, with the comparison if any",
-						"example": "[17] ⩾ 10"
-					}
-				}
-			},
-			"templateNoVerdict": "Without {{verdict}}, successes and failures will no longer be counted in the critical statistics.",
-			"templateEmpty": "The template cannot be empty.",
-			"templateNoAuthor": "The template must contain {{name}}, {{player}} or {{character}}.",
-			"templateNoRoll": "The template must contain at least one roll variable ({{total}}, {{verdict}}…).",
-			"hideReplyMention": "Hide the player mention",
-			"resetTemplate": "Reset",
-			"modeSimple": "Simple",
-			"modeAdvanced": "Advanced (template)",
-			"groups": {
-				"dice": "Dice",
-				"line": "Roll line",
-				"logs": "Logs",
-				"verdict": "Verdict"
-			},
 			"flags": {
-				"title": "Dice symbols",
 				"hidden": "Hidden",
 				"hide": "Hide this symbol",
-				"show": "Show this symbol",
 				"names": {
 					"compound": "Compounded",
-					"explode": "Exploded",
-					"explode-matching-batch": "Batch explosion",
-					"explode-matching-batch-failure": "Batch explosion failure",
 					"critical-failure": "Critical failure",
 					"critical-success": "Critical success",
 					"drop": "Dropped",
+					"explode": "Exploded",
+					"explode-matching-batch": "Batch explosion",
+					"explode-matching-batch-failure": "Batch explosion failure",
 					"max": "Capped (max)",
 					"min": "Floored (min)",
 					"penetrate": "Penetrating",
@@ -229,33 +135,123 @@
 					"target-success": "Success (target)",
 					"unique": "Unique",
 					"unique-once": "Unique once"
-				}
-			}
-		}
-	},
-	"account": {
-		"menu": "My account",
-		"loadError": "Could not load your account settings.",
-		"tabs": {
-			"display": "Roll display",
-			"player": "Player",
-			"data": "My data"
+				},
+				"show": "Show this symbol",
+				"title": "Dice symbols"
+			},
+			"groups": {
+				"dice": "Dice",
+				"line": "Roll line",
+				"logs": "Logs",
+				"verdict": "Verdict"
+			},
+			"header": "Roll header",
+			"help": {
+				"button": "Variables help",
+				"close": "Close",
+				"description": "Description",
+				"example": "Example",
+				"headerGroup": "Message (once)",
+				"intro": "The template describes the whole message. Values are raw: write the markdown around them yourself (**bold**, *italic*, `code`, > quote, -# small text…).",
+				"keys": {
+					"character": {
+						"description": "The character name, if any",
+						"example": "Aria"
+					},
+					"comment": {
+						"description": "The roll comment",
+						"example": "Attack"
+					},
+					"compare": {
+						"description": "The roll comparison",
+						"example": "⩾ 10"
+					},
+					"details": {
+						"description": "The details of the rolled dice",
+						"example": "[14]+3"
+					},
+					"dice": {
+						"description": "The rolled dice alone, without modifiers",
+						"example": "[14]"
+					},
+					"name": {
+						"description": "The character and the mention, as the bot shows them",
+						"example": "**__Aria__** (*@Player*)"
+					},
+					"notation": {
+						"description": "The rolled dice, with the statistics values",
+						"example": "1d20+3"
+					},
+					"player": {
+						"description": "The player mention",
+						"example": "@Player"
+					},
+					"stat": {
+						"description": "The statistic used",
+						"example": "Strength"
+					},
+					"time": {
+						"description": "The date and time, when timestamps are enabled",
+						"example": "12/07/2026 08:57"
+					},
+					"total": {
+						"description": "The result, with the comparison if any",
+						"example": "[17] ⩾ 10"
+					},
+					"verdict": {
+						"description": "The verdict (success, failure, critical), with your custom words",
+						"example": "Success"
+					}
+				},
+				"rollGroup": "Roll lines (repeated for each result)",
+				"rules": "Lines containing a roll variable are repeated for each result (shared rolls). An empty variable removes the markdown and quotes around it, the separator (—, •, |, :, #, or an arrow such as ←, →, ⟵) before it (or after it when there is none before), and the line if it becomes empty. The template must contain {{name}}, {{player}} or {{character}} so the bot can find who rolled, and at least one roll variable. Without {{verdict}}, successes and failures are no longer counted in the critical statistics (karma).",
+				"title": "Template variables",
+				"variable": "Variable"
+			},
+			"hideDetails": "Hide the dice details ([4]+3)",
+			"hideHeaderCompare": "Hide the comparison next to the player",
+			"hideNotation": "Hide the notation (1d20+3)",
+			"hideReplyMention": "Hide the player mention",
+			"labels": {
+				"criticalFailure": "Critical failure",
+				"criticalSuccess": "Critical success",
+				"failure": "Failure",
+				"success": "Success"
+			},
+			"modeAdvanced": "Advanced (template)",
+			"modeSimple": "Simple",
+			"player": "Displayed name",
+			"playerChoices": {
+				"both": "Character and mention",
+				"character": "Character only",
+				"mention": "Mention only"
+			},
+			"preview": "Preview",
+			"previewCharacter": "Aria",
+			"previewComment": "Attack",
+			"reroll": "Reroll",
+			"resetTemplate": "Reset",
+			"template": "Message template",
+			"templateEmpty": "The template cannot be empty.",
+			"templateHelper": "Raw values, free markdown. ? button for the list of variables.",
+			"templateNoAuthor": "The template must contain {{name}}, {{player}} or {{character}}.",
+			"templateNoRoll": "The template must contain at least one roll variable ({{total}}, {{verdict}}…).",
+			"templateNoVerdict": "Without {{verdict}}, successes and failures will no longer be counted in the critical statistics."
 		},
-		"player": {
-			"description": "Options are defaults everywhere, including servers where you didn't set them. Snippets and attributes only apply outside servers with the bot (direct messages, group chats, bot added to your account). Editing a comment by replying only works on servers with the bot: elsewhere, Discord doesn't send it the messages."
+		"sections": {
+			"channels": "Channels",
+			"dashboardAccess": "Dashboard access restriction",
+			"diceBehaviour": "Dice behaviour",
+			"general": "Language & General",
+			"hiddenRolls": "Hidden rolls (GM)",
+			"hiddenRollsDesc": "Allow GM to hide some rolls.",
+			"results": "Result threads & channel",
+			"rollDisplay": "Roll display",
+			"selfRegister": "Self-registration",
+			"sheetsChannels": "Sheet channels",
+			"stripOoc": "OOC suppression"
 		},
-		"data": {
-			"description": "Download everything the bot keeps about you (account settings, per-server settings and critical statistics), or delete it. Character sheets belong to the servers and are not affected.",
-			"export": "Export my data",
-			"delete": "Delete my data",
-			"confirmTitle": "Delete your data?",
-			"confirmText": "Your account settings, your settings on each server (snippets, attributes, options) and your critical statistics will be permanently deleted.",
-			"deleted": "Your data has been deleted."
-		}
-	},
-	"userDisplay": {
-		"description": "Used when you roll with the bot added to your account: in direct messages, group chats or on a server without the bot. On a server with the bot, the server's display always applies.",
-		"loadError": "Could not load your display."
+		"unsaved": "Warning: there are unsaved changes!"
 	},
 	"dashboard": {
 		"loadError": "Could not load configuration.",
@@ -269,6 +265,7 @@
 		"tabs": {
 			"admin": "Server",
 			"characters": "Sheets",
+			"display": "Rolls",
 			"groups": {
 				"characters": "Characters",
 				"configuration": "Configuration",
@@ -279,8 +276,7 @@
 			"serverCharacters": "Server",
 			"template": "Model",
 			"templateView": "Model",
-			"user": "Personal",
-			"display": "Rolls"
+			"user": "Personal"
 		},
 		"title": "Server configuration",
 		"userOnlyNotice": "You don't have admin permissions on this server. You can still manage your personal settings below."
@@ -336,9 +332,6 @@
 		"subtitleGeneric": "An error occurred during Discord authentication. Please try again."
 	},
 	"playground": {
-		"customCriticals": {
-			"empty": "No custom critical yet. Add one to test it on your rolls."
-		},
 		"config": {
 			"back": "Back to configuration",
 			"collapse": "Hide configuration",
@@ -346,9 +339,12 @@
 			"reset": "Reset",
 			"title": "Configuration"
 		},
+		"customCriticals": {
+			"empty": "No custom critical yet. Add one to test it on your rolls."
+		},
 		"examples": {
-			"button": "Examples",
 			"bulk": "Bulk rolls",
+			"button": "Examples",
 			"comment": "Comment",
 			"compare": "Comparison",
 			"criticals": "Custom criticals",
@@ -370,6 +366,25 @@
 			"reroll": "Roll again",
 			"restore": "Use this expression",
 			"title": "History"
+		},
+		"import": {
+			"account": "My account",
+			"attributes": "Attributes ({count})",
+			"button": "Import",
+			"characterStats": "{count} statistics",
+			"done": "{count} statistics imported.",
+			"json": "Import a JSON",
+			"jsonHelper": "A name → value object, or an object with a stats, statistics or attributes key.",
+			"jsonInvalid": "No statistics found in this file.",
+			"loadError": "Unable to load the data.",
+			"login": "Log in to the dashboard to import from a server.",
+			"loginButton": "Log in",
+			"noData": "No server has attributes or characters to import.",
+			"noStats": "No statistics",
+			"replace": "Replace the current statistics",
+			"server": "Server",
+			"source": "Data",
+			"title": "Import statistics"
 		},
 		"onNaturalDice": "Applies only on natural dice",
 		"options": {
@@ -399,10 +414,10 @@
 			"criticals": "Criticals",
 			"customCriticals": "Custom criticals",
 			"display": "Display",
-			"general": "General",
-			"statistics": "Statistics",
 			"flagSymbols": "Dice symbols",
-			"links": "Links and logs"
+			"general": "General",
+			"links": "Links and logs",
+			"statistics": "Statistics"
 		},
 		"statistics": {
 			"helper": "Define statistics, then reference them in your dice with $name (e.g. 1d20+$strength)."
@@ -421,26 +436,7 @@
 			"markdown": "Markdown",
 			"preview": "Preview"
 		},
-		"title": "Playground",
-		"import": {
-			"button": "Import",
-			"title": "Import statistics",
-			"server": "Server",
-			"account": "My account",
-			"source": "Data",
-			"attributes": "Attributes ({count})",
-			"characterStats": "{count} statistics",
-			"noStats": "No statistics",
-			"noData": "No server has attributes or characters to import.",
-			"login": "Log in to the dashboard to import from a server.",
-			"loginButton": "Log in",
-			"json": "Import a JSON",
-			"jsonHelper": "A name → value object, or an object with a stats, statistics or attributes key.",
-			"jsonInvalid": "No statistics found in this file.",
-			"replace": "Replace the current statistics",
-			"loadError": "Unable to load the data.",
-			"done": "{count} statistics imported."
-		}
+		"title": "Playground"
 	},
 	"servers": {
 		"addBotDesc": "You are an administrator on these servers — Dicelette can be added.",
@@ -475,10 +471,6 @@
 		"charName": "Character name required",
 		"combination": "Combination",
 		"createModalTitle": "Create a template",
-		"empty": {
-			"body": "A template defines the stats, dice and fields of character sheets. Players need one to register their characters.",
-			"title": "No template on this server"
-		},
 		"critical": "Criticals",
 		"customCritical": "Custom criticals",
 		"damage": "Skill dice",
@@ -496,6 +488,10 @@
 		"duplicate": "Duplicate",
 		"duplicateField": "Duplicate this field",
 		"editModalTitle": "Edit template",
+		"empty": {
+			"body": "A template defines the stats, dice and fields of character sheets. Players need one to register their characters.",
+			"title": "No template on this server"
+		},
 		"errors": {
 			"critical": {
 				"negative": "Value cannot be lower than 0",
@@ -560,7 +556,6 @@
 		"value": "Value"
 	},
 	"userConfig": {
-		"serverOnly": "Only works on servers with the bot.",
 		"addInvalidAttr": "Attribute \"{name}\" is invalid (value must be a number or a valid formula).",
 		"addInvalidDice": "Dice expression \"{name}\" is invalid.",
 		"alreadyExists": "Name \"{name}\" already exists.",
@@ -592,9 +587,14 @@
 		"saveSuccess": "Saved!",
 		"sections": {
 			"attributes": "Attributes",
-			"general": "General",
+			"general": "Options",
 			"template": "Result link's template"
 		},
+		"sendDmWhenGmRoll": {
+			"helper": "The bot sends you the result in a direct message when a GM rolls for you, with /gm or by mentioning you in a message (except hidden rolls).",
+			"label": "DM me when a GM rolls for me"
+		},
+		"serverOnly": "Only works on servers with the bot.",
 		"snippetDice": "Dice expression",
 		"snippetsDesc": "Named dices you can use in roll commands.",
 		"templateDesc": "Customize how roll results are formatted when creating links.",
@@ -614,5 +614,9 @@
 		"templateLinkDoc": "https://www.dicelette.app/en/docs/admin/context_menu",
 		"templateResults": "Result line format",
 		"templateResultsDesc": "List joined, composed by dice, info and original dice."
+	},
+	"userDisplay": {
+		"description": "Used when you roll with the bot added to your account: in direct messages, group chats or on a server without the bot. On a server with the bot, the server's display always applies.",
+		"loadError": "Could not load your display."
 	}
 }

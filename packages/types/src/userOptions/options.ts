@@ -43,4 +43,9 @@ export const USER_OPTIONS = {
 	ignoreNotfound: {
 		kind: "string",
 	},
+	sendDmWhenGmRoll: {
+		accountOnly: true,
+		kind: "boolean",
+		section: "general",
+	},
 } as const satisfies Record<string, UserOptionDef>;

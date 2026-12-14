@@ -7,6 +7,7 @@ export type {
 } from "./types";
 export {
 	getUserOption,
+	getUserOptionKeys,
 	getUserOptionsBySection,
 	parseUserOption,
 	storeAt,

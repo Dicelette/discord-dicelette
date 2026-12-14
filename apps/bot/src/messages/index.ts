@@ -22,6 +22,7 @@ export * from "./bulk";
 export * from "./comment_edit";
 export * from "./criticalcount";
 export * from "./embeds";
+export * from "./gm_roll_dm";
 export * from "./roll_handler";
 export * from "./send";
 export * from "./strip_ooc";

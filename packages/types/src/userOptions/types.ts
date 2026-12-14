@@ -5,6 +5,8 @@ type OptionBase = {
 	section?: "general";
 	/** Only works on servers with the bot (it reads the players' messages). */
 	serverOnly?: true;
+	/** Account setting only, never stored per server. */
+	accountOnly?: true;
 };
 
 type StringOption = OptionBase & {

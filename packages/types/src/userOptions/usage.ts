@@ -13,8 +13,15 @@ export function getUserOption(key: UserOptionKey): UserOptionDef {
 
 export const USER_OPTION_KEYS = Object.keys(USER_OPTIONS) as UserOptionKey[];
 
-export function getUserOptionsBySection(section: UserOptionSection) {
-	return USER_OPTION_KEYS.filter((key) => getUserOption(key).section === section);
+/** Options editable on a server, or on the account when `account` is set. */
+export function getUserOptionKeys(account = false) {
+	return USER_OPTION_KEYS.filter((key) => account || !getUserOption(key).accountOnly);
+}
+
+export function getUserOptionsBySection(section: UserOptionSection, account = false) {
+	return getUserOptionKeys(account).filter(
+		(key) => getUserOption(key).section === section
+	);
 }
 
 /** `value: undefined` means the option must be unset. */

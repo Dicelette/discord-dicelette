@@ -24,7 +24,13 @@ import {
 } from "@dicelette/utils";
 import { getCharFromText, getUserFromMessage, resolveStatsNames } from "database";
 import * as Djs from "discord.js";
-import { handleCommentEditReply, handleRollResult, saveCount, stripOOC } from "messages";
+import {
+	handleCommentEditReply,
+	handleRollResult,
+	notifyRolledUser,
+	saveCount,
+	stripOOC,
+} from "messages";
 import { getCritical } from "utils";
 import { triggerPity } from "../commands";
 import { isApiError, sendErrorToDM } from "./on_error";
@@ -159,7 +165,7 @@ export default (client: EClient): void => {
 				? { name: infoRoll, standardized: infoRoll.standardize() }
 				: undefined;
 
-			await handleRollResult({
+			const reply = await handleRollResult({
 				charName,
 				client,
 				criticalsFromDice,
@@ -174,6 +180,8 @@ export default (client: EClient): void => {
 				ul,
 				user: author,
 			});
+			if (reply instanceof Djs.Message)
+				await notifyRolledUser(client, message.author, author, reply, ul);
 			return;
 		} catch (e) {
 			if (!message.guild) {

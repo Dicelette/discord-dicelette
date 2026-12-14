@@ -1,4 +1,24 @@
 {
+	"account": {
+		"data": {
+			"confirmText": "Vos paramètres de compte, vos paramètres sur chaque serveur (snippets, attributs, options) et vos statistiques de critiques seront supprimés définitivement.",
+			"confirmTitle": "Supprimer vos données ?",
+			"delete": "Supprimer mes données",
+			"deleted": "Vos données ont été supprimées.",
+			"description": "Téléchargez tout ce que le bot conserve sur vous (paramètres du compte, paramètres et statistiques de critiques par serveur), ou supprimez-le. Les fiches de personnage appartiennent aux serveurs et ne sont pas concernées.",
+			"export": "Exporter mes données"
+		},
+		"loadError": "Impossible de charger les paramètres de votre compte.",
+		"menu": "Mon compte",
+		"player": {
+			"description": "Les options servent de valeurs par défaut partout, y compris sur les serveurs où vous ne les avez pas définies. Les snippets et les attributs ne s'appliquent qu'en dehors des serveurs qui ont le bot (messages privés, groupes, bot ajouté à votre compte). L'édition des commentaires par réponse ne fonctionne que sur les serveurs qui ont le bot : ailleurs, Discord ne lui transmet pas les messages."
+		},
+		"tabs": {
+			"data": "Mes données",
+			"display": "Affichage des jets",
+			"player": "Général"
+		}
+	},
 	"characters": {
 		"backToList": "Retour aux personnages",
 		"damage": "Dés de compétence",
@@ -56,13 +76,13 @@
 			"dashboardAccessWarning": "Attention : lorsque cette option est active, les utilisateurs ayant les permissions « Gérer le serveur » ou « Gérer les rôles » n'auront plus accès au dashboard par défaut. N'oubliez pas de leur assigner l'un des rôles sélectionnés.",
 			"defaultChannel": "Channel par défaut (fiches)",
 			"deleteAfter": "Suppression automatique",
-			"deleteAfterHelper": "Des résultats de jet, après {duration}.",
 			"deleteAfterDisabled": "Des résultats de jet : désactivée (0 = jamais).",
+			"deleteAfterHelper": "Des résultats de jet, après {duration}.",
 			"disableCompare": "Désactiver la comparaison succès/échec",
 			"disableThread": "Désactiver les fils de résultats",
-			"keepInput": "Conserver la commande",
 			"hiddenRollDm": "Envoyer en MP (sinon : channel spécifique)",
 			"hiddenRollEnable": "Activer les jets cachés",
+			"keepInput": "Conserver la commande",
 			"lang": "Langue",
 			"linkToLogs": "Lier les résultats aux logs",
 			"logs": "Channel de logs",
@@ -88,138 +108,24 @@
 			"timestamp": "Afficher l'horodatage dans les logs",
 			"validationChannel": "Channel des demandes de validation (défaut : logs)"
 		},
-		"sections": {
-			"channels": "Channels",
-			"dashboardAccess": "Restriction d'accès au dashboard",
-			"diceBehaviour": "Comportement des dés",
-			"general": "Langue & Général",
-			"hiddenRolls": "Résultats cachés (MJ)",
-			"hiddenRollsDesc": "Permet aux MJ de cacher certains jets.",
-			"results": "Fils et canal de résultats",
-			"selfRegister": "Auto-inscription",
-			"sheetsChannels": "Channels fiches",
-			"stripOoc": "Suppression HRP (hors-roleplay)",
-			"rollDisplay": "Affichage des jets"
-		},
-		"unsaved": "Attention, il reste des modification non enregistrées !",
 		"rollDisplay": {
-			"hideNotation": "Masquer la notation (1d20+3)",
-			"hideDetails": "Masquer le détail des dés ([4]+3)",
-			"hideHeaderCompare": "Masquer la comparaison à côté du joueur",
-			"labels": {
-				"success": "Succès",
-				"failure": "Échec",
-				"criticalSuccess": "Succès critique",
-				"criticalFailure": "Échec critique"
-			},
 			"advanced": "Mode avancé",
-			"template": "Modèle du message",
-			"templateHelper": "Valeurs brutes, markdown libre. Bouton ? pour la liste des variables.",
-			"header": "En-tête du jet",
-			"player": "Nom affiché",
-			"playerChoices": {
-				"both": "Personnage et mention",
-				"character": "Personnage seul",
-				"mention": "Mention seule"
+			"commentChoices": {
+				"inline": "À côté du joueur",
+				"line": "Sur sa propre ligne"
 			},
 			"commentPosition": "Position du commentaire",
-			"commentChoices": {
-				"line": "Sur sa propre ligne",
-				"inline": "À côté du joueur"
-			},
-			"previewComment": "Attaque",
-			"previewCharacter": "Aria",
-			"preview": "Aperçu",
-			"reroll": "Relancer",
-			"help": {
-				"button": "Aide sur les variables",
-				"close": "Fermer",
-				"variable": "Variable",
-				"description": "Description",
-				"example": "Exemple",
-				"title": "Variables du modèle",
-				"intro": "Le modèle décrit tout le message. Les valeurs sont brutes : écrivez vous-même le markdown autour (**gras**, *italique*, `code`, > citation, -# petit texte…).",
-				"headerGroup": "Message (une fois)",
-				"rollGroup": "Lignes du jet (répétées pour chaque résultat)",
-				"rules": "Les lignes contenant une variable de jet sont répétées pour chaque résultat (jets partagés). Une variable vide retire le markdown et les guillemets qui l'entourent, le séparateur (—, •, |, :, #, ou une flèche comme ←, →, ⟵) qui la précède (ou celui qui la suit s'il n'y en a pas avant), et la ligne si elle devient vide. Le modèle doit contenir {{name}}, {{player}} ou {{character}} pour que le bot retrouve l'auteur, et au moins une variable de jet. Sans {{verdict}}, les succès et échecs ne sont plus comptés dans les statistiques de critiques (karma).",
-				"keys": {
-					"name": {
-						"description": "Le personnage et la mention, comme le bot les affiche",
-						"example": "**__Aria__** (*@Joueur*)"
-					},
-					"character": {
-						"description": "Le nom du personnage, s'il y en a un",
-						"example": "Aria"
-					},
-					"player": {
-						"description": "La mention du joueur",
-						"example": "@Joueur"
-					},
-					"compare": {
-						"description": "La comparaison du jet",
-						"example": "⩾ 10"
-					},
-					"time": {
-						"description": "La date et l'heure, si l'horodatage est activé",
-						"example": "07/12/2026 08:57"
-					},
-					"stat": {
-						"description": "La statistique utilisée",
-						"example": "Force"
-					},
-					"comment": {
-						"description": "Le commentaire du jet",
-						"example": "Attaque"
-					},
-					"verdict": {
-						"description": "Le verdict (succès, échec, critique), avec vos mots personnalisés",
-						"example": "Succès"
-					},
-					"notation": {
-						"description": "Le dé lancé, avec les valeurs des statistiques",
-						"example": "1d20+3"
-					},
-					"details": {
-						"description": "Le détail des dés obtenus",
-						"example": "[14]+3"
-					},
-					"dice": {
-						"description": "Les dés obtenus seuls, sans les modificateurs",
-						"example": "[14]"
-					},
-					"total": {
-						"description": "Le résultat, avec la comparaison s'il y en a une",
-						"example": "[17] ⩾ 10"
-					}
-				}
-			},
-			"templateNoVerdict": "Sans {{verdict}}, les succès et échecs ne seront plus comptés dans les statistiques de critiques.",
-			"templateEmpty": "Le modèle ne peut pas être vide.",
-			"templateNoAuthor": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
-			"templateNoRoll": "Le modèle doit contenir au moins une variable de jet ({{total}}, {{verdict}}…).",
-			"hideReplyMention": "Masquer la mention du joueur",
-			"resetTemplate": "Réinitialiser",
-			"modeSimple": "Simple",
-			"modeAdvanced": "Avancé (modèle)",
-			"groups": {
-				"dice": "Dés",
-				"line": "Ligne du jet",
-				"logs": "Logs",
-				"verdict": "Verdict"
-			},
 			"flags": {
-				"title": "Symboles des dés",
 				"hidden": "Masqué",
 				"hide": "Masquer ce symbole",
-				"show": "Afficher ce symbole",
 				"names": {
 					"compound": "Explosion cumulée",
-					"explode": "Explosion",
-					"explode-matching-batch": "Explosion par lot",
-					"explode-matching-batch-failure": "Échec d'explosion par lot",
 					"critical-failure": "Échec critique",
 					"critical-success": "Succès critique",
 					"drop": "Dé écarté",
+					"explode": "Explosion",
+					"explode-matching-batch": "Explosion par lot",
+					"explode-matching-batch-failure": "Échec d'explosion par lot",
 					"max": "Plafonné (max)",
 					"min": "Plancher (min)",
 					"penetrate": "Explosion pénétrante",
@@ -229,33 +135,123 @@
 					"target-success": "Succès (cible)",
 					"unique": "Unique",
 					"unique-once": "Unique une fois"
-				}
-			}
-		}
-	},
-	"account": {
-		"menu": "Mon compte",
-		"loadError": "Impossible de charger les paramètres de votre compte.",
-		"tabs": {
-			"display": "Affichage des jets",
-			"player": "Joueur",
-			"data": "Mes données"
+				},
+				"show": "Afficher ce symbole",
+				"title": "Symboles des dés"
+			},
+			"groups": {
+				"dice": "Dés",
+				"line": "Ligne du jet",
+				"logs": "Logs",
+				"verdict": "Verdict"
+			},
+			"header": "En-tête du jet",
+			"help": {
+				"button": "Aide sur les variables",
+				"close": "Fermer",
+				"description": "Description",
+				"example": "Exemple",
+				"headerGroup": "Message (une fois)",
+				"intro": "Le modèle décrit tout le message. Les valeurs sont brutes : écrivez vous-même le markdown autour (**gras**, *italique*, `code`, > citation, -# petit texte…).",
+				"keys": {
+					"character": {
+						"description": "Le nom du personnage, s'il y en a un",
+						"example": "Aria"
+					},
+					"comment": {
+						"description": "Le commentaire du jet",
+						"example": "Attaque"
+					},
+					"compare": {
+						"description": "La comparaison du jet",
+						"example": "⩾ 10"
+					},
+					"details": {
+						"description": "Le détail des dés obtenus",
+						"example": "[14]+3"
+					},
+					"dice": {
+						"description": "Les dés obtenus seuls, sans les modificateurs",
+						"example": "[14]"
+					},
+					"name": {
+						"description": "Le personnage et la mention, comme le bot les affiche",
+						"example": "**__Aria__** (*@Joueur*)"
+					},
+					"notation": {
+						"description": "Le dé lancé, avec les valeurs des statistiques",
+						"example": "1d20+3"
+					},
+					"player": {
+						"description": "La mention du joueur",
+						"example": "@Joueur"
+					},
+					"stat": {
+						"description": "La statistique utilisée",
+						"example": "Force"
+					},
+					"time": {
+						"description": "La date et l'heure, si l'horodatage est activé",
+						"example": "07/12/2026 08:57"
+					},
+					"total": {
+						"description": "Le résultat, avec la comparaison s'il y en a une",
+						"example": "[17] ⩾ 10"
+					},
+					"verdict": {
+						"description": "Le verdict (succès, échec, critique), avec vos mots personnalisés",
+						"example": "Succès"
+					}
+				},
+				"rollGroup": "Lignes du jet (répétées pour chaque résultat)",
+				"rules": "Les lignes contenant une variable de jet sont répétées pour chaque résultat (jets partagés). Une variable vide retire le markdown et les guillemets qui l'entourent, le séparateur (—, •, |, :, #, ou une flèche comme ←, →, ⟵) qui la précède (ou celui qui la suit s'il n'y en a pas avant), et la ligne si elle devient vide. Le modèle doit contenir {{name}}, {{player}} ou {{character}} pour que le bot retrouve l'auteur, et au moins une variable de jet. Sans {{verdict}}, les succès et échecs ne sont plus comptés dans les statistiques de critiques (karma).",
+				"title": "Variables du modèle",
+				"variable": "Variable"
+			},
+			"hideDetails": "Masquer le détail des dés ([4]+3)",
+			"hideHeaderCompare": "Masquer la comparaison à côté du joueur",
+			"hideNotation": "Masquer la notation (1d20+3)",
+			"hideReplyMention": "Masquer la mention du joueur",
+			"labels": {
+				"criticalFailure": "Échec critique",
+				"criticalSuccess": "Succès critique",
+				"failure": "Échec",
+				"success": "Succès"
+			},
+			"modeAdvanced": "Avancé (modèle)",
+			"modeSimple": "Simple",
+			"player": "Nom affiché",
+			"playerChoices": {
+				"both": "Personnage et mention",
+				"character": "Personnage seul",
+				"mention": "Mention seule"
+			},
+			"preview": "Aperçu",
+			"previewCharacter": "Aria",
+			"previewComment": "Attaque",
+			"reroll": "Relancer",
+			"resetTemplate": "Réinitialiser",
+			"template": "Modèle du message",
+			"templateEmpty": "Le modèle ne peut pas être vide.",
+			"templateHelper": "Valeurs brutes, markdown libre. Bouton ? pour la liste des variables.",
+			"templateNoAuthor": "Le modèle doit contenir {{name}}, {{player}} ou {{character}}.",
+			"templateNoRoll": "Le modèle doit contenir au moins une variable de jet ({{total}}, {{verdict}}…).",
+			"templateNoVerdict": "Sans {{verdict}}, les succès et échecs ne seront plus comptés dans les statistiques de critiques."
 		},
-		"player": {
-			"description": "Les options servent de valeurs par défaut partout, y compris sur les serveurs où vous ne les avez pas définies. Les snippets et les attributs ne s'appliquent qu'en dehors des serveurs qui ont le bot (messages privés, groupes, bot ajouté à votre compte). L'édition des commentaires par réponse ne fonctionne que sur les serveurs qui ont le bot : ailleurs, Discord ne lui transmet pas les messages."
+		"sections": {
+			"channels": "Channels",
+			"dashboardAccess": "Restriction d'accès au dashboard",
+			"diceBehaviour": "Comportement des dés",
+			"general": "Langue & Général",
+			"hiddenRolls": "Résultats cachés (MJ)",
+			"hiddenRollsDesc": "Permet aux MJ de cacher certains jets.",
+			"results": "Fils et canal de résultats",
+			"rollDisplay": "Affichage des jets",
+			"selfRegister": "Auto-inscription",
+			"sheetsChannels": "Channels fiches",
+			"stripOoc": "Suppression HRP (hors-roleplay)"
 		},
-		"data": {
-			"description": "Téléchargez tout ce que le bot conserve sur vous (paramètres du compte, paramètres et statistiques de critiques par serveur), ou supprimez-le. Les fiches de personnage appartiennent aux serveurs et ne sont pas concernées.",
-			"export": "Exporter mes données",
-			"delete": "Supprimer mes données",
-			"confirmTitle": "Supprimer vos données ?",
-			"confirmText": "Vos paramètres de compte, vos paramètres sur chaque serveur (snippets, attributs, options) et vos statistiques de critiques seront supprimés définitivement.",
-			"deleted": "Vos données ont été supprimées."
-		}
-	},
-	"userDisplay": {
-		"description": "Utilisé quand vous lancez des dés avec le bot ajouté à votre compte : en messages privés, en groupe ou sur un serveur où le bot n'est pas installé. Sur un serveur qui a le bot, c'est toujours l'affichage du serveur qui s'applique.",
-		"loadError": "Impossible de charger votre affichage."
+		"unsaved": "Attention, il reste des modification non enregistrées !"
 	},
 	"dashboard": {
 		"loadError": "Impossible de charger la configuration.",
@@ -269,6 +265,7 @@
 		"tabs": {
 			"admin": "Serveur",
 			"characters": "Fiches",
+			"display": "Jets",
 			"groups": {
 				"characters": "Personnages",
 				"configuration": "Configuration",
@@ -279,8 +276,7 @@
 			"serverCharacters": "Serveur",
 			"template": "Modèle",
 			"templateView": "Modèle",
-			"user": "Personnel",
-			"display": "Jets"
+			"user": "Personnel"
 		},
 		"title": "Configuration du serveur",
 		"userOnlyNotice": "Vous n'avez pas les permissions d'administration sur ce serveur. Vous pouvez tout de même gérer vos paramètres personnels ci-dessous."
@@ -336,9 +332,6 @@
 		"subtitleGeneric": "Une erreur est survenue lors de l'authentification Discord. Veuillez réessayer."
 	},
 	"playground": {
-		"customCriticals": {
-			"empty": "Aucun critique personnalisé. Ajoutez-en un pour le tester sur vos jets."
-		},
 		"config": {
 			"back": "Retour à la configuration",
 			"collapse": "Masquer la configuration",
@@ -346,9 +339,12 @@
 			"reset": "Réinitialiser",
 			"title": "Configuration"
 		},
+		"customCriticals": {
+			"empty": "Aucun critique personnalisé. Ajoutez-en un pour le tester sur vos jets."
+		},
 		"examples": {
-			"button": "Exemples",
 			"bulk": "Jets multiples",
+			"button": "Exemples",
 			"comment": "Commentaire",
 			"compare": "Comparaison",
 			"criticals": "Critiques personnalisés",
@@ -370,6 +366,25 @@
 			"reroll": "Relancer",
 			"restore": "Reprendre cette expression",
 			"title": "Historique"
+		},
+		"import": {
+			"account": "Mon compte",
+			"attributes": "Attributs ({count})",
+			"button": "Importer",
+			"characterStats": "{count} statistiques",
+			"done": "{count} statistiques importées.",
+			"json": "Importer un JSON",
+			"jsonHelper": "Un objet nom → valeur, ou un objet avec une clé stats, statistics ou attributes.",
+			"jsonInvalid": "Aucune statistique trouvée dans ce fichier.",
+			"loadError": "Impossible de charger les données.",
+			"login": "Connectez-vous au dashboard pour importer depuis un serveur.",
+			"loginButton": "Se connecter",
+			"noData": "Aucun serveur ne contient d'attributs ou de personnages à importer.",
+			"noStats": "Aucune statistique",
+			"replace": "Remplacer les statistiques actuelles",
+			"server": "Serveur",
+			"source": "Données",
+			"title": "Importer des statistiques"
 		},
 		"onNaturalDice": "S'applique uniquement sur les dés naturels",
 		"options": {
@@ -399,10 +414,10 @@
 			"criticals": "Critiques",
 			"customCriticals": "Critiques personnalisés",
 			"display": "Affichage",
-			"general": "Générale",
-			"statistics": "Statistiques",
 			"flagSymbols": "Symboles des dés",
-			"links": "Liens et logs"
+			"general": "Générale",
+			"links": "Liens et logs",
+			"statistics": "Statistiques"
 		},
 		"statistics": {
 			"helper": "Définissez des statistiques, puis utilisez-les dans vos dés avec $nom (ex. 1d20+$force)."
@@ -421,26 +436,7 @@
 			"markdown": "Markdown",
 			"preview": "Aperçu"
 		},
-		"title": "Bac à sable",
-		"import": {
-			"button": "Importer",
-			"title": "Importer des statistiques",
-			"server": "Serveur",
-			"account": "Mon compte",
-			"source": "Données",
-			"attributes": "Attributs ({count})",
-			"characterStats": "{count} statistiques",
-			"noStats": "Aucune statistique",
-			"noData": "Aucun serveur ne contient d'attributs ou de personnages à importer.",
-			"login": "Connectez-vous au dashboard pour importer depuis un serveur.",
-			"loginButton": "Se connecter",
-			"json": "Importer un JSON",
-			"jsonHelper": "Un objet nom → valeur, ou un objet avec une clé stats, statistics ou attributes.",
-			"jsonInvalid": "Aucune statistique trouvée dans ce fichier.",
-			"replace": "Remplacer les statistiques actuelles",
-			"loadError": "Impossible de charger les données.",
-			"done": "{count} statistiques importées."
-		}
+		"title": "Bac à sable"
 	},
 	"servers": {
 		"addBotDesc": "Vous êtes administrateur sur ces serveurs — Dicelette peut y être ajouté.",
@@ -475,10 +471,6 @@
 		"charName": "Nom de personnage obligatoire",
 		"combination": "Combinaison",
 		"createModalTitle": "Créer un modèle",
-		"empty": {
-			"body": "Un modèle définit les statistiques, les dés et les champs des fiches de personnage. Il est nécessaire pour que les joueurs enregistrent leurs personnages.",
-			"title": "Aucun modèle pour ce serveur"
-		},
 		"critical": "Critiques",
 		"customCritical": "Critiques personnalisés",
 		"damage": "Dés de compétence",
@@ -496,6 +488,10 @@
 		"duplicate": "Dupliquer",
 		"duplicateField": "Dupliquer ce champ",
 		"editModalTitle": "Modifier le modèle",
+		"empty": {
+			"body": "Un modèle définit les statistiques, les dés et les champs des fiches de personnage. Il est nécessaire pour que les joueurs enregistrent leurs personnages.",
+			"title": "Aucun modèle pour ce serveur"
+		},
 		"errors": {
 			"critical": {
 				"negative": "La valeur ne peut pas être inférieure à 0",
@@ -560,7 +556,6 @@
 		"value": "Valeur"
 	},
 	"userConfig": {
-		"serverOnly": "Ne fonctionne que sur les serveurs qui ont le bot.",
 		"addInvalidAttr": "Attribut « {name} » invalide (la valeur doit être un nombre ou une formule valide).",
 		"addInvalidDice": "Expression de dés « {name} » invalide.",
 		"alreadyExists": "Le nom « {name} » existe déjà.",
@@ -592,9 +587,14 @@
 		"saveSuccess": "Sauvegardé !",
 		"sections": {
 			"attributes": "Attributs personnels",
-			"general": "Général",
+			"general": "Options",
 			"template": "Modèle du lien vers les résultats"
 		},
+		"sendDmWhenGmRoll": {
+			"helper": "Le bot vous envoie le résultat en message privé quand un MJ lance un jet pour vous, avec /mj ou en vous mentionnant dans un message (sauf jets cachés).",
+			"label": "Me prévenir en MP quand un MJ lance pour moi"
+		},
+		"serverOnly": "Ne fonctionne que sur les serveurs qui ont le bot.",
 		"snippetDice": "Expression de dés",
 		"snippetsDesc": "Macros de dés nommées utilisables dans les commandes de jets.",
 		"templateDesc": "Personnalisez le format d'affichage des résultats lors de la création de liens.",
@@ -614,5 +614,9 @@
 		"templateLinkDoc": "https://www.dicelette.app/docs/admin/context_menu",
 		"templateResults": "Format d'une ligne de résultat",
 		"templateResultsDesc": "Liste jointe, composée de dé, info et dé original."
+	},
+	"userDisplay": {
+		"description": "Utilisé quand vous lancez des dés avec le bot ajouté à votre compte : en messages privés, en groupe ou sur un serveur où le bot n'est pas installé. Sur un serveur qui a le bot, c'est toujours l'affichage du serveur qui s'applique.",
+		"loadError": "Impossible de charger votre affichage."
 	}
 }

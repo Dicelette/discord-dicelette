@@ -1,7 +1,7 @@
 import { validateAttributeEntry, validateSnippetEntry } from "@dicelette/helpers";
 import {
+	getUserOptionKeys,
 	parseUserOption,
-	USER_OPTION_KEYS,
 	type UserOptionKey,
 	type UserSettingsData,
 } from "@dicelette/types";
@@ -56,11 +56,12 @@ export function validateUserEntries(
 export function applyUserConfig(
 	body: Record<string, unknown>,
 	stored: StoredConfig | undefined,
-	write: ConfigWriter
+	write: ConfigWriter,
+	account = false
 ): ConfigError | undefined {
 	const { snippets, attributes } = body;
 	const options = new Map<UserOptionKey, string | boolean | undefined>();
-	for (const key of USER_OPTION_KEYS) {
+	for (const key of getUserOptionKeys(account)) {
 		if (body[key] === undefined) continue;
 		const parsed = parseUserOption(key, body[key]);
 		if (!parsed.ok) return { error: parsed.error };

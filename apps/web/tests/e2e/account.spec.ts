@@ -12,11 +12,12 @@ async function openAccount(page: Page, tab?: string) {
 	await page.locator("header .MuiAvatar-root").click();
 	await page.getByRole("menuitem", { name: fr.account.menu }).click();
 	await expect(
-		page.getByRole("heading", { name: fr.account.tabs.display, level: 1 })
+		page.getByRole("heading", { name: fr.account.menu, level: 1 })
 	).toBeVisible();
 	if (tab) {
-		await page.locator("nav").getByRole("button", { name: tab }).click();
-		await expect(page.getByRole("heading", { name: tab, level: 1 })).toBeVisible();
+		const button = page.locator("nav").getByRole("button", { name: tab });
+		await button.click();
+		await expect(button).toHaveClass(/Mui-selected/);
 	}
 }
 
@@ -30,7 +31,7 @@ test("l'affichage personnel s'ouvre depuis le menu du compte et s'enregistre", a
 			await route.fulfill({ json: saved });
 		} else await route.fulfill({ json: { rollDisplay: {} } });
 	});
-	await openAccount(page);
+	await openAccount(page, fr.account.tabs.display);
 
 	const preview = page.getByText(fr.config.rollDisplay.preview).locator("../..");
 	await expect(preview).toContainText("1d20+3");
@@ -54,7 +55,7 @@ test("les paramètres joueur du compte s'enregistrent", async ({ page }) => {
 			await route.fulfill({ json: { settings: {} } });
 		} else await route.fulfill({ json: { settings: { customFormula: "$" } } });
 	});
-	await openAccount(page, fr.account.tabs.player);
+	await openAccount(page);
 
 	await expect(page.getByLabel(fr.userConfig.customFormula.label)).toHaveValue("$");
 	await expect(page.getByText(fr.userConfig.sections.attributes)).toBeVisible();
@@ -63,8 +64,11 @@ test("les paramètres joueur du compte s'enregistrent", async ({ page }) => {
 	await expect(page.getByText(fr.userConfig.serverOnly)).toBeVisible();
 
 	await page.getByLabel(fr.userConfig.customFormula.label).fill("$*2");
+	await page.getByLabel(fr.userConfig.sendDmWhenGmRoll.label).check();
 	await page.getByRole("button", { name: fr.common.save }).click();
-	await expect.poll(() => patches[0]).toMatchObject({ customFormula: "$*2" });
+	await expect
+		.poll(() => patches[0])
+		.toMatchObject({ customFormula: "$*2", sendDmWhenGmRoll: true });
 });
 
 test("les données du compte se suppriment après confirmation", async ({ page }) => {
