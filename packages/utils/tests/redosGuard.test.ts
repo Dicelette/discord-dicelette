@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editPrefixRegex } from "../src/redosGuard";
+import { editPrefixRegex, isRegexSafe } from "../src/redosGuard";
 
 describe("editPrefixRegex", () => {
 	it("escapes a plain prefix", () => {
@@ -13,5 +13,15 @@ describe("editPrefixRegex", () => {
 
 	it("rejects a catastrophic regex prefix", () => {
 		expect(editPrefixRegex("$/^(a+)+$/$")).toBeUndefined();
+	});
+});
+
+describe("isRegexSafe", () => {
+	it.each(["^\\(\\((.*)\\)\\)$", "^//(.*)$", "^\\[(.*)\\]$"])("accepts %s", (pattern) => {
+		expect(isRegexSafe(pattern, "i")).toBe(true);
+	});
+
+	it.each(["^(a+)+$", "(x+x+)+y", "^(\\w+\\s?)*$", "("])("rejects %s", (pattern) => {
+		expect(isRegexSafe(pattern)).toBe(false);
 	});
 });
