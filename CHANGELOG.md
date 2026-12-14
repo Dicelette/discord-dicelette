@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.2.1](https://github.com/Dicelette/discord-dicelette/compare/6.2.0...6.2.1) (2026-12-14)
+
+### Bug Fixes
+
+* **roll:** should considate content as comment after a space ([c57e71d](https://github.com/Dicelette/discord-dicelette/commit/c57e71d9faa96b30ce96300390f12787b5bc4cbe))
+
 ## [6.2.0](https://github.com/Dicelette/discord-dicelette/compare/6.1.0...6.2.0) (2026-12-14)
 
 ### Features
