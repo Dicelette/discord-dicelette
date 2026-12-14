@@ -27,46 +27,23 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 	);
 }
 
-function SnippetList({ snippets }: { snippets: [string, string][] }) {
-	return (
-		<Stack spacing={0.5}>
-			{snippets.map(([name, value]) => (
-				<Box
-					key={name}
-					sx={{ display: "flex", gap: 1, alignItems: "baseline", minWidth: 0 }}
-				>
-					<Typography variant="body2" sx={{ fontWeight: 600, flexShrink: 0 }}>
-						{name}
-					</Typography>
-					<Typography
-						variant="body2"
-						component="code"
-						sx={{
-							fontFamily: "monospace",
-							bgcolor: "action.hover",
-							borderRadius: 0.5,
-							px: 0.75,
-							overflowWrap: "anywhere",
-						}}
-					>
-						{value}
-					</Typography>
-				</Box>
-			))}
-		</Stack>
-	);
-}
-
-function AttributeGrid({ attributes }: { attributes: [string, number | string][] }) {
+/** Name/value cards; snippets get wider cards with a monospace value. */
+function EntryGrid({
+	entries,
+	code = false,
+}: {
+	entries: [string, number | string][];
+	code?: boolean;
+}) {
 	return (
 		<Box
 			sx={{
 				display: "grid",
-				gridTemplateColumns: "repeat(auto-fill, minmax(8rem, 1fr))",
+				gridTemplateColumns: `repeat(auto-fill, minmax(${code ? "14rem" : "8rem"}, 1fr))`,
 				gap: 1,
 			}}
 		>
-			{attributes.map(([name, value]) => (
+			{entries.map(([name, value]) => (
 				<Box
 					key={name}
 					sx={{
@@ -81,7 +58,15 @@ function AttributeGrid({ attributes }: { attributes: [string, number | string][]
 					<Typography variant="caption" color="text.secondary" noWrap component="p">
 						{name}
 					</Typography>
-					<Typography variant="h6" component="p" sx={{ lineHeight: 1.2 }}>
+					<Typography
+						variant={code ? "body2" : "h6"}
+						component="p"
+						sx={
+							code
+								? { fontFamily: "monospace", overflowWrap: "anywhere", mt: 0.25 }
+								: { lineHeight: 1.2 }
+						}
+					>
 						{value}
 					</Typography>
 				</Box>
@@ -154,12 +139,12 @@ function GuildAccordion({ guild }: { guild: GuildData }) {
 					)}
 					{attributes.length > 0 && (
 						<Section title={t("account.data.attributes")}>
-							<AttributeGrid attributes={attributes} />
+							<EntryGrid entries={attributes} />
 						</Section>
 					)}
 					{snippets.length > 0 && (
 						<Section title={t("account.data.snippets")}>
-							<SnippetList snippets={snippets} />
+							<EntryGrid entries={snippets} code />
 						</Section>
 					)}
 					{karma && (
