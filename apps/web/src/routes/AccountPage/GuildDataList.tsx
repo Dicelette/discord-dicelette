@@ -27,23 +27,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 	);
 }
 
-/** Name/value cards; snippets get wider cards with a monospace value. */
-function EntryGrid({
-	entries,
-	code = false,
-}: {
-	entries: [string, number | string][];
-	code?: boolean;
-}) {
+function AttributeGrid({ attributes }: { attributes: [string, number | string][] }) {
 	return (
 		<Box
 			sx={{
 				display: "grid",
-				gridTemplateColumns: `repeat(auto-fill, minmax(${code ? "14rem" : "8rem"}, 1fr))`,
+				gridTemplateColumns: "repeat(auto-fill, minmax(8rem, 1fr))",
 				gap: 1,
 			}}
 		>
-			{entries.map(([name, value]) => (
+			{attributes.map(([name, value]) => (
 				<Box
 					key={name}
 					sx={{
@@ -58,17 +51,40 @@ function EntryGrid({
 					<Typography variant="caption" color="text.secondary" noWrap component="p">
 						{name}
 					</Typography>
-					<Typography
-						variant={code ? "body2" : "h6"}
-						component="p"
-						sx={
-							code
-								? { fontFamily: "monospace", overflowWrap: "anywhere", mt: 0.25 }
-								: { lineHeight: 1.2 }
-						}
-					>
+					<Typography variant="h6" component="p" sx={{ lineHeight: 1.2 }}>
 						{value}
 					</Typography>
+				</Box>
+			))}
+		</Box>
+	);
+}
+
+/** Each snippet as two joined chips: name, then formula. */
+function SnippetChips({ snippets }: { snippets: [string, string][] }) {
+	return (
+		<Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+			{snippets.map(([name, value]) => (
+				<Box key={name} sx={{ display: "inline-flex", maxWidth: "100%" }}>
+					<Chip
+						label={name}
+						size="small"
+						color="primary"
+						sx={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
+					/>
+					<Chip
+						label={value}
+						size="small"
+						variant="outlined"
+						color="primary"
+						sx={{
+							borderTopLeftRadius: 0,
+							borderBottomLeftRadius: 0,
+							borderLeft: 0,
+							fontFamily: "monospace",
+							minWidth: 0,
+						}}
+					/>
 				</Box>
 			))}
 		</Box>
@@ -139,12 +155,12 @@ function GuildAccordion({ guild }: { guild: GuildData }) {
 					)}
 					{attributes.length > 0 && (
 						<Section title={t("account.data.attributes")}>
-							<EntryGrid entries={attributes} />
+							<AttributeGrid attributes={attributes} />
 						</Section>
 					)}
 					{snippets.length > 0 && (
 						<Section title={t("account.data.snippets")}>
-							<EntryGrid entries={snippets} code />
+							<SnippetChips snippets={snippets} />
 						</Section>
 					)}
 					{karma && (
