@@ -135,24 +135,25 @@ function invalidateGuildCharacterCache(guildId: string) {
 	charForceRefresh.deleteGuild(guildId);
 }
 
-/** Public, read-only character list for a shareable profile link (private characters and Discord links stripped,
- * since viewer channel permissions can't be checked). Shared by `/public/:userId` and `../meta.ts`. */
-export async function getPublicCharacterList(
+type CharacterEntry = Omit<ApiCharacter, "canLink">;
+
+/** A user's registered characters in a guild, with stats from the sheet (memory as fallback).
+ * Throws on timeout. */
+export async function listUserCharacters(
 	guildId: string,
 	userId: string,
-	deps: Pick<DashboardDeps, "settings" | "characters" | "botChannels">
-): Promise<ApiCharacter[]> {
+	deps: Pick<DashboardDeps, "settings" | "characters" | "botChannels">,
+	{ includePrivate = true, forceRefresh = false } = {}
+): Promise<CharacterEntry[]> {
 	const { settings, characters, botChannels } = deps;
-	const guildData = settings.get(guildId);
-	if (!guildData) return [];
-
-	const userChars = guildData.user?.[userId] ?? [];
+	const userChars = settings.get(guildId)?.user?.[userId] ?? [];
 	const memChars: UserData[] =
 		(characters.get(guildId, userId) as UserData[] | undefined) ?? [];
 	const memMaps = buildMemMaps(memChars);
 
 	const pending = userChars.filter((char) => {
-		if (char.isPrivate) return false;
+		if (!includePrivate && char.isPrivate) return false;
+		// Exclude characters from a template (not actually registered)
 		const mem = memMaps.memByMessageId.get(char.messageId[0]);
 		return !mem?.isFromTemplate;
 	});
@@ -160,28 +161,36 @@ export async function getPublicCharacterList(
 	return withTimeout(
 		mapConcurrent(pending, DISCORD_FETCH_CONCURRENCY, async (char) => {
 			const [messageId, channelId] = char.messageId;
-			const discordLink = `https://discord.com/channels/${guildId}/${channelId}/${messageId}`;
 			const data = await resolveCharacterData(
 				char.charName,
 				messageId,
 				channelId,
 				memMaps,
-				botChannels
+				botChannels,
+				forceRefresh
 			);
 			return {
 				charName: char.charName ?? null,
 				messageId,
 				channelId,
-				discordLink,
-				canLink: false,
-				isPrivate: false,
-				avatar: data.avatar,
-				stats: data.stats,
-				damage: data.damage,
-			} satisfies ApiCharacter;
+				discordLink: `https://discord.com/channels/${guildId}/${channelId}/${messageId}`,
+				isPrivate: char.isPrivate ?? false,
+				...data,
+			};
 		}),
 		15_000
 	);
+}
+
+/** Public, read-only character list for a shareable profile link (private characters and Discord links stripped,
+ * since viewer channel permissions can't be checked). Shared by `/public/:userId` and `../meta.ts`. */
+export async function getPublicCharacterList(
+	guildId: string,
+	userId: string,
+	deps: Pick<DashboardDeps, "settings" | "characters" | "botChannels">
+): Promise<ApiCharacter[]> {
+	const list = await listUserCharacters(guildId, userId, deps, { includePrivate: false });
+	return list.map((char) => ({ ...char, canLink: false }));
 }
 
 export function createCharactersRouter(deps: DashboardDeps) {
@@ -216,51 +225,14 @@ export function createCharactersRouter(deps: DashboardDeps) {
 			return;
 		}
 
-		const userChars = guildData.user?.[userId] ?? [];
 		const isAdmin = await userCanManageGuild(userId, guildId, botGuilds, settings);
 		const canLinkFor = makeCanLinkMemo(isAdmin, userId, guildId, botGuilds);
 
-		// Lookup in the bot's in-memory cache (same process) — avoids Discord calls
-		const memChars: UserData[] =
-			(characters.get(guildId, userId) as UserData[] | undefined) ?? [];
-		const memMaps = buildMemMaps(memChars);
-
-		const pending = userChars.filter((char) => {
-			// Exclude characters from a template (not actually registered)
-			const mem = memMaps.memByMessageId.get(char.messageId[0]);
-			return !mem?.isFromTemplate;
-		});
-
 		let result: ApiCharacter[];
 		try {
-			result = await withTimeout(
-				mapConcurrent(pending, DISCORD_FETCH_CONCURRENCY, async (char) => {
-					const [messageId, channelId] = char.messageId;
-					const discordLink = `https://discord.com/channels/${guildId}/${channelId}/${messageId}`;
-					const [canLink, data] = await Promise.all([
-						canLinkFor(channelId),
-						resolveCharacterData(
-							char.charName,
-							messageId,
-							channelId,
-							memMaps,
-							botChannels,
-							forceRefresh
-						),
-					]);
-					return {
-						charName: char.charName ?? null,
-						messageId,
-						channelId,
-						discordLink,
-						canLink,
-						isPrivate: char.isPrivate ?? false,
-						avatar: data.avatar,
-						stats: data.stats,
-						damage: data.damage,
-					};
-				}),
-				15_000
+			const list = await listUserCharacters(guildId, userId, deps, { forceRefresh });
+			result = await Promise.all(
+				list.map(async (char) => ({ ...char, canLink: await canLinkFor(char.channelId) }))
 			);
 		} catch (err) {
 			if (isTimeoutError(err)) {

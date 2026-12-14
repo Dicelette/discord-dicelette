@@ -1,12 +1,23 @@
 {
 	"account": {
 		"data": {
+			"attributes": "Attributes",
+			"characters": "Characters",
 			"confirmText": "Your account settings, your settings on each server (snippets, attributes, options) and your critical statistics will be permanently deleted.",
 			"confirmTitle": "Delete your data?",
 			"delete": "Delete my data",
 			"deleted": "Your data has been deleted.",
-			"description": "Download everything the bot keeps about you (account settings, per-server settings and critical statistics), or delete it. Character sheets belong to the servers and are not affected.",
-			"export": "Export my data"
+			"description": "Here is everything the bot keeps about you, server by server, including the ones you left. You can export it or delete your settings and statistics. Character sheets belong to the servers and are not deleted.",
+			"empty": "No data linked to a server.",
+			"export": "Export my data",
+			"private": "Private",
+			"servers": {
+				"current": "Current servers",
+				"left": "Servers you left",
+				"leftHint": "You are no longer a member of these servers, but your character sheets are still registered there."
+			},
+			"snippets": "Snippets",
+			"summary": "Characters: {characters} · Rolls: {rolls}"
 		},
 		"loadError": "Could not load your account settings.",
 		"menu": "My account",
@@ -376,6 +387,7 @@
 			"json": "Import a JSON",
 			"jsonHelper": "A name → value object, or an object with a stats, statistics or attributes key.",
 			"jsonInvalid": "No statistics found in this file.",
+			"leftServers": "Servers you left",
 			"loadError": "Unable to load the data.",
 			"login": "Log in to the dashboard to import from a server.",
 			"loginButton": "Log in",
@@ -383,6 +395,7 @@
 			"noStats": "No statistics",
 			"replace": "Replace the current statistics",
 			"server": "Server",
+			"showLeft": "Show servers you left ({count})",
 			"source": "Data",
 			"title": "Import statistics"
 		},

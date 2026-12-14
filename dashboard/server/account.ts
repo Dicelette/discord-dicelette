@@ -1,14 +1,18 @@
 import {
 	type AccountSettings,
+	type ApiAccountCharacter,
+	type ApiAccountData,
 	type ApiImportSources,
 	storeAt,
 	USER_OPTION_KEYS,
 } from "@dicelette/types";
+import { mapConcurrent } from "@dicelette/utils";
 import type { Request, Response } from "express";
 import { Router } from "express";
+import { listUserCharacters } from "./guilds/characters";
 import type { DashboardDeps } from "./types";
 import { applyUserConfig, validateUserEntries } from "./userConfig";
-import { requireAuth } from "./utils";
+import { requireAuth, userIsGuildMember } from "./utils";
 
 /** Account settings: player option defaults, plus snippets and attributes used outside servers. */
 export function createAccountRouter(deps: DashboardDeps) {
@@ -47,47 +51,84 @@ export function createAccountRouter(deps: DashboardDeps) {
 		else res.json(result);
 	});
 
-	/** Everything stored for the user: account preferences, then per-server settings and critical counts. */
-	router.get("/data", requireAuth, (req: Request, res: Response) => {
-		const userId = req.auth!.userId;
-		const guilds: Record<string, Record<string, unknown>> = {};
-		const add = (guildId: string, key: string, value: unknown) => {
-			if (value === undefined) return;
-			guilds[guildId] ??= { name: botGuilds.get(guildId)?.name };
-			guilds[guildId][key] = value;
+	/** Servers holding settings, karma or characters of the user, even if they left it. */
+	const guildsWithData = (userId: string) => {
+		const ids = new Set<string>();
+		for (const store of [userSettings, criticalCount])
+			for (const [guildId, users] of store.entries())
+				if (users?.[userId]) ids.add(guildId);
+		for (const [guildId, data] of settings.entries())
+			if (data?.user?.[userId]?.length) ids.add(guildId);
+		return [...ids];
+	};
+
+	const guildInfo = async (guildId: string, userId: string) => {
+		const guild = botGuilds.get(guildId);
+		return {
+			id: guildId,
+			name: guild?.name ?? guildId,
+			icon: guild?.icon ?? null,
+			member: await userIsGuildMember(userId, guildId, botGuilds),
 		};
-		for (const [guildId, users] of userSettings.entries())
-			add(guildId, "settings", users?.[userId]);
-		for (const [guildId, users] of criticalCount.entries())
-			add(guildId, "criticalCount", users?.[userId]);
+	};
+
+	/** Current servers first, then left ones, each by name. */
+	const byMembership = (a: { member: boolean; name: string }, b: typeof a) =>
+		Number(b.member) - Number(a.member) || a.name.localeCompare(b.name);
+
+	/** Without stats when the sheets can't be fetched in time. */
+	const accountCharacters = (
+		guildId: string,
+		userId: string
+	): Promise<ApiAccountCharacter[]> =>
+		listUserCharacters(guildId, userId, deps).catch(() =>
+			(settings.get(guildId)?.user?.[userId] ?? []).map((char) => ({
+				charName: char.charName ?? null,
+				isPrivate: char.isPrivate ?? false,
+				discordLink: `https://discord.com/channels/${guildId}/${char.messageId[1]}/${char.messageId[0]}`,
+				stats: null,
+				damage: null,
+			}))
+		);
+
+	/** Everything stored for the user: account preferences, then per-server settings, critical counts and characters. */
+	router.get("/data", requireAuth, async (req: Request, res: Response) => {
+		const userId = req.auth!.userId;
+		const guilds = await mapConcurrent(guildsWithData(userId), 2, async (id) => ({
+			...(await guildInfo(id, userId)),
+			settings: userSettings.get(id, userId),
+			criticalCount: criticalCount.get(id, userId),
+			characters: await accountCharacters(id, userId),
+		}));
+		guilds.sort(byMembership);
 		res.setHeader(
 			"Content-Disposition",
 			`attachment; filename="dicelette-${userId}.json"`
 		);
-		res.json({ account: userPreferences.get(userId) ?? {}, guilds, userId });
+		res.json({
+			userId,
+			account: userPreferences.get(userId) ?? {},
+			guilds,
+		} satisfies ApiAccountData);
 	});
 
 	/** Servers where the user has attributes or characters, for the playground import. */
-	router.get("/import-sources", requireAuth, (req: Request, res: Response) => {
+	router.get("/import-sources", requireAuth, async (req: Request, res: Response) => {
 		const userId = req.auth!.userId;
 		const guilds: ApiImportSources["guilds"] = [];
-		const guildIds = new Set([...userSettings.keys(), ...settings.keys()]);
-		for (const id of guildIds) {
-			const guild = botGuilds.get(id);
-			if (!guild) continue;
+		for (const id of guildsWithData(userId)) {
+			if (!botGuilds.has(id)) continue;
 			const attributes = userSettings.get(id, userId)?.attributes;
 			const characters = settings.get(id)?.user?.[userId]?.length ?? 0;
 			const hasAttributes = !!attributes && Object.keys(attributes).length > 0;
 			if (!hasAttributes && !characters) continue;
 			guilds.push({
-				id,
-				name: guild.name,
-				icon: guild.icon,
+				...(await guildInfo(id, userId)),
 				attributes: hasAttributes ? attributes : undefined,
 				characters,
 			});
 		}
-		guilds.sort((a, b) => a.name.localeCompare(b.name));
+		guilds.sort(byMembership);
 		const attributes = userPreferences.get(userId)?.attributes;
 		res.json({
 			attributes: attributes && Object.keys(attributes).length ? attributes : undefined,

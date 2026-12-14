@@ -1,6 +1,7 @@
 import type { SortOrder, StatisticalTemplate } from "@dicelette/core";
 import type {
 	AccountSettings,
+	ApiAccountData,
 	ApiGuildData,
 	ApiImportSources,
 	ApiKarmaEntry,
@@ -13,6 +14,7 @@ import type {
 import type { ApiChannel, ApiRole } from "./channel-types";
 
 export type {
+	ApiAccountData,
 	ApiImportSources,
 	ApiKarmaEntry,
 	ApiKarmaLeaderboard,

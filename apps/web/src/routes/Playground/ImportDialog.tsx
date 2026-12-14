@@ -21,6 +21,7 @@ import {
 	ListItemAvatar,
 	ListItemButton,
 	ListItemText,
+	ListSubheader,
 	MenuItem,
 	TextField,
 	Typography,
@@ -63,6 +64,7 @@ export default function ImportDialog({ open, onClose, onImport }: Props) {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [replace, setReplace] = useState(true);
+	const [showLeft, setShowLeft] = useState(false);
 
 	useEffect(() => {
 		if (!open || !user) return;
@@ -133,14 +135,34 @@ export default function ImportDialog({ open, onClose, onImport }: Props) {
 		});
 	}
 
-	const servers = sources
-		? [
-				...(sources.attributes
-					? [{ id: ACCOUNT, name: t("playground.import.account") }]
-					: []),
-				...sources.guilds,
-			]
-		: [];
+	const current = sources?.guilds.filter((g) => g.member) ?? [];
+	const left = sources?.guilds.filter((g) => !g.member) ?? [];
+	const servers = [
+		...(sources?.attributes
+			? [{ id: ACCOUNT, name: t("playground.import.account") }]
+			: []),
+		...current,
+	];
+	const leftVisible = showLeft || !servers.length;
+
+	const toggleLeft = (checked: boolean) => {
+		setShowLeft(checked);
+		if (!checked && left.some((g) => g.id === server)) setServer("");
+	};
+
+	const serverItem = (g: (typeof servers)[number]) => (
+		<MenuItem key={g.id} value={g.id}>
+			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+				<Avatar
+					src={"icon" in g ? (guildIconUrl(g.id, g.icon) ?? undefined) : undefined}
+					sx={{ width: 24, height: 24, fontSize: 12 }}
+				>
+					{g.id === ACCOUNT ? <Person fontSize="small" /> : g.name[0]}
+				</Avatar>
+				{g.name}
+			</Box>
+		</MenuItem>
+	);
 
 	return (
 		<Dialog open={open} onClose={close} maxWidth="sm" fullWidth>
@@ -162,36 +184,38 @@ export default function ImportDialog({ open, onClose, onImport }: Props) {
 					>
 						{t("playground.import.login")}
 					</Alert>
-				) : sources && !servers.length ? (
+				) : sources && !servers.length && !left.length ? (
 					<Alert severity="info">{t("playground.import.noData")}</Alert>
 				) : (
 					sources && (
-						<TextField
-							select
-							label={t("playground.import.server")}
-							value={server}
-							onChange={(e) => setServer(e.target.value)}
-							size="small"
-							sx={{ mt: 1 }}
-						>
-							{servers.map((g) => (
-								<MenuItem key={g.id} value={g.id}>
-									<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-										<Avatar
-											src={
-												"icon" in g
-													? (guildIconUrl(g.id, g.icon) ?? undefined)
-													: undefined
-											}
-											sx={{ width: 24, height: 24, fontSize: 12 }}
-										>
-											{g.id === ACCOUNT ? <Person fontSize="small" /> : g.name[0]}
-										</Avatar>
-										{g.name}
-									</Box>
-								</MenuItem>
-							))}
-						</TextField>
+						<>
+							<TextField
+								select
+								label={t("playground.import.server")}
+								value={server}
+								onChange={(e) => setServer(e.target.value)}
+								size="small"
+								sx={{ mt: 1 }}
+							>
+								{servers.map(serverItem)}
+								{leftVisible && left.length > 0 && (
+									<ListSubheader>{t("playground.import.leftServers")}</ListSubheader>
+								)}
+								{leftVisible && left.map(serverItem)}
+							</TextField>
+							{servers.length > 0 && left.length > 0 && (
+								<FormControlLabel
+									control={
+										<Checkbox
+											size="small"
+											checked={showLeft}
+											onChange={(e) => toggleLeft(e.target.checked)}
+										/>
+									}
+									label={t("playground.import.showLeft", { count: left.length })}
+								/>
+							)}
+						</>
 					)
 				)}
 				{loading && <CircularProgress size={24} sx={{ alignSelf: "center" }} />}

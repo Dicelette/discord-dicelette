@@ -1,4 +1,4 @@
-import { accountApi } from "@dicelette/api";
+import { type ApiAccountData, accountApi } from "@dicelette/api";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import DownloadIcon from "@mui/icons-material/Download";
 import {
@@ -12,15 +12,21 @@ import {
 	Stack,
 	Typography,
 } from "@mui/material";
-import { useI18n } from "@shared";
+import { LoadingSpinner, useI18n } from "@shared";
 import { useState } from "react";
+import GuildDataList from "./GuildDataList";
+import { LoadError, useSectionData } from "./load";
 
-/** Export or delete everything the bot stores for the user. */
+const fetchData = () => accountApi.getData().then(({ data }) => data);
+
+/** Show, export or delete everything the bot stores for the user. */
 export default function DataSection() {
 	const { t } = useI18n();
 	const [confirm, setConfirm] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [status, setStatus] = useState<{ severity: "success" | "error"; text: string }>();
+	const [data, setData] = useState<ApiAccountData>();
+	const { loaded, failed, retry } = useSectionData(fetchData, setData);
 
 	const run = async (action: () => Promise<void>, success?: string) => {
 		setBusy(true);
@@ -35,23 +41,23 @@ export default function DataSection() {
 		}
 	};
 
-	const exportData = () =>
-		run(async () => {
-			const { data } = await accountApi.exportData();
-			const url = URL.createObjectURL(
-				new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
-			);
-			const link = document.createElement("a");
-			link.href = url;
-			link.download = "dicelette-data.json";
-			link.click();
-			URL.revokeObjectURL(url);
-		});
+	const exportData = () => {
+		if (!data) return;
+		const url = URL.createObjectURL(
+			new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })
+		);
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = "dicelette-data.json";
+		link.click();
+		URL.revokeObjectURL(url);
+	};
 
 	const deleteData = () => {
 		setConfirm(false);
 		return run(async () => {
 			await accountApi.deleteData();
+			setData(await fetchData());
 		}, t("account.data.deleted"));
 	};
 
@@ -66,7 +72,7 @@ export default function DataSection() {
 					variant="outlined"
 					startIcon={<DownloadIcon />}
 					onClick={exportData}
-					disabled={busy}
+					disabled={busy || !loaded}
 				>
 					{t("account.data.export")}
 				</Button>
@@ -80,6 +86,13 @@ export default function DataSection() {
 					{t("account.data.delete")}
 				</Button>
 			</Stack>
+			{failed ? (
+				<LoadError message={t("account.loadError")} onRetry={retry} />
+			) : !loaded ? (
+				<LoadingSpinner />
+			) : (
+				data && <GuildDataList guilds={data.guilds} />
+			)}
 			<Dialog open={confirm} onClose={() => setConfirm(false)}>
 				<DialogTitle>{t("account.data.confirmTitle")}</DialogTitle>
 				<DialogContent>
