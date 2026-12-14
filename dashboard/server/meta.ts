@@ -6,7 +6,7 @@ import type { NextFunction, Request, Response } from "express";
 import { getPublicCharacterList } from "./guilds/characters";
 import { getPublicKarmaEntry, getPublicLeaderboardUsers } from "./guilds/karma";
 import type { DashboardDeps } from "./types";
-import { isValidSnowflake } from "./utils";
+import { getPlaygroundUrl, isValidSnowflake } from "./utils";
 
 interface PageMeta {
 	title: string;
@@ -26,7 +26,7 @@ interface LinkButton {
 
 export type StaticPage = "dashboard" | "playground";
 
-const PLAYGROUND_URL = process.env.PLAYGROUND_URL ?? "https://playground.dicelette.app";
+const PLAYGROUND_URL = getPlaygroundUrl();
 
 function staticPageMeta(page: StaticPage, frontendUrl: string): PageMeta {
 	const docs = { label: "Documentation", url: LINKS.en.docs };

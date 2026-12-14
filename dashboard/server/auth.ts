@@ -21,6 +21,7 @@ import {
 	DISCORD_FETCH_CONCURRENCY,
 	discordFetch,
 	getfrontEndUrl,
+	getPlaygroundUrl,
 	parseCookieHeader,
 	redirectUri,
 	requireAuth,
@@ -30,6 +31,7 @@ import {
 export const AUTH_COOKIE = "auth_token";
 
 const OAUTH_STATE_COOKIE = "oauth_state";
+const OAUTH_RETURN_COOKIE = "oauth_return";
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 // Shares the session with the playground subdomain (e.g. `.dicelette.app`).
 const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
@@ -41,6 +43,8 @@ function setAuthCookie(
 	secure: boolean
 ): void {
 	const token = jwt.sign(payload, secret, { expiresIn: "7d" });
+	// Drops the host-only cookie set before COOKIE_DOMAIN, it would shadow the new one.
+	if (COOKIE_DOMAIN) res.clearCookie(AUTH_COOKIE);
 	res.cookie(AUTH_COOKIE, token, {
 		httpOnly: true,
 		sameSite: "lax",
@@ -60,14 +64,18 @@ export function createAuthRouter(
 ) {
 	const router = Router();
 
-	router.get("/discord", (_req: Request, res: Response) => {
+	router.get("/discord", (req: Request, res: Response) => {
 		const state = randomBytes(16).toString("hex");
-		res.cookie(OAUTH_STATE_COOKIE, state, {
+		const oauthCookie = {
 			httpOnly: true,
 			sameSite: "lax",
 			secure: cookieSecure,
 			maxAge: 10 * 60 * 1000,
-		});
+		} as const;
+		res.cookie(OAUTH_STATE_COOKIE, state, oauthCookie);
+		if (req.query.redirect === "playground")
+			res.cookie(OAUTH_RETURN_COOKIE, "playground", oauthCookie);
+		else res.clearCookie(OAUTH_RETURN_COOKIE);
 		const params = new URLSearchParams({
 			client_id: clientId()!,
 			redirect_uri: redirectUri(),
@@ -88,6 +96,11 @@ export function createAuthRouter(
 		}
 		// Consume the state cookie immediately so it can't be replayed
 		res.clearCookie(OAUTH_STATE_COOKIE);
+		const returnUrl =
+			parseCookieHeader(req.headers.cookie, OAUTH_RETURN_COOKIE) === "playground"
+				? getPlaygroundUrl()
+				: getfrontEndUrl();
+		res.clearCookie(OAUTH_RETURN_COOKIE);
 
 		if (oauthError) {
 			res.redirect(
@@ -140,7 +153,7 @@ export function createAuthRouter(
 				cookieSecure
 			);
 
-			res.redirect(getfrontEndUrl());
+			res.redirect(returnUrl);
 		} catch (err) {
 			console.error(
 				"[auth] OAuth callback error:",
@@ -161,6 +174,7 @@ export function createAuthRouter(
 	router.post("/logout", (req: Request, res: Response) => {
 		if (req.auth?.userId) userGuildCache.delete(req.auth.userId);
 		res.clearCookie(AUTH_COOKIE, { domain: COOKIE_DOMAIN });
+		if (COOKIE_DOMAIN) res.clearCookie(AUTH_COOKIE);
 		res.json({ ok: true });
 	});
 

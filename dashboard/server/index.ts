@@ -11,17 +11,7 @@ import { createGuildRouter } from "./guilds";
 import { createShareMetaHandler, createStaticPageHandler } from "./meta";
 import { makeRateLimit } from "./rateLimit";
 import type { DashboardDeps } from "./types";
-
-function parseCookie(header: string | undefined, name: string): string | undefined {
-	if (!header) return undefined;
-	for (const part of header.split(";")) {
-		const trimmed = part.trim();
-		const eqIdx = trimmed.indexOf("=");
-		if (eqIdx === -1) continue;
-		if (trimmed.slice(0, eqIdx).trim() === name) return trimmed.slice(eqIdx + 1);
-	}
-	return undefined;
-}
+import { parseCookieValues } from "./utils";
 
 export function startDashboardServer(deps: DashboardDeps): void {
 	const Port = process.env.DASHBOARD_PORT ?? 3001;
@@ -92,13 +82,12 @@ export function startDashboardServer(deps: DashboardDeps): void {
 
 	// JWT middleware: verify the auth cookie on every request and populate req.auth
 	app.use((req: Request, _res: Response, next: NextFunction) => {
-		const token = parseCookie(req.headers.cookie, AUTH_COOKIE);
-		if (token) {
+		// Several tokens can coexist (legacy host-only cookie): keep the first valid one.
+		for (const token of parseCookieValues(req.headers.cookie, AUTH_COOKIE)) {
 			try {
 				req.auth = jwt.verify(token, secret) as JwtPayload;
-			} catch {
-				// Invalid or expired token — treated as unauthenticated
-			}
+				break;
+			} catch {}
 		}
 		next();
 	});

@@ -121,18 +121,28 @@ export function validateEntries(
 	return { valid, errors };
 }
 
+/** All values of a cookie: the same name can be sent twice (host-only + `Domain=` cookie). */
+export function parseCookieValues(header: string | undefined, name: string): string[] {
+	if (!header) return [];
+	const values: string[] = [];
+	for (const part of header.split(";")) {
+		const trimmed = part.trim();
+		const eqIdx = trimmed.indexOf("=");
+		if (eqIdx !== -1 && trimmed.slice(0, eqIdx).trim() === name)
+			values.push(trimmed.slice(eqIdx + 1));
+	}
+	return values;
+}
+
 export function parseCookieHeader(
 	header: string | undefined,
 	name: string
 ): string | undefined {
-	if (!header) return undefined;
-	for (const part of header.split(";")) {
-		const trimmed = part.trim();
-		const eqIdx = trimmed.indexOf("=");
-		if (eqIdx === -1) continue;
-		if (trimmed.slice(0, eqIdx).trim() === name) return trimmed.slice(eqIdx + 1);
-	}
-	return undefined;
+	return parseCookieValues(header, name)[0];
+}
+
+export function getPlaygroundUrl() {
+	return process.env.PLAYGROUND_URL ?? "https://playground.dicelette.app";
 }
 
 export function requireAuth(req: Request, res: Response, next: () => void) {

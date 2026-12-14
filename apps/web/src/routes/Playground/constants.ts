@@ -11,6 +11,9 @@ export const DASHBOARD_URL = import.meta.env.DEV
 	? "/"
 	: "https://dashboard.dicelette.app";
 
+/** Logs in on the dashboard host (where the OAuth callback lives), then comes back here. */
+export const LOGIN_URL = `${import.meta.env.DEV ? "" : DASHBOARD_URL}/api/auth/discord?redirect=playground`;
+
 export const DEFAULT_OPTIONS: PlaygroundOptions = {
 	expression: "1d20+5>=15",
 	pseudo: "",
