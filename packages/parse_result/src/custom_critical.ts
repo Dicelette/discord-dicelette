@@ -3,6 +3,7 @@ import {
 	type CustomCritical,
 	createStatVariables,
 	DiceTypeError,
+	evaluate,
 	generateStatsDice,
 	generateStatsVariables,
 	inlineStatVariables,
@@ -18,7 +19,6 @@ import {
 	type BotErrorOptions,
 	DICE_COMPILED_PATTERNS,
 } from "@dicelette/utils";
-import { evaluate } from "mathjs";
 import { getRoll } from "./dice_extractor";
 import type { Sign } from "./interfaces";
 
