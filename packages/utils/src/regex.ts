@@ -110,6 +110,8 @@ export const PARSE_RESULT_PATTERNS = {
 export const CHARACTER_DETECTION = / @([\p{L}\p{M}._-]+)/u;
 /** A user, role or channel mention, or a profile link: forbidden in character names, read as the roll author. */
 export const NAME_MENTION_PATTERN = /<(?:@[!&]?|#)\d+>|discord\.com\/users\/\d+/;
+/** Discord markup (mentions, channels, emojis, timestamps): its `<`/`>` are never comparison signs. */
+export const DISCORD_MARKUP = /<(?:@[!&]?\d+|#\d+|a?:\w+:\d+|t:-?\d+(?::[a-zA-Z])?)>/g;
 export const MENTION_ID_DETECTION = /<[@#]&?(\d+)>>?/;
 export const COMPILED_COMMENTS = /^(_ _|\s+)?(?<comment>\*.*?\*)$/gm;
 /** The roll author in a rendered roll-result message: the first mention, or the profile link on the character name. */

@@ -205,6 +205,13 @@ describe("dice_extractor", () => {
 			expect(isRolling(message)).toBeUndefined();
 		});
 
+		it("keeps a mention after a comparison as the comment", () => {
+			const mention = "<@123456789012345678>";
+			const result = isRolling(`1d100<=$force ${mention}`, { stats: { force: 30 } });
+			expect(result?.result.compare).toEqual({ sign: "<=", value: 30 });
+			expect(result?.result.comment).toContain(mention);
+		});
+
 		it("should return undefined for invalid dice content", () => {
 			const content = "just a message";
 

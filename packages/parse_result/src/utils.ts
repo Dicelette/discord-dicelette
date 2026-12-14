@@ -15,7 +15,7 @@ import {
 	replaceUnknown,
 } from "@dicelette/core";
 import type { Translation } from "@dicelette/types";
-import { DICE_COMPILED_PATTERNS, logger } from "@dicelette/utils";
+import { DICE_COMPILED_PATTERNS, DISCORD_MARKUP, logger } from "@dicelette/utils";
 import { evaluate } from "mathjs";
 import moment from "moment";
 import { parseOpposition } from "./custom_critical";
@@ -195,14 +195,15 @@ export function filterStatsInDamage(
 }
 
 /** Finds a dice's opposition comparator (`1d20>15>20` → `>20`) and the dice without it. Critical/`{{...}}` blocks
- * are masked (not removed) so a comparator inside an unresolved block isn't mistaken for one, and offsets stay intact. */
+ * and Discord mentions are masked (not removed) so a comparator inside an unresolved block isn't mistaken for one, and offsets stay intact. */
 export function extractOpposition(
 	dice: string
 ): { dice: string; first: string; second: string } | undefined {
 	const mask = (block: string) => "0".repeat(block.length);
 	const masked = dice
 		.replace(REMOVER_PATTERN.CRITICAL_BLOCK, mask)
-		.replace(FORMULA_BLOCK, mask);
+		.replace(FORMULA_BLOCK, mask)
+		.replace(DISCORD_MARKUP, mask);
 	const match = DICE_COMPILED_PATTERNS.OPPOSITION.exec(masked);
 	if (!match?.groups) return undefined;
 	const { first, second } = match.groups;
