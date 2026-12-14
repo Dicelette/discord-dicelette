@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/style/useNamingConvention: Testing with mock data */
 import type { ApiImportSources } from "@dicelette/api";
 import { expect, type Page, test } from "@playwright/test";
 import {
