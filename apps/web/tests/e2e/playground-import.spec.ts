@@ -66,7 +66,7 @@ test("importe les statistiques d'un personnage du serveur", async ({ page }) => 
 	await expect(page.locator('input[value="20"]')).toBeVisible();
 });
 
-test("les serveurs quittés sont masqués par défaut", async ({ page }) => {
+test("la case filtre sur les serveurs quittés", async ({ page }) => {
 	await mockAuthMe(page);
 	await page.route("**/api/account/import-sources", (route) =>
 		route.fulfill({ json: SOURCES })
@@ -80,10 +80,8 @@ test("les serveurs quittés sont masqués par défaut", async ({ page }) => {
 
 	await page.getByLabel(fr.playground.import.showLeft.replace("{count}", "1")).check();
 	await page.getByRole("combobox", { name: fr.playground.import.server }).click();
-	await expect(
-		page.getByRole("option", { name: fr.playground.import.leftServers })
-	).toBeVisible();
 	await expect(page.getByRole("option", { name: "Vieux serveur" })).toBeVisible();
+	await expect(page.getByRole("option", { name: MOCK_GUILD.name })).toHaveCount(0);
 });
 
 test("importe un fichier JSON", async ({ page }) => {

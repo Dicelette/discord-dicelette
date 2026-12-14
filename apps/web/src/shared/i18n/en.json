@@ -387,7 +387,6 @@
 			"json": "Import a JSON",
 			"jsonHelper": "A name → value object, or an object with a stats, statistics or attributes key.",
 			"jsonInvalid": "No statistics found in this file.",
-			"leftServers": "Servers you left",
 			"loadError": "Unable to load the data.",
 			"login": "Log in to the dashboard to import from a server.",
 			"loginButton": "Log in",
@@ -395,7 +394,7 @@
 			"noStats": "No statistics",
 			"replace": "Replace the current statistics",
 			"server": "Server",
-			"showLeft": "Show servers you left ({count})",
+			"showLeft": "Only servers you left ({count})",
 			"source": "Data",
 			"title": "Import statistics"
 		},

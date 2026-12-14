@@ -21,7 +21,6 @@ import {
 	ListItemAvatar,
 	ListItemButton,
 	ListItemText,
-	ListSubheader,
 	MenuItem,
 	TextField,
 	Typography,
@@ -143,11 +142,12 @@ export default function ImportDialog({ open, onClose, onImport }: Props) {
 			: []),
 		...current,
 	];
-	const leftVisible = showLeft || !servers.length;
+	const onlyLeft = showLeft || !servers.length;
+	const listed = onlyLeft ? left : servers;
 
 	const toggleLeft = (checked: boolean) => {
 		setShowLeft(checked);
-		if (!checked && left.some((g) => g.id === server)) setServer("");
+		setServer("");
 	};
 
 	const serverItem = (g: (typeof servers)[number]) => (
@@ -197,11 +197,7 @@ export default function ImportDialog({ open, onClose, onImport }: Props) {
 								size="small"
 								sx={{ mt: 1 }}
 							>
-								{servers.map(serverItem)}
-								{leftVisible && left.length > 0 && (
-									<ListSubheader>{t("playground.import.leftServers")}</ListSubheader>
-								)}
-								{leftVisible && left.map(serverItem)}
+								{listed.map(serverItem)}
 							</TextField>
 							{servers.length > 0 && left.length > 0 && (
 								<FormControlLabel

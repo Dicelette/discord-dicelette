@@ -387,7 +387,6 @@
 			"json": "Importer un JSON",
 			"jsonHelper": "Un objet nom → valeur, ou un objet avec une clé stats, statistics ou attributes.",
 			"jsonInvalid": "Aucune statistique trouvée dans ce fichier.",
-			"leftServers": "Serveurs quittés",
 			"loadError": "Impossible de charger les données.",
 			"login": "Connectez-vous au dashboard pour importer depuis un serveur.",
 			"loginButton": "Se connecter",
@@ -395,7 +394,7 @@
 			"noStats": "Aucune statistique",
 			"replace": "Remplacer les statistiques actuelles",
 			"server": "Serveur",
-			"showLeft": "Afficher les serveurs quittés ({count})",
+			"showLeft": "Uniquement les serveurs quittés ({count})",
 			"source": "Données",
 			"title": "Importer des statistiques"
 		},
