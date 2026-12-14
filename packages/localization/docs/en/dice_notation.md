@@ -1,4 +1,5 @@
 # Dice Notation Guide
+
 - **Basic Dice Rolls**: Perform standard dice rolls using the format `XdY`, where `X` is the number of dice and `Y` is the number of sides. Example: `2d6` rolls two 6-sided dice.
 - **[Dice Groups](<https://dice-roller.github.io/documentation/guide/notation/group-rolls.html>)**: Group multiple dice rolls together for complex scenarios. Example: `(1d6, 2d8)`.
 - **[Modifiers](<https://dice-roller.github.io/documentation/guide/notation/modifiers.html>)**: Apply mathematical operations to dice rolls, such as adding or subtracting values. Example: `1d20+5`.

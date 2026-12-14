@@ -94,11 +94,7 @@ export function gaugeEmoji(type: "success" | "failure", value: number) {
 }
 
 export type KarmaOption =
-	| "criticalSuccess"
-	| "criticalFailure"
-	| "success"
-	| "failure"
-	| "total";
+	"criticalSuccess" | "criticalFailure" | "success" | "failure" | "total";
 export type KarmaSortMode = "brut" | "ratio";
 export const ALL_KARMA_OPTIONS: KarmaOption[] = [
 	"total",

@@ -1,4 +1,5 @@
 ## Notations prises en charge par Dicelette :
+
 - **Lancers de dés basiques** : Effectuez des lancers de dés standard en utilisant le format `XdY`, où `X` est le nombre de dés et `Y` est le nombre de faces. Exemple : `2d6` lance deux dés à 6 faces.
 - **[Groupes de dés](<https://dice-roller.github.io/documentation/guide/notation/group-rolls.html>)** : Regroupez plusieurs lancers de dés pour des scénarios complexes. Exemple : `(1d6, 2d8)`.
 - **[Modificateurs](<https://dice-roller.github.io/documentation/guide/notation/modifiers.html>)** : Appliquez des opérations mathématiques aux lancers de dés, comme ajouter ou soustraire des valeurs. Exemple : `1d20+5`.
