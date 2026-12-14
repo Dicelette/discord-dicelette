@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.1.0](https://github.com/Dicelette/discord-dicelette/compare/6.0.2...6.1.0) (2026-12-14)
+
+### Features
+
+* **playground:** import statistics from a server or a JSON file ([#92](https://github.com/Dicelette/discord-dicelette/issues/92)) ([8e1f9cf](https://github.com/Dicelette/discord-dicelette/commit/8e1f9cf58738d47aec289fa3767d0812f139dcdd))
+
 ## [6.0.2](https://github.com/Dicelette/discord-dicelette/compare/6.0.1...6.0.2) (2026-12-13)
 
 ### Bug Fixes
