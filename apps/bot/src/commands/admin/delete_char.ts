@@ -214,7 +214,7 @@ async function deleteMessages(ids: UserMessageId[], interaction: Djs.CommandInte
 		const userThread = await searchUserChannel(interaction, id[1]);
 		if (!userThread) continue;
 		try {
-			const message = await userThread.messages.fetch(id[1]);
+			const message = await userThread.messages.fetch(id[0]);
 			await message.delete();
 		} catch (e) {
 			logger.warn(e as Error, "deleteChar: no message found - No problem");
