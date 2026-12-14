@@ -1,12 +1,23 @@
 {
 	"account": {
 		"data": {
+			"attributes": "Attributs",
+			"characters": "Personnages",
 			"confirmText": "Vos paramètres de compte, vos paramètres sur chaque serveur (snippets, attributs, options) et vos statistiques de critiques seront supprimés définitivement.",
 			"confirmTitle": "Supprimer vos données ?",
 			"delete": "Supprimer mes données",
 			"deleted": "Vos données ont été supprimées.",
-			"description": "Téléchargez tout ce que le bot conserve sur vous (paramètres du compte, paramètres et statistiques de critiques par serveur), ou supprimez-le. Les fiches de personnage appartiennent aux serveurs et ne sont pas concernées.",
-			"export": "Exporter mes données"
+			"description": "Voici tout ce que le bot conserve sur vous, serveur par serveur, y compris ceux que vous avez quittés. Vous pouvez l'exporter ou supprimer vos paramètres et statistiques. Les fiches de personnage appartiennent aux serveurs et ne sont pas supprimées.",
+			"empty": "Aucune donnée liée à un serveur.",
+			"export": "Exporter mes données",
+			"private": "Privée",
+			"servers": {
+				"current": "Serveurs actuels",
+				"left": "Serveurs quittés",
+				"leftHint": "Vous n'êtes plus membre de ces serveurs, mais vos fiches y sont toujours enregistrées."
+			},
+			"snippets": "Snippets",
+			"summary": "Personnages : {characters} · Jets : {rolls}"
 		},
 		"loadError": "Impossible de charger les paramètres de votre compte.",
 		"menu": "Mon compte",
@@ -383,6 +394,7 @@
 			"noStats": "Aucune statistique",
 			"replace": "Remplacer les statistiques actuelles",
 			"server": "Serveur",
+			"showLeft": "Uniquement les serveurs quittés ({count})",
 			"source": "Données",
 			"title": "Importer des statistiques"
 		},

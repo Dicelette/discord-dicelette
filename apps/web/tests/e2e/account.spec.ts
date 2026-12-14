@@ -1,4 +1,4 @@
-import type { RollDisplay } from "@dicelette/types";
+import type { ApiAccountData, RollDisplay } from "@dicelette/types";
 import { expect, type Page, test } from "@playwright/test";
 import { languages, mockAuthMe, mockGuilds } from "./fixtures/api-mocks";
 
@@ -71,11 +71,61 @@ test("les paramètres joueur du compte s'enregistrent", async ({ page }) => {
 		.toMatchObject({ customFormula: "$*2", sendDmWhenGmRoll: true });
 });
 
+const ACCOUNT_DATA: ApiAccountData = {
+	userId: "1",
+	account: {},
+	guilds: [
+		{
+			id: "10",
+			name: "Taverne",
+			icon: null,
+			member: true,
+			settings: { createLinkTemplate: {} as never, attributes: { force: 3 } },
+			criticalCount: { success: 4, failure: 2, criticalSuccess: 1, criticalFailure: 0 },
+			characters: [],
+		},
+		{
+			id: "20",
+			name: "Ancienne campagne",
+			icon: null,
+			member: false,
+			characters: [
+				{
+					charName: "Lia",
+					isPrivate: true,
+					discordLink: "https://discord.com/channels/20/2/3",
+					stats: [{ name: "Force", value: "12" }],
+					damage: null,
+				},
+			],
+		},
+	],
+};
+
+test("les données du compte sont listées par serveur, serveurs quittés à part", async ({
+	page,
+}) => {
+	await page.route("**/api/account/data", (route) =>
+		route.fulfill({ json: ACCOUNT_DATA })
+	);
+	await openAccount(page, fr.account.tabs.data);
+
+	await expect(page.getByText(fr.account.data.servers.current)).toBeVisible();
+	await expect(page.getByText(fr.account.data.servers.left)).toBeVisible();
+	await page.getByText("Ancienne campagne").click();
+	await expect(page.getByText("Lia")).toBeVisible();
+	await expect(page.getByText(fr.account.data.private)).toBeVisible();
+	await page.getByText("Taverne").click();
+	await expect(page.getByText("force", { exact: true })).toBeVisible();
+});
+
 test("les données du compte se suppriment après confirmation", async ({ page }) => {
 	let deleted = false;
 	await page.route("**/api/account/data", async (route) => {
-		if (route.request().method() === "DELETE") deleted = true;
-		await route.fulfill({ json: { ok: true } });
+		if (route.request().method() === "DELETE") {
+			deleted = true;
+			await route.fulfill({ json: { ok: true } });
+		} else await route.fulfill({ json: { ...ACCOUNT_DATA, guilds: [] } });
 	});
 	await openAccount(page, fr.account.tabs.data);
 

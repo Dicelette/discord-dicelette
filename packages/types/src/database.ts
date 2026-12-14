@@ -1,5 +1,6 @@
 import type { Critical, CustomCritical, FlagSymbols, SortOrder } from "@dicelette/core";
 import type * as Djs from "discord.js";
+import type { Count } from "..";
 import type { UserOptionValues } from "./userOptions";
 
 /** Delay before roll results are deleted when `deleteAfter` is unset (ms); `0` keeps them. */
@@ -235,5 +236,30 @@ export interface ApiImportSources {
 		icon: string | null;
 		attributes?: Record<string, number | string>;
 		characters: number;
+		/** False when the user left the server. */
+		member: boolean;
+	}[];
+}
+
+export interface ApiAccountCharacter {
+	charName: string | null;
+	isPrivate: boolean;
+	discordLink: string;
+	stats: { name: string; value: string }[] | null;
+	damage: { name: string; value: string }[] | null;
+}
+
+/** Everything stored for a user, server by server (including servers they left). */
+export interface ApiAccountData {
+	userId: string;
+	account: UserPreferences;
+	guilds: {
+		id: string;
+		name: string;
+		icon: string | null;
+		member: boolean;
+		settings?: UserSettingsData;
+		criticalCount?: Count;
+		characters: ApiAccountCharacter[];
 	}[];
 }

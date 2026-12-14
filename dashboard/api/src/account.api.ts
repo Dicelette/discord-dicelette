@@ -1,6 +1,11 @@
 import { createAuthEndpoint } from "./api-builder";
 import { api } from "./client";
-import type { ApiAccountSettings, ApiImportSources, ApiValidationResult } from "./types";
+import type {
+	ApiAccountData,
+	ApiAccountSettings,
+	ApiImportSources,
+	ApiValidationResult,
+} from "./types";
 
 const validateEntriesRaw = createAuthEndpoint<ApiValidationResult>(
 	api,
@@ -11,7 +16,7 @@ const validateEntriesRaw = createAuthEndpoint<ApiValidationResult>(
 export const accountApi = {
 	get: createAuthEndpoint<ApiAccountSettings>(api, "get", "/account"),
 	update: createAuthEndpoint<ApiAccountSettings>(api, "patch", "/account"),
-	exportData: createAuthEndpoint<unknown>(api, "get", "/account/data"),
+	getData: createAuthEndpoint<ApiAccountData>(api, "get", "/account/data"),
 	deleteData: createAuthEndpoint<void>(api, "delete", "/account/data"),
 	importSources: createAuthEndpoint<ApiImportSources>(
 		api,

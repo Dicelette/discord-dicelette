@@ -20,7 +20,9 @@ const SOURCES: ApiImportSources = {
 			icon: null,
 			attributes: { Bonus: "2" },
 			characters: 1,
+			member: true,
 		},
+		{ id: "99", name: "Vieux serveur", icon: null, characters: 2, member: false },
 	],
 };
 
@@ -54,7 +56,7 @@ test("importe les statistiques d'un personnage du serveur", async ({ page }) => 
 	);
 	await openImport(page);
 
-	await page.getByLabel(fr.playground.import.server).click();
+	await page.getByRole("combobox", { name: fr.playground.import.server }).click();
 	await page.getByRole("option", { name: MOCK_GUILD.name }).click();
 	await page.getByRole("button", { name: /Aragorn/ }).click();
 	await expect(page.getByRole("dialog")).toBeHidden();
@@ -62,6 +64,24 @@ test("importe les statistiques d'un personnage du serveur", async ({ page }) => 
 	await statsPage(page).click();
 	await expect(page.locator('input[value="Force"]')).toBeVisible();
 	await expect(page.locator('input[value="20"]')).toBeVisible();
+});
+
+test("la case filtre sur les serveurs quittés", async ({ page }) => {
+	await mockAuthMe(page);
+	await page.route("**/api/account/import-sources", (route) =>
+		route.fulfill({ json: SOURCES })
+	);
+	await openImport(page);
+
+	await page.getByRole("combobox", { name: fr.playground.import.server }).click();
+	await expect(page.getByRole("option", { name: MOCK_GUILD.name })).toBeVisible();
+	await expect(page.getByRole("option", { name: "Vieux serveur" })).toHaveCount(0);
+	await page.keyboard.press("Escape");
+
+	await page.getByLabel(fr.playground.import.showLeft.replace("{count}", "1")).check();
+	await page.getByRole("combobox", { name: fr.playground.import.server }).click();
+	await expect(page.getByRole("option", { name: "Vieux serveur" })).toBeVisible();
+	await expect(page.getByRole("option", { name: MOCK_GUILD.name })).toHaveCount(0);
 });
 
 test("importe un fichier JSON", async ({ page }) => {
