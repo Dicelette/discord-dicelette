@@ -394,7 +394,7 @@
 			"noStats": "No statistics",
 			"replace": "Replace the current statistics",
 			"server": "Server",
-			"showLeft": "Only servers you left ({count})",
+			"showLeft": "Only servers left ({count})",
 			"source": "Data",
 			"title": "Import statistics"
 		},
