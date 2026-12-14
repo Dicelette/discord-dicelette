@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.2.2](https://github.com/Dicelette/discord-dicelette/compare/6.2.1...6.2.2) (2026-12-14)
+
+### Features
+
+* **dashboard:** list account data per server + server left filter on dashboard ([73deeea](https://github.com/Dicelette/discord-dicelette/commit/73deeea5e0f84967f710da520f28be929a3e4cce))
+
+### Bug Fixes
+
+* **playground:** return to the playground after login and ignore stale auth cookies ([6db97ed](https://github.com/Dicelette/discord-dicelette/commit/6db97ed58b74f19446ab21c19b5f802d2898b42b))
+
 ## [6.2.1](https://github.com/Dicelette/discord-dicelette/compare/6.2.0...6.2.1) (2026-12-14)
 
 ### Bug Fixes
