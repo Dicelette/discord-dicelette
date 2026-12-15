@@ -15,7 +15,11 @@ import type {
 import { important, logger } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import Enmap, { type EnmapOptions } from "enmap";
+import { LRUCache } from "lru-cache";
 import "uniformize";
+
+/** Characters not written for a day are dropped from memory. */
+const CHARACTER_CACHE_TTL = 24 * 60 * 60 * 1000;
 
 export interface TemplateAutocompleteCache {
 	damageNames: string[];
@@ -45,8 +49,17 @@ export class EClient extends Djs.Client {
 	/** Timeout handles for `trivialCache` cleanup, keyed the same way; cleared when entries are manually deleted. */
 	public trivialCacheTimeouts: Map<string, NodeJS.Timeout> = new Map();
 
-	/** Last-cache-write timestamp (ms) per `guildId:userId`, used for TTL-based cleanup. */
-	public characterCacheTimestamps: Map<string, number> = new Map();
+	/** Last-cache-write timestamp (ms) per `guildId:userId`: an expired or evicted entry drops its
+	 * characters, re-fetched on next access. */
+	public characterCacheTimestamps = new LRUCache<string, number>({
+		max: 100_000,
+		ttl: CHARACTER_CACHE_TTL,
+		dispose: (_ts, key, reason) => {
+			if (reason !== "expire" && reason !== "evict") return;
+			const [guildId, userId] = key.split(":");
+			if (this.characters.has(guildId, userId)) this.characters.delete(guildId, userId);
+		},
+	});
 
 	public status: BotStatus = {
 		text: "Bringing chaos !",
@@ -147,10 +160,8 @@ export class EClient extends Djs.Client {
 	/** Removes character data and its TTL timestamp(s); omit `userId` to clear the whole guild. */
 	deleteCharacter(guildId: string, userId?: string) {
 		if (userId) {
-			const key = `${guildId}:${userId}`;
 			if (this.characters.has(guildId, userId)) this.characters.delete(guildId, userId);
-			if (this.characterCacheTimestamps.has(key))
-				this.characterCacheTimestamps.delete(key);
+			this.characterCacheTimestamps.delete(`${guildId}:${userId}`);
 			return;
 		}
 		if (this.characters.has(guildId)) this.characters.delete(guildId);

@@ -227,25 +227,13 @@ async function fetchAllCharacter(client: EClient, guild: Djs.Guild) {
 	});
 }
 
-/** Periodically evicts character cache entries older than `maxAge`; evicted entries are re-fetched on next access. */
-function startCacheCleanup(
-	client: EClient,
-	maxAge = 24 * 60 * 60 * 1000,
-	interval = 60 * 60 * 1000
-) {
+/** Periodically drops expired character cache entries, re-fetched on next access. */
+function startCacheCleanup(client: EClient, interval = 60 * 60 * 1000) {
 	// unref so the timer doesn't block process exit on graceful shutdown.
 	setInterval(() => {
-		const now = Date.now();
-		let count = 0;
-		for (const [key, ts] of client.characterCacheTimestamps) {
-			if (now - ts > maxAge) {
-				const sep = key.indexOf(":");
-				const guildId = key.slice(0, sep);
-				const userId = key.slice(sep + 1);
-				client.deleteCharacter(guildId, userId);
-				count++;
-			}
-		}
+		const before = client.characterCacheTimestamps.size;
+		client.characterCacheTimestamps.purgeStale();
+		const count = before - client.characterCacheTimestamps.size;
 		if (count > 0) logger.info(`Cache cleanup: evicted ${count} stale character entries`);
 	}, interval).unref();
 }

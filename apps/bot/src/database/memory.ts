@@ -1,3 +1,4 @@
+import type { EClient } from "@dicelette/client";
 import type { Characters, Translation, UserData } from "@dicelette/types";
 import { uniformizeRecords } from "@dicelette/utils";
 import { getUserByEmbed } from "database";
@@ -22,7 +23,7 @@ export async function updateMemory(
 	userID: string,
 	_ul: Translation,
 	data: Partial<{ userData: UserData; message: Djs.Message; embeds: Djs.EmbedBuilder[] }>,
-	timestamps?: Map<string, number>
+	timestamps?: EClient["characterCacheTimestamps"]
 ) {
 	let { userData, message, embeds } = data;
 	if (!userData) {
@@ -57,7 +58,7 @@ export function deleteUserInChar(
 	userId: string,
 	guildId: string,
 	charName?: string | null,
-	timestamps?: Map<string, number>
+	timestamps?: EClient["characterCacheTimestamps"]
 ) {
 	const userData = characters.get(guildId, userId);
 	if (userData) {
