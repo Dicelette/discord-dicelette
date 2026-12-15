@@ -454,6 +454,13 @@
 		},
 		"invalidFormula": "Formule invalide : `{{- formula}}`",
 		"malformedMacros": "Les macros semblent avoir été mal renseignées.",
+		"math": {
+			"disabled_function": "La fonction `{{- detail}}` n'est pas autorisée.",
+			"function_definition": "Les définitions de fonctions ne sont pas autorisées.",
+			"too_long": "La formule dépasse la limite de {{- detail}} caractères.",
+			"undefined_function": "La fonction `{{- detail}}` n'existe pas ou n'est pas autorisée.",
+			"undefined_symbol": "La valeur `{{- detail}}` est inconnue."
+		},
 		"maxGreater": "Le maximum doit être supérieur au minimum.",
 		"missingPermission": "## [DISCORD] :warning: __Erreur__ : **PERMISSIONS MANQUANTES**\nLe bot n'a pas les permissions pour faire l'action demandées. Vérifié qu'il a bien accès au channel/thread demandé !\n",
 		"mustBeGreater": "La valeur `{{- value}}` doit être plus grande que `{{- min}}`.",

@@ -454,6 +454,13 @@
 		},
 		"invalidFormula": "Invalid formula: `{{- formula}}`",
 		"malformedMacros": "Macros seems to be malformed.",
+		"math": {
+			"disabled_function": "The `{{- detail}}` function is not allowed.",
+			"function_definition": "Function definitions are not allowed.",
+			"too_long": "The formula exceeds the {{- detail}} characters limit.",
+			"undefined_function": "The `{{- detail}}` function doesn't exist or isn't allowed.",
+			"undefined_symbol": "Unknown value `{{- detail}}`."
+		},
 		"maxGreater": "The maximum must be superior to the minimum.",
 		"missingPermission": "## [DISCORD] **MISSING PERMISSIONS**\nThe bot does not have the permissions to perform the requested action. Check that it has access to the requested channel/thread!",
 		"mustBeGreater": "The `{{- value}}` value must be greater than `{{- min}}`.",

@@ -17,7 +17,7 @@ import {
 	getUserSettings,
 	resolveUserAttributes,
 } from "@dicelette/helpers";
-import { ln, t } from "@dicelette/localization";
+import { lDiceError, ln, t } from "@dicelette/localization";
 import { asciiSign, getRoll, goodSignToAscii, timestamp } from "@dicelette/parse_result";
 import { EMOJI_MATH, type Translation, type UserData } from "@dicelette/types";
 import { capitalizeBetweenPunct, logger } from "@dicelette/utils";
@@ -286,7 +286,8 @@ export async function calculate(
 			true
 		);
 	} catch (error) {
-		const embed = embedError((error as Error).message ?? ul("error.calc"), ul);
+		const message = lDiceError(error as Error, ul) ?? (error as Error).message;
+		const embed = embedError(message || ul("error.calc"), ul);
 		await interaction.reply({
 			embeds: [embed],
 			flags: hide ? Djs.MessageFlags.Ephemeral : undefined,
