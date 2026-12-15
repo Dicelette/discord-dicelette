@@ -2,6 +2,7 @@ import {
 	DiceTypeError,
 	EmptyObjectError,
 	FormulaError,
+	MathError,
 	NoStatisticsError,
 } from "@dicelette/core";
 import {
@@ -167,13 +168,10 @@ export function diceTypeError(
 	});
 }
 
-// TODO: use `instanceof MathError` once the bot depends on a core version exporting it.
-type MathErrorLike = Error & { reason: string; detail?: string | number };
-
 /** Localizes a restricted mathjs error from `@dicelette/core`; undefined for any other value. */
 function mathError(ul: TFunction<"translation", undefined>, e: unknown) {
-	if (!(e instanceof Error) || e.name !== "Math_Error") return;
-	const { reason, detail } = e as MathErrorLike;
+	if (!(e instanceof MathError)) return;
+	const { reason, detail } = e;
 	switch (reason) {
 		case "disabled_function":
 			return ul("error.math.disabled_function", { detail });
