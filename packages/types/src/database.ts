@@ -1,6 +1,7 @@
 import type { Critical, CustomCritical, FlagSymbols, SortOrder } from "@dicelette/core";
 import type * as Djs from "discord.js";
 import type { Count } from "..";
+import type { AutoRole, StripOOC, TemplateResult } from "./schemas";
 import type { UserOptionValues } from "./userOptions";
 
 /** Delay before roll results are deleted when `deleteAfter` is unset (ms); `0` keeps them. */
@@ -36,11 +37,7 @@ export interface GuildData {
 	privateChannel?: string;
 	/** Whether the guild's userMessageId was migrated. */
 	converted?: boolean;
-	/** Auto role when a user is created or edited. */
-	autoRole?: {
-		dice?: string;
-		stats?: string;
-	};
+	autoRole?: AutoRole;
 	/** Adds a context link in logs, pointing to the interaction, or the prior message when auto-deletion is enabled. */
 	context?: boolean;
 	/** Adds a link to the log entry in the roll result. */
@@ -100,35 +97,6 @@ export interface RollDisplay {
 	/** Die flag symbols overriding the Discord defaults (`DISCORD_FLAG_DEFAULTS`); `""` hides one. */
 	flagSymbols?: FlagSymbols;
 }
-
-export interface TemplateResult {
-	/** Default: `{{info}} {{result}}` */
-	results: string;
-	/** Default: `[[{{stats}} {{results}}]](<{{link}}>)` */
-	final: string;
-	/** Default: `; ` */
-	joinResult: string;
-	format: {
-		/** Format when no statistic is used. Default: `__{{stat}}__:` */
-		name: string;
-		/** Default: `{{info}} -` */
-		info: string;
-		/** Default: `{{dice}}` */
-		dice: string;
-		/** Default: `{{original_dice}}` */
-		originalDice: string;
-		/** Default: `{{character}}` */
-		character: string;
-	};
-}
-
-export type StripOOC = {
-	regex: string;
-	forwardId: string;
-	threadMode: boolean;
-	timer: number;
-	categoryId: string[];
-};
 
 export type UserGuildData = {
 	charName?: string | null;
