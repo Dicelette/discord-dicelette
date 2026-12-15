@@ -228,7 +228,7 @@ export async function getUserFrom(
 	const guildData = client.settings;
 	const characters = client.characters;
 
-	const getChara = getCharaInMemory(characters, userId, guildId, charName);
+	const getChara = getCharaInMemory(client, userId, guildId, charName);
 	if (
 		getChara &&
 		!options?.fetchAvatar &&

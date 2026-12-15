@@ -52,11 +52,12 @@ export class EClient extends Djs.Client {
 		ttl: TRIVIAL_CACHE_TTL_MS,
 	});
 
-	/** Last-cache-write timestamp (ms) per `guildId:userId`: an expired or evicted entry drops its
+	/** Last write or read (ms) per `guildId:userId`: an expired or evicted entry drops its
 	 * characters, re-fetched on next access. */
 	public characterCacheTimestamps = new LRUCache<string, number>({
 		max: CHARACTER_CACHE_MAX_SIZE,
 		ttl: CHARACTER_CACHE_TTL_MS,
+		updateAgeOnGet: true,
 		dispose: (_ts, key, reason) => {
 			if (reason !== "expire" && reason !== "evict") return;
 			const [guildId, userId] = key.split(":");
