@@ -10,7 +10,7 @@ import type {
 	UserMessageId,
 } from "@dicelette/types";
 import { filterChoices, logger } from "@dicelette/utils";
-import { deleteUser, deleteUserInChar, getRecordChar } from "database";
+import { deleteUser, deleteUserData, deleteUserInChar, getRecordChar } from "database";
 import * as Djs from "discord.js";
 import i18next from "i18next";
 import { embedError } from "messages";
@@ -223,12 +223,8 @@ async function deleteAllUserData(
 		(data) => data.messageId
 	);
 
+	deleteUserData(client, interaction.guild!.id, user?.id ?? interaction.user.id);
 	await deleteMessages(idToDelete, interaction);
-
-	client.settings.delete(
-		interaction.guild!.id,
-		`user.${user?.id ?? interaction.user.id}`
-	);
 }
 
 async function confirmToDelete(

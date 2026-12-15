@@ -23,6 +23,16 @@ export function deleteUser(
 	return guildData;
 }
 
+/** Removes the user key itself: `settings.delete(guild, "user.<id>")` would leave it as `undefined`. */
+export function deleteUserData(client: EClient, guildId: string, userId: string) {
+	const users = client.settings.get(guildId, "user");
+	if (users && userId in users) {
+		delete users[userId];
+		client.settings.set(guildId, users, "user");
+	}
+	client.deleteCharacter(guildId, userId);
+}
+
 export function deleteByMessageIds(
 	messageId: UserMessageId,
 	guild: Djs.Guild,
@@ -34,15 +44,14 @@ export function deleteByMessageIds(
 	if (!dbUser) return;
 	for (const user of Object.keys(dbUser)) {
 		const userChars = dbUser[user];
+		if (!userChars) continue;
 		const char = userChars.findIndex((char) => {
 			return char.messageId === messageId;
 		});
 		if (char !== -1) {
 			userChars.splice(char, 1);
-			if (userChars.length === 0) {
-				db.delete(guild.id, `user.${user}`);
-				if (characters.get(guild.id, user)) client.deleteCharacter(guild.id, user);
-			} else {
+			if (userChars.length === 0) deleteUserData(client, guild.id, user);
+			else {
 				db.set(guild.id, userChars, `user.${user}`);
 				deleteUserInChar(
 					characters,
@@ -88,6 +97,7 @@ function cleanUserDB(
 	if (!thread.isTextBased()) return;
 	// If a private channel was deleted, only that character's sheet is removed here.
 	for (const [user, data] of Object.entries(dbUser)) {
+		if (!data) continue;
 		const filterChar = data.filter((char) => {
 			return char.messageId[1] !== thread.id;
 		});
@@ -97,10 +107,8 @@ function cleanUserDB(
 		logger.trace(
 			`Deleted ${data.length - filterChar.length} characters for user ${user}`
 		);
-		if (filterChar.length === 0) {
-			guildDB.delete(thread.guild.id, `user.${user}`);
-			client.deleteCharacter(thread.guild.id, user);
-		} else guildDB.set(thread.guild.id, filterChar, `user.${user}`);
+		if (filterChar.length === 0) deleteUserData(client, thread.guild.id, user);
+		else guildDB.set(thread.guild.id, filterChar, `user.${user}`);
 		if (charDeleted)
 			deleteUserInChar(
 				characters,
