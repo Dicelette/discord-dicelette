@@ -1,47 +1,28 @@
-import vm from "node:vm";
+import { LRUCache } from "lru-cache";
+import { isSafe } from "redos-detector";
 import { createRegexFromText, regexTest } from "./regex";
 
-/** Strings shaped to trigger catastrophic backtracking, regardless of the pattern's actual target characters. */
-const REDOS_PROBES = [
-	`${"a".repeat(50)}!`,
-	`${" ".repeat(50)}!`,
-	`${"ab".repeat(30)}!`,
-	`${"(".repeat(50)}!`,
-	`${"0".repeat(50)}!`,
-];
+const REDOS_TIMEOUT_MS = 200;
 
-const REDOS_TIMEOUT_MS = 80;
-
-/** Checks that a user-supplied regex can't freeze the event loop, via adversarial inputs run with a hard timeout. */
+/** Checks that a user-supplied regex can't freeze the event loop (catastrophic backtracking). */
 export function isRegexSafe(pattern: string, flags = ""): boolean {
 	try {
-		new RegExp(pattern, flags);
+		return isSafe(new RegExp(pattern, flags), { timeout: REDOS_TIMEOUT_MS }).safe;
 	} catch {
 		return false;
 	}
-	for (const input of REDOS_PROBES) {
-		try {
-			vm.runInNewContext(
-				"new RegExp(pattern, flags).test(input)",
-				{ flags, input, pattern },
-				{ timeout: REDOS_TIMEOUT_MS }
-			);
-		} catch {
-			return false;
-		}
-	}
-	return true;
 }
 
-const editPrefixes = new Map<string, RegExp | undefined>();
+const editPrefixes = new LRUCache<string, { regex?: RegExp }>({ max: 500 });
 
 /** Regex of a comment edit prefix: `$/regex/flags$` when safe, else the text escaped; undefined when unsafe. */
 export function editPrefixRegex(prefix: string): RegExp | undefined {
-	if (!editPrefixes.has(prefix)) {
-		if (editPrefixes.size >= 500) editPrefixes.clear();
-		editPrefixes.set(prefix, buildEditPrefix(prefix));
+	let cached = editPrefixes.get(prefix);
+	if (!cached) {
+		cached = { regex: buildEditPrefix(prefix) };
+		editPrefixes.set(prefix, cached);
 	}
-	return editPrefixes.get(prefix);
+	return cached.regex;
 }
 
 function buildEditPrefix(prefix: string) {

@@ -12,9 +12,16 @@ import type {
 	UserPreferences,
 	UserSettings,
 } from "@dicelette/types";
+import {
+	CHARACTER_CACHE_MAX_SIZE,
+	CHARACTER_CACHE_TTL_MS,
+	TRIVIAL_CACHE_MAX_SIZE,
+	TRIVIAL_CACHE_TTL_MS,
+} from "@dicelette/types";
 import { important, logger } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import Enmap, { type EnmapOptions } from "enmap";
+import { LRUCache } from "lru-cache";
 import "uniformize";
 
 export interface TemplateAutocompleteCache {
@@ -40,13 +47,23 @@ export class EClient extends Djs.Client {
 
 	/** Cache of trivial (always-true/false) comparisons, to skip streak updates and stop pity from
 	 * triggering on "fake" failures. Only used when pity is enabled. Keys: `guildId:authorId:channelId:(timestamp/60_000[-1])`. */
-	public trivialCache: Set<string> = new Set();
+	public trivialCache = new LRUCache<string, true>({
+		max: TRIVIAL_CACHE_MAX_SIZE,
+		ttl: TRIVIAL_CACHE_TTL_MS,
+	});
 
-	/** Timeout handles for `trivialCache` cleanup, keyed the same way; cleared when entries are manually deleted. */
-	public trivialCacheTimeouts: Map<string, NodeJS.Timeout> = new Map();
-
-	/** Last-cache-write timestamp (ms) per `guildId:userId`, used for TTL-based cleanup. */
-	public characterCacheTimestamps: Map<string, number> = new Map();
+	/** Last write or read (ms) per `guildId:userId`: an expired or evicted entry drops its
+	 * characters, re-fetched on next access. */
+	public characterCacheTimestamps = new LRUCache<string, number>({
+		max: CHARACTER_CACHE_MAX_SIZE,
+		ttl: CHARACTER_CACHE_TTL_MS,
+		updateAgeOnGet: true,
+		dispose: (_ts, key, reason) => {
+			if (reason !== "expire" && reason !== "evict") return;
+			const [guildId, userId] = key.split(":");
+			if (this.characters.has(guildId, userId)) this.characters.delete(guildId, userId);
+		},
+	});
 
 	public status: BotStatus = {
 		text: "Bringing chaos !",
@@ -144,13 +161,17 @@ export class EClient extends Djs.Client {
 		this.characterCacheTimestamps.set(`${guildId}:${userId}`, Date.now());
 	}
 
+	/** Drops the trivial comparisons whose key starts with `prefix` (`guildId:` or `guildId:userId:`). */
+	clearTrivialCache(prefix: string) {
+		for (const key of [...this.trivialCache.keys()])
+			if (key.startsWith(prefix)) this.trivialCache.delete(key);
+	}
+
 	/** Removes character data and its TTL timestamp(s); omit `userId` to clear the whole guild. */
 	deleteCharacter(guildId: string, userId?: string) {
 		if (userId) {
-			const key = `${guildId}:${userId}`;
 			if (this.characters.has(guildId, userId)) this.characters.delete(guildId, userId);
-			if (this.characterCacheTimestamps.has(key))
-				this.characterCacheTimestamps.delete(key);
+			this.characterCacheTimestamps.delete(`${guildId}:${userId}`);
 			return;
 		}
 		if (this.characters.has(guildId)) this.characters.delete(guildId);

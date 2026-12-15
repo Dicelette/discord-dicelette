@@ -6,6 +6,7 @@ import {
 	DICE_NOTATION,
 	DISPLAY_SIGN,
 	EXPLODE_COMPARE_POINT,
+	evaluate,
 	FAILED_SIGN,
 	FORMULA_BLOCK,
 	generateStatsDice,
@@ -16,8 +17,6 @@ import {
 } from "@dicelette/core";
 import type { Translation } from "@dicelette/types";
 import { DICE_COMPILED_PATTERNS, logger, maskBracketComments } from "@dicelette/utils";
-import { evaluate } from "mathjs";
-import moment from "moment";
 import { parseOpposition } from "./custom_critical";
 import { findStatInDiceFormula, getRoll } from "./dice_extractor";
 import type { AsciiSign } from "./interfaces";
@@ -37,8 +36,9 @@ function getStatsRegex(statNames: string[]): RegExp {
 }
 
 export function timestamp(time?: boolean) {
-	if (time) return ` • <t:${moment().unix()}:d>-<t:${moment().unix()}:t>`;
-	return "";
+	if (!time) return "";
+	const now = Math.floor(Date.now() / 1000);
+	return ` • <t:${now}:d>-<t:${now}:t>`;
 }
 
 export function convertExpression(

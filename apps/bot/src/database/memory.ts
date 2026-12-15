@@ -1,15 +1,18 @@
+import type { EClient } from "@dicelette/client";
 import type { Characters, Translation, UserData } from "@dicelette/types";
 import { uniformizeRecords } from "@dicelette/utils";
 import { getUserByEmbed } from "database";
 import type * as Djs from "discord.js";
 
+/** A read keeps the user's characters in cache: their TTL restarts. */
 export function getCharaInMemory(
-	characters: Characters,
+	client: EClient,
 	userID: string,
 	guildID: string,
 	charName?: string | null
 ) {
-	const getChara = characters.get(guildID, userID);
+	const getChara = client.characters.get(guildID, userID);
+	if (getChara) client.characterCacheTimestamps.get(`${guildID}:${userID}`);
 	return getChara?.find((char) => {
 		if (!charName) return char?.userName == null;
 		return char?.userName?.subText(charName, true);
@@ -22,7 +25,7 @@ export async function updateMemory(
 	userID: string,
 	_ul: Translation,
 	data: Partial<{ userData: UserData; message: Djs.Message; embeds: Djs.EmbedBuilder[] }>,
-	timestamps?: Map<string, number>
+	timestamps?: EClient["characterCacheTimestamps"]
 ) {
 	let { userData, message, embeds } = data;
 	if (!userData) {
@@ -57,7 +60,7 @@ export function deleteUserInChar(
 	userId: string,
 	guildId: string,
 	charName?: string | null,
-	timestamps?: Map<string, number>
+	timestamps?: EClient["characterCacheTimestamps"]
 ) {
 	const userData = characters.get(guildId, userId);
 	if (userData) {

@@ -1,17 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
-
-const PRUNE_THRESHOLD = 1024;
+import { LRUCache } from "lru-cache";
 
 export function makeRateLimit(max: number, windowMs: number) {
-	const buckets = new Map<string, number[]>();
-
-	function pruneIfLarge(now: number) {
-		if (buckets.size < PRUNE_THRESHOLD) return;
-		const cutoff = now - windowMs;
-		for (const [key, hits] of buckets) {
-			if (hits.length === 0 || hits[hits.length - 1] <= cutoff) buckets.delete(key);
-		}
-	}
+	// A bucket expires once its last hit leaves the window.
+	const buckets = new LRUCache<string, number[]>({ max: 10_000, ttl: windowMs });
 
 	return function rateLimit(req: Request, res: Response, next: NextFunction): void {
 		const key = req.auth?.userId ?? req.ip ?? "anon";
@@ -26,7 +18,6 @@ export function makeRateLimit(max: number, windowMs: number) {
 		}
 		hits.push(now);
 		buckets.set(key, hits);
-		pruneIfLarge(now);
 		next();
 	};
 }

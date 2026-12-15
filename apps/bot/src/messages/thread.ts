@@ -18,6 +18,7 @@ import {
 } from "@dicelette/utils";
 import { registerUser, setDefaultManagerId, updateMemory } from "database";
 import * as Djs from "discord.js";
+import { LRUCache } from "lru-cache";
 import { deleteAfter, embedError, sendLogs } from "messages";
 import { editUserButtons, searchUserChannel, selectEditMenu } from "utils";
 
@@ -26,7 +27,10 @@ const botErrorOptions: BotErrorOptions = {
 	level: BotErrorLevel.Warning,
 };
 const THREADS_FETCH_TTL_MS = 15_000;
-const threadFetchTimestamps = new Map<string, number>();
+const recentThreadFetches = new LRUCache<string, true>({
+	max: 10_000,
+	ttl: THREADS_FETCH_TTL_MS,
+});
 
 function sortThreadsByDate(threads: Iterable<Djs.AnyThreadChannel>) {
 	return [...threads].sort(
@@ -38,15 +42,13 @@ async function refreshThreadCacheIfNeeded(
 	channel: Djs.TextChannel | Djs.ForumChannel,
 	options?: { force?: boolean }
 ): Promise<boolean> {
-	const now = Date.now();
-	const lastFetch = threadFetchTimestamps.get(channel.id) ?? 0;
-	if (!options?.force && now - lastFetch < THREADS_FETCH_TTL_MS) return true;
+	if (!options?.force && recentThreadFetches.has(channel.id)) return true;
 	const results = await Promise.allSettled([
 		channel.threads.fetchActive(),
 		channel.threads.fetchArchived(),
 	]);
 	const allFetchesSucceeded = results.every((result) => result.status === "fulfilled");
-	if (allFetchesSucceeded) threadFetchTimestamps.set(channel.id, now);
+	if (allFetchesSucceeded) recentThreadFetches.set(channel.id, true);
 	return allFetchesSucceeded;
 }
 

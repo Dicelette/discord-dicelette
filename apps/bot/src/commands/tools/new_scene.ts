@@ -4,7 +4,6 @@ import { t } from "@dicelette/localization";
 import { DEFAULT_DELETE_AFTER } from "@dicelette/types";
 import * as Djs from "discord.js";
 import { deleteAfter, setTags } from "messages";
-import moment from "moment";
 import "@dicelette/discord_ext";
 import { fetchAllCommands } from "./help/commandId";
 
@@ -96,13 +95,14 @@ export default {
 			for (const thread of threads) {
 				await thread[1].setArchived(true);
 			}
+			const today = new Date().toLocaleDateString("fr-FR").replaceAll("/", "-");
 			let threadName = "";
 			if (bubble) {
-				threadName = scene ? ` ⏲ ${scene}` : ` ⏲ ${moment().format("DD-MM-YYYY")}`;
+				threadName = scene ? ` ⏲ ${scene}` : ` ⏲ ${today}`;
 			} else threadName = `🎲 ${scene}`;
 
 			if (threadName.includes("{{date}}"))
-				threadName = threadName.replace("{{date}}", moment().format("DD-MM-YYYY"));
+				threadName = threadName.replace("{{date}}", today);
 			const newThread = isTextChannel
 				? await channel.threads.create({
 						name: threadName,
@@ -125,7 +125,7 @@ export default {
 			await deleteAfter(msgReply, time);
 			const rollID = allCommands.findKey((command) => command.name === "roll");
 			const msgToEdit = await newThread.send("_ _");
-			const msg = `${Djs.userMention(interaction.user.id)} - <t:${moment().unix()}:R>\n${ul("scene.underscore")} ${scene}\n*roll: </roll:${rollID}>*`;
+			const msg = `${Djs.userMention(interaction.user.id)} - <t:${Math.floor(Date.now() / 1000)}:R>\n${ul("scene.underscore")} ${scene}\n*roll: </roll:${rollID}>*`;
 			await msgToEdit.edit(msg);
 		}
 		return;

@@ -4,6 +4,7 @@ import { important, mapConcurrent } from "@dicelette/utils";
 import type { Request, Response } from "express";
 import { Router } from "express";
 import "uniformize";
+import { csvImportSchema, issueMessage } from "../schemas";
 import {
 	type ApiCharacter,
 	type BotChannels,
@@ -210,7 +211,7 @@ export function createCharactersRouter(deps: DashboardDeps) {
 			const isAdmin = await userCanManageGuild(userId, guildId, botGuilds, settings);
 			const canLinkFor = makeCanLinkMemo(isAdmin, userId, guildId, botGuilds);
 			const data = await Promise.all(
-				cached.data.map(async (char) => ({
+				cached.map(async (char) => ({
 					...char,
 					canLink: await canLinkFor(char.channelId),
 				}))
@@ -242,7 +243,7 @@ export function createCharactersRouter(deps: DashboardDeps) {
 			throw err;
 		}
 
-		charCache.set(cacheKey, { data: result, ts: Date.now() });
+		charCache.set(cacheKey, result);
 		sendNoStoreJson(res, result);
 	});
 
@@ -342,7 +343,7 @@ export function createCharactersRouter(deps: DashboardDeps) {
 
 		const cached = !forceRefresh ? charCache.get(cacheKey) : undefined;
 		if (cached) {
-			respond(cached.data);
+			respond(cached);
 			return;
 		}
 
@@ -432,7 +433,7 @@ export function createCharactersRouter(deps: DashboardDeps) {
 			throw err;
 		}
 
-		charCache.set(cacheKey, { data: result, ts: Date.now() });
+		charCache.set(cacheKey, result);
 		respond(result);
 	});
 
@@ -533,15 +534,12 @@ export function createCharactersRouter(deps: DashboardDeps) {
 			const userId = req.auth!.userId;
 
 			try {
-				const { csvText, deleteOldMessage } = req.body as {
-					csvText: string;
-					deleteOldMessage?: boolean;
-				};
-
-				if (!csvText) {
-					res.status(400).json({ error: "Missing csvText" });
+				const parsed = csvImportSchema.safeParse(req.body);
+				if (!parsed.success) {
+					res.status(400).json({ error: issueMessage(parsed.error) });
 					return;
 				}
+				const { csvText, deleteOldMessage } = parsed.data;
 
 				// Delegate fully to the bot — same logic as /import command
 				const results = await botChannels.bulkImportCharacters(

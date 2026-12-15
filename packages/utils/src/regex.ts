@@ -1,4 +1,5 @@
 import { FORMULA_BLOCK } from "@dicelette/core";
+import { LRUCache } from "lru-cache";
 // Pre-compiled regex patterns for better performance
 
 export const QUERY_URL_PATTERNS = {
@@ -92,11 +93,11 @@ export const DICE_COMPILED_PATTERNS = {
 	OPPOSITION:
 		/(?<first>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))(?<second>(([><=]|!=)+)(\[[^\]]*\]|[^<>=!;\s[]+))/,
 	/** `(stat1|stat2|…)` compiled once per alphabet. Used by `filterStatsInDamage`. */
-	STATS_REGEX_CACHE: new Map<string, RegExp>(),
+	STATS_REGEX_CACHE: new LRUCache<string, RegExp>({ max: 500 }),
 	/** `\((stat1|stat2|…)\)` for `replaceStatInDiceName` — same hot path, same keys. */
-	STATS_PAREN_REGEX_CACHE: new Map<string, RegExp>(),
+	STATS_PAREN_REGEX_CACHE: new LRUCache<string, RegExp>({ max: 500 }),
 	/** `\((?<formula>stat1|stat2|…)\)` for `convertNameToValue`. */
-	STATS_NAMED_REGEX_CACHE: new Map<string, RegExp>(),
+	STATS_NAMED_REGEX_CACHE: new LRUCache<string, RegExp>({ max: 500 }),
 	TARGET_VALUE: /^\{(?<dice>.*?)}(?<comments>(?:^|\s)# ?(.*))?$/,
 } as const;
 

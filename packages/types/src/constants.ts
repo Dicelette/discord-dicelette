@@ -34,8 +34,20 @@ export const LINKS = {
 export const DISCORD_ERROR_CODE = [50001, 50013, 50007];
 export const MATCH_API_ERROR = /DiscordAPIError\[(50001|50013|50007)\]/;
 
+/** A Discord ID. */
+export const SNOWFLAKE_PATTERN = /^\d{17,20}$/;
 /** Snowflake saved by older dashboards as the self-registration "moderation channel": it meant moderation. */
-export const SELF_REGISTER_LEGACY_CHANNEL = /^\d{17,20}$/;
+export const SELF_REGISTER_LEGACY_CHANNEL = SNOWFLAKE_PATTERN;
+
+/** Characters not written for a day are dropped from memory, re-fetched on next access. */
+export const CHARACTER_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export const CHARACTER_CACHE_MAX_SIZE = 100_000;
+/** Trivial comparisons are remembered 5 minutes, long enough for the critical count to skip them. */
+export const TRIVIAL_CACHE_TTL_MS = 300_000;
+export const TRIVIAL_CACHE_MAX_SIZE = Math.max(
+	1,
+	Number.parseInt(process.env.TRIVIAL_CACHE_MAX_SIZE ?? "5000", 10) || 5000
+);
 
 /** Discord channel types that can receive bot messages: text, public thread, private thread. */
 export const MESSAGE_CHANNEL_TYPES: readonly number[] = [0, 11, 12];

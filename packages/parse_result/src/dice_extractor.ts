@@ -2,6 +2,7 @@
 import {
 	bindStatVariables,
 	createStatVariables,
+	evaluate,
 	evaluateFormulaWithCriticals,
 	FORMULA_BLOCK,
 	findBestStatMatch,
@@ -32,7 +33,6 @@ import {
 	maskBracketComments,
 	stripBareComment,
 } from "@dicelette/utils";
-import { evaluate } from "mathjs";
 import {
 	extractAndMergeComments,
 	getComments,

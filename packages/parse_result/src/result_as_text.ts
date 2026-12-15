@@ -4,6 +4,7 @@ import {
 	DiceTypeError,
 	DiscordPresenter,
 	type DiscordPresenterOptions,
+	evaluate,
 	formatCompared,
 	isNumber,
 	matchComparison,
@@ -20,7 +21,6 @@ import {
 	type Translation,
 	type VerdictLabel,
 } from "@dicelette/types";
-import { evaluate } from "mathjs";
 import {
 	fillTemplate,
 	HEADER_KEYS,
