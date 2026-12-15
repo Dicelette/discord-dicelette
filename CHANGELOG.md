@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.2.4](https://github.com/Dicelette/discord-dicelette/compare/6.2.3...6.2.4) (2026-12-15)
+
 ## [6.2.3](https://github.com/Dicelette/discord-dicelette/compare/6.2.2...6.2.3) (2026-12-15)
 
 ### Bug Fixes
