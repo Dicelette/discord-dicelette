@@ -1,11 +1,11 @@
 import { validateCustomFormula } from "@dicelette/core";
-import type { GuildData } from "@dicelette/types";
+import { type GuildData, SNOWFLAKE_PATTERN } from "@dicelette/types";
 import { isRegexSafe } from "@dicelette/utils";
 import { Locale } from "discord-api-types/v10";
 import { z } from "zod";
 import { cleanRollDisplay, cleanSortOrder } from "./rollDisplay";
 
-const snowflake = z.string().regex(/^\d{17,20}$/, "Invalid Discord ID");
+const snowflake = z.string().regex(SNOWFLAKE_PATTERN, "Invalid Discord ID");
 const snowflakes = z.array(snowflake).max(50);
 const text = (max = 500) => z.string().max(max);
 /** Delays are capped like the dashboard fields (1 hour). */
