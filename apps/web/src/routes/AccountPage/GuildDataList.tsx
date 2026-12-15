@@ -144,7 +144,7 @@ function GuildAccordion({ guild }: { guild: GuildData }) {
 												{char.charName?.capitalize() ?? t("characters.unnamed")}
 											</Link>
 										) : (
-											<Typography>
+											<Typography variant="subtitle1">
 												{char.charName?.capitalize() ?? t("characters.unnamed")}
 											</Typography>
 										)}
