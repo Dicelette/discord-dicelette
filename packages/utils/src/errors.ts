@@ -54,6 +54,11 @@ export type BotErrorOptions = {
 	code?: string;
 };
 
+/** BotError messages are localized markdown; anything else is shown raw in a code block. */
+export function formatErrorLog(e: Error) {
+	return e instanceof BotError ? e.message : `\`\`\`\n${e.message}\n\`\`\``;
+}
+
 export class BotError extends Error {
 	cause?: string;
 	level?: BotErrorLevel;

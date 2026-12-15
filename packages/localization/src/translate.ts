@@ -70,7 +70,9 @@ export function lDiceError(
 			if (mess.includes("Max_Greater")) {
 				const max = issue.message.split(";")[2];
 				const min = issue.message.split(";")[1];
-				errorMessage.push(ul("error.mustBeGreater", { max, value: min }));
+				errorMessage.push(
+					ul("error.mustBeGreater", { min: min.trim(), value: max.trim() })
+				);
 			} else if (mess.includes("TooManyDice")) errorMessage.push(ul("error.tooMuchDice"));
 			else if (mess.includes("TooManyStats"))
 				errorMessage.push(ul("error.stats.tooMuch"));
@@ -89,7 +91,7 @@ export function lDiceError(
 	if (e.message.includes("Max_Greater")) {
 		const max = e.message.split(";")[2];
 		const min = e.message.split(";")[1];
-		return ul("error.mustBeGreater", { max: max, value: min });
+		return ul("error.mustBeGreater", { min: min.trim(), value: max.trim() });
 	}
 	if (e instanceof EmptyObjectError) return ul("error.damage.empty");
 	if (e.message.includes("TooManyDice")) return ul("error.tooMuchDice");
