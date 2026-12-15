@@ -3,7 +3,7 @@
 import process from "node:process";
 import dotenv from "dotenv";
 import type { Translation } from "..";
-import type { TemplateResult } from "./database";
+import type { TemplateResult } from "./schemas";
 
 dotenv.config({ path: process.env.PROD ? ".env.prod" : ".env", quiet: true });
 

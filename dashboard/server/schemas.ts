@@ -1,5 +1,11 @@
 import { validateCustomFormula } from "@dicelette/core";
-import { type GuildData, SNOWFLAKE_PATTERN } from "@dicelette/types";
+import {
+	autoRoleSchema,
+	type GuildData,
+	SNOWFLAKE_PATTERN,
+	stripOOCSchema,
+	templateResultSchema,
+} from "@dicelette/types";
 import { isRegexSafe } from "@dicelette/utils";
 import { Locale } from "discord-api-types/v10";
 import { z } from "zod";
@@ -20,11 +26,12 @@ const cleaned = <T>(clean: (value: unknown) => T | false, message: string) =>
 		return z.NEVER;
 	});
 
-export const templateResultSchema = z.strictObject({
+const { format } = templateResultSchema.shape;
+export const linkTemplateSchema = templateResultSchema.safeExtend({
 	results: text(),
 	final: text(),
 	joinResult: text(50),
-	format: z.strictObject({
+	format: format.safeExtend({
 		name: text(),
 		info: text(),
 		dice: text(),
@@ -45,7 +52,10 @@ export const GUILD_CONFIG_FIELDS = {
 	deleteAfter: delay,
 	timestamp: z.boolean(),
 	privateChannel: snowflake,
-	autoRole: z.strictObject({ dice: snowflake.optional(), stats: snowflake.optional() }),
+	autoRole: autoRoleSchema.safeExtend({
+		dice: snowflake.optional(),
+		stats: snowflake.optional(),
+	}),
 	context: z.boolean(),
 	linkToLogs: z.boolean(),
 	allowSelfRegister: z.union([
@@ -57,26 +67,25 @@ export const GUILD_CONFIG_FIELDS = {
 	pity: z.number().int().min(0).max(1000),
 	disableCompare: z.boolean(),
 	sortOrder: cleaned(cleanSortOrder, "Invalid sort order"),
-	stripOOC: z
-		.strictObject({
+	stripOOC: stripOOCSchema
+		.safeExtend({
 			regex: text(200).refine(
 				(regex) => isRegexSafe(regex, "i"),
 				"Regex too complex, it could freeze the bot (catastrophic backtracking)"
 			),
 			forwardId: snowflake,
-			threadMode: z.boolean(),
 			timer: delay,
 			categoryId: snowflakes,
 		})
 		.partial(),
-	createLinkTemplate: templateResultSchema,
+	createLinkTemplate: linkTemplateSchema,
 	dashboardAccess: snowflakes,
 	customFormula: text().refine(
 		(formula) => validateCustomFormula(formula).ok,
 		"Invalid formula"
 	),
 	rollDisplay: cleaned(cleanRollDisplay, "Invalid rollDisplay"),
-} satisfies Partial<Record<keyof GuildData, z.ZodType>>;
+} satisfies { [K in keyof GuildData]?: z.ZodType<GuildData[K] | undefined, unknown> };
 
 export type GuildConfigKey = keyof typeof GUILD_CONFIG_FIELDS;
 

@@ -1,7 +1,7 @@
 import { storeAt, type TemplateResult } from "@dicelette/types";
 import type { Request, Response } from "express";
 import { Router } from "express";
-import { issueMessage, templateResultSchema } from "../schemas";
+import { issueMessage, linkTemplateSchema } from "../schemas";
 import type { DashboardDeps } from "../types";
 import { applyUserConfig, validateUserEntries } from "../userConfig";
 import { requireAuth, userCanManageGuild } from "../utils";
@@ -52,7 +52,7 @@ export function createUserRouter(deps: DashboardDeps) {
 		const body = req.body as Record<string, unknown>;
 		let template: TemplateResult | null = null;
 		if (body.createLinkTemplate !== undefined) {
-			const parsed = templateResultSchema.nullable().safeParse(body.createLinkTemplate);
+			const parsed = linkTemplateSchema.nullable().safeParse(body.createLinkTemplate);
 			if (!parsed.success) {
 				res.status(400).json({ error: issueMessage(parsed.error, "createLinkTemplate") });
 				return;
