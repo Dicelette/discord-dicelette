@@ -63,7 +63,7 @@ pnpm --filter @dicelette/web build # dashboard frontend build (also runs as part
 pnpm lint                  # biome check --write --unsafe across apps/, packages/, dashboard/
 
 # Tests
-pnpm test                  # vitest run — root config only covers packages/**/tests/**/*.test.ts
+pnpm test                  # vitest run — root config covers packages/**/tests and dashboard/server/tests (mocked deps, no Discord)
 pnpm exec vitest run --config apps/bot/vitest.config.ts    # bot's own tests (apps/bot/tests/**) — NOT covered by root `pnpm test`
 pnpm exec vitest run <path/to/file.test.ts>                # single file
 pnpm exec vitest run -t "<test name>"                      # single test by name

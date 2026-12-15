@@ -23,6 +23,6 @@ export default defineConfig({
 			"@dicelette/utils": path.resolve(import.meta.dirname, "packages/utils/index.ts"),
 		},
 		exclude: ["node_modules"],
-		include: ["packages/**/tests/**/*.test.ts"],
+		include: ["packages/**/tests/**/*.test.ts", "dashboard/server/tests/**/*.test.ts"],
 	},
 });
