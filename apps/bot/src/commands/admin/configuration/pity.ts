@@ -35,17 +35,7 @@ export function clearCacheKey(
 	userId: string,
 	client: EClient
 ) {
-	const { cacheKey, prevCacheKey } = createCacheKey(message, userId); // Clear timeouts to prevent memory leaks
-	const timeoutId = client.trivialCacheTimeouts.get(cacheKey);
-	if (timeoutId) {
-		clearTimeout(timeoutId);
-		client.trivialCacheTimeouts.delete(cacheKey);
-	}
-	const prevTimeoutId = client.trivialCacheTimeouts.get(prevCacheKey);
-	if (prevTimeoutId) {
-		clearTimeout(prevTimeoutId);
-		client.trivialCacheTimeouts.delete(prevCacheKey);
-	}
+	const { cacheKey, prevCacheKey } = createCacheKey(message, userId);
 	client.trivialCache.delete(cacheKey);
 	client.trivialCache.delete(prevCacheKey);
 }
