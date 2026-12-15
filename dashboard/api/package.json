@@ -7,7 +7,6 @@
 	},
 	"dependencies": {
 		"@dicelette/types": "workspace:*",
-		"axios": "^1.22.0",
-		"jsonwebtoken": "^9.0.3"
+		"axios": "^1.22.0"
 	}
 }

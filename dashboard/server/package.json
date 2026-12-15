@@ -6,15 +6,17 @@
 		".": "./index.ts"
 	},
 	"dependencies": {
-		"@dicelette/core": "^2.0.3",
+		"@dicelette/core": "catalog:",
 		"@dicelette/localization": "workspace:*",
 		"@dicelette/types": "workspace:*",
-		"@types/jsonwebtoken": "^9.0.10",
-		"cors": "^2.8.6",
-		"discord-api-types": "^0.38.63",
-		"enmap": "npm:@dicelette/enmap@^6.1.6",
-		"express": "^5.2.1",
-		"jsonwebtoken": "^9.0.3",
-		"zod": "^4.6.7"
+		"cors": "catalog:",
+		"discord-api-types": "catalog:",
+		"enmap": "catalog:",
+		"express": "catalog:",
+		"jsonwebtoken": "catalog:",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@types/jsonwebtoken": "catalog:"
 	}
 }
