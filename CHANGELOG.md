@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.2.3](https://github.com/Dicelette/discord-dicelette/compare/6.2.2...6.2.3) (2026-12-15)
+
+### Bug Fixes
+
+* **character:** correctly remove message when using delete_char cmd ([d1133b7](https://github.com/Dicelette/discord-dicelette/commit/d1133b7e34c2c1d162ab2e066daa8920435f482d))
+
 ## [6.2.2](https://github.com/Dicelette/discord-dicelette/compare/6.2.1...6.2.2) (2026-12-14)
 
 ### Features
