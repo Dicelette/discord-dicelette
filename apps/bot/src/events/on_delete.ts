@@ -41,16 +41,7 @@ export const onKick = (client: EClient): void => {
 			}
 			// Clean in-memory caches keyed by guildId
 			const guildPrefix = `${guild.id}:`;
-			for (const key of client.trivialCache) {
-				if (key.startsWith(guildPrefix)) {
-					client.trivialCache.delete(key);
-					const timeout = client.trivialCacheTimeouts.get(key);
-					if (timeout) {
-						clearTimeout(timeout);
-						client.trivialCacheTimeouts.delete(key);
-					}
-				}
-			}
+			client.clearTrivialCache(guildPrefix);
 			client.deleteCharacter(guild.id);
 		} catch (error) {
 			logger.fatal(error as Error);
@@ -75,16 +66,7 @@ export const onUserQuit = (client: EClient): void => {
 		}
 		// Clean in-memory caches for this member
 		const memberPrefix = `${member.guild.id}:${member.id}:`;
-		for (const key of client.trivialCache) {
-			if (key.startsWith(memberPrefix)) {
-				client.trivialCache.delete(key);
-				const timeout = client.trivialCacheTimeouts.get(key);
-				if (timeout) {
-					clearTimeout(timeout);
-					client.trivialCacheTimeouts.delete(key);
-				}
-			}
-		}
+		client.clearTrivialCache(memberPrefix);
 		client.deleteCharacter(member.guild.id, member.id);
 	});
 };

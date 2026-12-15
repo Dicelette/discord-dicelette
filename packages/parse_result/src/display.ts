@@ -1,5 +1,6 @@
 import type { RollValues } from "@dicelette/core";
 import type { RollDisplay } from "@dicelette/types";
+import { LRUCache } from "lru-cache";
 
 export const LINE_KEYS = ["verdict", "notation", "details", "dice", "total"] as const;
 export const HEADER_KEYS = [
@@ -177,8 +178,7 @@ export function renderHeader(
 const indentOf = (line: string) => /^[ \t]*/.exec(line)?.[0] ?? "";
 
 /** Patterns per template and key: karma reads every roll message. */
-const linePatterns = new Map<string, RegExp | undefined>();
-const MAX_LINE_PATTERNS = 500;
+const linePatterns = new LRUCache<string, { pattern?: RegExp }>({ max: 500 });
 
 /** Matches a rendered line of `template` holding `key`, capturing its value as the `value` group.
  * `anchored`: the line must start like the template's, and the text before the value is taken greedily,
@@ -190,11 +190,12 @@ export function templateLinePattern(
 	anchored?: boolean
 ): RegExp | undefined {
 	const id = `${key}\u0000${strict ? 1 : 0}${anchored ? 1 : 0}\u0000${template}`;
-	if (linePatterns.has(id)) return linePatterns.get(id);
-	if (linePatterns.size >= MAX_LINE_PATTERNS) linePatterns.clear();
-	const pattern = buildLinePattern(template, key, strict, anchored);
-	linePatterns.set(id, pattern);
-	return pattern;
+	let cached = linePatterns.get(id);
+	if (!cached) {
+		cached = { pattern: buildLinePattern(template, key, strict, anchored) };
+		linePatterns.set(id, cached);
+	}
+	return cached.pattern;
 }
 
 const PLACEHOLDER_TOKEN = /(\{\{\s*\w+\s*\}\})/;
@@ -294,16 +295,20 @@ const mention = (id: string, link: string) =>
 	`[*_~\`'"]*(?:<@!?(${id}\\d+)>|\\[[^\\n]*?\\]\\(<?https:\\/\\/discord\\.com\\/users\\/(${link}\\d+))`;
 /** Author value: a mention or a link to the profile, else `Name (<@id>)` (the name may hold brackets). */
 const AUTHOR_VALUE = `(?:(?=${mention("?:", "?:")})|[^\\n]*?\\()${mention("?<id>", "?<link>")}`;
-const authorPatterns = new Map<string, { pattern: RegExp; last: boolean } | undefined>();
+const authorPatterns = new LRUCache<
+	string,
+	{ author?: { pattern: RegExp; last: boolean } }
+>({ max: 500 });
 
 /** Author of a message rendered by `template`, read on the line of its first author placeholder:
  * the last matching line when `{{comment}}` comes before it, so a comment can't stand in for the author. */
 export function templateAuthor(content: string, template: string): string | undefined {
-	if (!authorPatterns.has(template)) {
-		if (authorPatterns.size >= MAX_LINE_PATTERNS) authorPatterns.clear();
-		authorPatterns.set(template, buildAuthorPattern(template));
+	let cached = authorPatterns.get(template);
+	if (!cached) {
+		cached = { author: buildAuthorPattern(template) };
+		authorPatterns.set(template, cached);
 	}
-	const author = authorPatterns.get(template);
+	const { author } = cached;
 	if (!author) return undefined;
 	const lines = content.split("\n").map((line) => line.replace(/^\s*[※◈✓✕]\s*/, ""));
 	if (author.last) lines.reverse();

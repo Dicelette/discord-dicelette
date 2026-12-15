@@ -1,6 +1,7 @@
-import { storeAt } from "@dicelette/types";
+import { storeAt, type TemplateResult } from "@dicelette/types";
 import type { Request, Response } from "express";
 import { Router } from "express";
+import { issueMessage, templateResultSchema } from "../schemas";
 import type { DashboardDeps } from "../types";
 import { applyUserConfig, validateUserEntries } from "../userConfig";
 import { requireAuth, userCanManageGuild } from "../utils";
@@ -49,6 +50,15 @@ export function createUserRouter(deps: DashboardDeps) {
 		const userId = req.auth!.userId;
 
 		const body = req.body as Record<string, unknown>;
+		let template: TemplateResult | null = null;
+		if (body.createLinkTemplate !== undefined) {
+			const parsed = templateResultSchema.nullable().safeParse(body.createLinkTemplate);
+			if (!parsed.success) {
+				res.status(400).json({ error: issueMessage(parsed.error, "createLinkTemplate") });
+				return;
+			}
+			template = parsed.data;
+		}
 		const error = applyUserConfig(body, userSettings.get(guildId, userId), (key, value) =>
 			storeAt(userSettings, guildId, `${userId}.${key}`, value)
 		);
@@ -57,7 +67,7 @@ export function createUserRouter(deps: DashboardDeps) {
 			return;
 		}
 		if (body.createLinkTemplate !== undefined)
-			userSettings.set(guildId, body.createLinkTemplate, `${userId}.createLinkTemplate`);
+			userSettings.set(guildId, template, `${userId}.createLinkTemplate`);
 
 		res.json({ ok: true });
 	});

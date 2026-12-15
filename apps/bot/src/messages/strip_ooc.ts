@@ -1,26 +1,11 @@
 import type { EClient } from "@dicelette/client";
+import { getCachedRegex } from "@dicelette/core";
 import { fetchChannel } from "@dicelette/helpers";
 import type { DiscordTextChannel, StripOOC, Translation } from "@dicelette/types";
 import { logger } from "@dicelette/utils";
 import * as Djs from "discord.js";
 import { deleteAfter } from "./send";
 import { fetchThread, setTags } from "./thread";
-
-// Cache for compiled regex patterns to avoid recompilation
-const REGEX_CACHE = new Map<string, RegExp>();
-
-/**
- * Get or create a cached regex pattern
- */
-function getCachedRegex(pattern: string, flags: string): RegExp {
-	const key = `${pattern}|${flags}`;
-	let regex = REGEX_CACHE.get(key);
-	if (!regex) {
-		regex = new RegExp(pattern, flags);
-		REGEX_CACHE.set(key, regex);
-	}
-	return regex;
-}
 
 export async function stripOOC(message: Djs.Message, client: EClient, ul: Translation) {
 	if (message.author.bot) return;

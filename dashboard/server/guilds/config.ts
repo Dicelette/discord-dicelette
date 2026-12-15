@@ -1,8 +1,8 @@
-import type { GuildData, StripOOC } from "@dicelette/types";
-import { isRegexSafe } from "@dicelette/utils";
+import type { GuildData } from "@dicelette/types";
 import type { Request, Response } from "express";
 import { Router } from "express";
-import { cleanRollDisplay } from "../rollDisplay";
+import type { z } from "zod";
+import { GUILD_CONFIG_FIELDS, type GuildConfigKey, issueMessage } from "../schemas";
 import { type DashboardDeps, permCache } from "../types";
 import { makeRequireAdmin, requireAuth } from "../utils";
 
@@ -35,48 +35,37 @@ export function createConfigRouter(deps: DashboardDeps) {
 			return;
 		}
 
-		const allowedKeys: Array<keyof GuildData> = [
-			"lang",
-			"logs",
-			"rollChannel",
-			"disableThread",
-			"keepInput",
-			"hiddenRoll",
-			"managerId",
-			"deleteAfter",
-			"timestamp",
-			"privateChannel",
-			"autoRole",
-			"context",
-			"linkToLogs",
-			"allowSelfRegister",
-			"validationChannel",
-			"pity",
-			"disableCompare",
-			"sortOrder",
-			"stripOOC",
-			"createLinkTemplate",
-			"dashboardAccess",
-			"customFormula",
-			"rollDisplay",
-		];
-
 		const updates = req.body as Record<string, unknown>;
+		if (typeof updates !== "object" || updates === null || Array.isArray(updates)) {
+			res.status(400).json({ error: "Invalid body" });
+			return;
+		}
+		const merged: GuildData = { ...current };
+
+		for (const [key, schema] of Object.entries(GUILD_CONFIG_FIELDS) as [
+			GuildConfigKey,
+			z.ZodType,
+		][]) {
+			if (!(key in updates)) continue;
+			const value = updates[key];
+			if (isEmpty(value)) {
+				delete merged[key];
+				continue;
+			}
+			// Empty template strings are meaningful (no separator, no final line).
+			const parsed = schema.safeParse(
+				key === "createLinkTemplate" ? value : withoutEmptyStrings(value)
+			);
+			if (!parsed.success) {
+				res.status(400).json({ error: issueMessage(parsed.error, key) });
+				return;
+			}
+			if (parsed.data === undefined) delete merged[key];
+			else (merged as Record<GuildConfigKey, unknown>)[key] = parsed.data;
+		}
 
 		// Only strict Administrators can modify dashboardAccess
 		if ("dashboardAccess" in updates) {
-			// Validate format: must be an array of strings (role IDs)
-			if (
-				updates.dashboardAccess != null &&
-				(!Array.isArray(updates.dashboardAccess) ||
-					!updates.dashboardAccess.every((id: unknown) => typeof id === "string"))
-			) {
-				res
-					.status(400)
-					.json({ error: "dashboardAccess must be an array of role ID strings" });
-				return;
-			}
-
 			const guild = botGuilds.get(guildId);
 			if (guild) {
 				const member = await guild.fetchMember(req.auth!.userId);
@@ -87,45 +76,6 @@ export function createConfigRouter(deps: DashboardDeps) {
 						.json({ error: "Only Administrators can modify dashboard access roles" });
 					return;
 				}
-			}
-		}
-
-		if ("stripOOC" in updates) {
-			const stripOOC = updates.stripOOC as Partial<StripOOC> | null | undefined;
-			if (stripOOC?.regex && !isRegexSafe(stripOOC.regex, "i")) {
-				res.status(400).json({
-					error:
-						"stripOOC.regex is too complex and could freeze the bot (catastrophic backtracking)",
-				});
-				return;
-			}
-		}
-
-		if ("rollDisplay" in updates) {
-			const rollDisplay = cleanRollDisplay(updates.rollDisplay);
-			if (rollDisplay === false) {
-				res.status(400).json({ error: "Invalid rollDisplay" });
-				return;
-			}
-			updates.rollDisplay = rollDisplay;
-		}
-
-		const merged: GuildData = { ...current };
-
-		for (const key of allowedKeys) {
-			if (!(key in updates)) continue;
-			const value = updates[key];
-			if (
-				value === undefined ||
-				value === null ||
-				(Array.isArray(value) && value.length === 0) ||
-				value === ""
-			) {
-				delete merged[key];
-			} else {
-				// Empty template strings are meaningful (no separator, no final line).
-				(merged as Record<keyof GuildData, unknown>)[key] =
-					key === "createLinkTemplate" ? value : withoutEmptyStrings(value);
 			}
 		}
 
@@ -142,6 +92,15 @@ export function createConfigRouter(deps: DashboardDeps) {
 	});
 
 	return router;
+}
+
+function isEmpty(value: unknown) {
+	return (
+		value === undefined ||
+		value === null ||
+		value === "" ||
+		(Array.isArray(value) && value.length === 0)
+	);
 }
 
 /** Drops the `""` fields of a settings object, sent by cleared selects. */

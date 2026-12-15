@@ -6,7 +6,7 @@
 		".": "./index.ts"
 	},
 	"dependencies": {
-		"@dicelette/core": "^2.0.2",
+		"@dicelette/core": "^2.0.3",
 		"@dicelette/localization": "workspace:*",
 		"@dicelette/types": "workspace:*",
 		"@types/jsonwebtoken": "^9.0.10",
@@ -15,6 +15,6 @@
 		"enmap": "npm:@dicelette/enmap@^6.1.6",
 		"express": "^5.2.1",
 		"jsonwebtoken": "^9.0.3",
-		"papaparse": "^5.7.1"
+		"zod": "^4.6.7"
 	}
 }

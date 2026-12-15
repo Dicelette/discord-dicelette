@@ -7,12 +7,12 @@ import jwt from "jsonwebtoken";
 import type { JwtPayload } from "./express";
 import { refreshRateLimit } from "./rateLimit";
 import { cleanRollDisplay, cleanSortOrder } from "./rollDisplay";
+import { favoritesSchema, issueMessage } from "./schemas";
 import {
 	type DashboardDeps,
 	type DiscordGuild,
 	type DiscordUser,
 	OAUTH_SCOPES,
-	USER_GUILD_CACHE_TTL_MS,
 	userGuildCache,
 } from "./types";
 import {
@@ -197,21 +197,16 @@ export function createAuthRouter(
 
 		try {
 			const userId = req.auth.userId;
-			const cached = userGuildCache.get(userId);
 			const userGuilds: DiscordGuild[] =
-				cached && Date.now() < cached.expiresAt
-					? cached.guilds
-					: await (async () => {
-							const guilds = (await discordFetch(
-								"/users/@me/guilds",
-								req.auth!.accessToken
-							)) as DiscordGuild[];
-							userGuildCache.set(userId, {
-								guilds,
-								expiresAt: Date.now() + USER_GUILD_CACHE_TTL_MS,
-							});
-							return guilds;
-						})();
+				userGuildCache.get(userId) ??
+				(await (async () => {
+					const guilds = (await discordFetch(
+						"/users/@me/guilds",
+						req.auth!.accessToken
+					)) as DiscordGuild[];
+					userGuildCache.set(userId, guilds);
+					return guilds;
+				})());
 
 			const ManageGuild = BigInt(0x20);
 
@@ -256,12 +251,12 @@ export function createAuthRouter(
 
 	router.patch("/favorites", requireAuth, (req: Request, res: Response) => {
 		const userId = req.auth!.userId;
-		const { favoris } = req.body as { favoris?: unknown };
-		if (!Array.isArray(favoris) || !favoris.every((id) => typeof id === "string")) {
-			res.status(400).json({ error: "Invalid favoris: expected string[]" });
+		const parsed = favoritesSchema.safeParse(req.body);
+		if (!parsed.success) {
+			res.status(400).json({ error: issueMessage(parsed.error) });
 			return;
 		}
-		userPreferences.set(userId, favoris as string[], "favoris");
+		userPreferences.set(userId, parsed.data.favoris, "favoris");
 		res.json({ ok: true });
 	});
 

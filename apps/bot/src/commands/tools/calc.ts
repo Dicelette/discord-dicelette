@@ -1,6 +1,7 @@
 import type { EClient } from "@dicelette/client";
 import {
 	createStatVariables,
+	evaluate,
 	generateStatsDice,
 	generateStatsVariables,
 	isNumber,
@@ -22,7 +23,6 @@ import { EMOJI_MATH, type Translation, type UserData } from "@dicelette/types";
 import { capitalizeBetweenPunct, logger } from "@dicelette/utils";
 import { getRightValue, getStatistics, resolveStatsNames } from "database";
 import * as Djs from "discord.js";
-import { evaluate } from "mathjs";
 import { embedError, sendResult } from "messages";
 import "@dicelette/discord_ext";
 

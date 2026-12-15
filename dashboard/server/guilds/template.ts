@@ -3,6 +3,7 @@ import type { GuildData } from "@dicelette/types";
 import { Locale } from "discord-api-types/v10";
 import type { Request, Response } from "express";
 import { Router } from "express";
+import { issueMessage, templateBodySchema } from "../schemas";
 import type { DashboardDeps } from "../types";
 import { makeRequireAdmin, makeRequireGuildMember, requireAuth } from "../utils";
 
@@ -62,32 +63,20 @@ export function createTemplateRouter(deps: DashboardDeps) {
 	router.post("/", requireAuth, requireAdmin, async (req: Request, res: Response) => {
 		const guildId = req.params.guildId as string;
 		const body = req.body as Record<string, unknown>;
+		const parsedBody = templateBodySchema.safeParse(body);
+		if (!parsedBody.success) {
+			res.status(400).json({ error: issueMessage(parsedBody.error) });
+			return;
+		}
 		const hasPublicChannelId = Object.hasOwn(body, "publicChannelId");
 		const hasPrivateChannelId = Object.hasOwn(body, "privateChannelId");
-
 		const {
 			template: templateBody,
 			channelId,
 			publicChannelId,
 			privateChannelId,
 			updateCharacters,
-		} = req.body as {
-			template: unknown;
-			channelId: string;
-			publicChannelId?: string;
-			privateChannelId?: string;
-			updateCharacters?: boolean;
-		};
-
-		if (!templateBody || typeof templateBody !== "object") {
-			res.status(400).json({ error: "Invalid template" });
-			return;
-		}
-
-		if (!channelId || typeof channelId !== "string") {
-			res.status(400).json({ error: "channelId is required" });
-			return;
-		}
+		} = parsedBody.data;
 
 		let validated: StatisticalTemplate;
 		try {
