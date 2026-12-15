@@ -1,5 +1,10 @@
 import { validateCustomFormula } from "@dicelette/core";
-import { type GuildData, SNOWFLAKE_PATTERN } from "@dicelette/types";
+import {
+	type GuildData,
+	SNOWFLAKE_PATTERN,
+	type StripOOC,
+	type TemplateResult,
+} from "@dicelette/types";
 import { isRegexSafe } from "@dicelette/utils";
 import { Locale } from "discord-api-types/v10";
 import { z } from "zod";
@@ -11,6 +16,14 @@ const text = (max = 500) => z.string().max(max);
 /** Delays are capped like the dashboard fields (1 hour). */
 const delay = z.number().int().min(0).max(3_600_000);
 
+/** Field schemas of `T`: every key needs its schema (a field added to `T` too), and no other key is allowed. */
+const fieldsOf =
+	<T>() =>
+	<S extends { [K in keyof Required<T>]: z.ZodType<T[K] | undefined, unknown> }>(
+		fields: S & Record<Exclude<keyof S, keyof T>, never>
+	) =>
+		fields;
+
 /** Wraps a `clean*` helper returning `false` when the value is malformed. */
 const cleaned = <T>(clean: (value: unknown) => T | false, message: string) =>
 	z.unknown().transform((value, ctx) => {
@@ -20,18 +33,22 @@ const cleaned = <T>(clean: (value: unknown) => T | false, message: string) =>
 		return z.NEVER;
 	});
 
-export const templateResultSchema = z.strictObject({
-	results: text(),
-	final: text(),
-	joinResult: text(50),
-	format: z.strictObject({
-		name: text(),
-		info: text(),
-		dice: text(),
-		originalDice: text(),
-		character: text(),
-	}),
-});
+export const templateResultSchema: z.ZodType<TemplateResult> = z.strictObject(
+	fieldsOf<TemplateResult>()({
+		results: text(),
+		final: text(),
+		joinResult: text(50),
+		format: z.strictObject(
+			fieldsOf<TemplateResult["format"]>()({
+				name: text(),
+				info: text(),
+				dice: text(),
+				originalDice: text(),
+				character: text(),
+			})
+		),
+	})
+);
 
 /** Guild settings editable from the dashboard. */
 export const GUILD_CONFIG_FIELDS = {
@@ -45,7 +62,12 @@ export const GUILD_CONFIG_FIELDS = {
 	deleteAfter: delay,
 	timestamp: z.boolean(),
 	privateChannel: snowflake,
-	autoRole: z.strictObject({ dice: snowflake.optional(), stats: snowflake.optional() }),
+	autoRole: z.strictObject(
+		fieldsOf<NonNullable<GuildData["autoRole"]>>()({
+			dice: snowflake.optional(),
+			stats: snowflake.optional(),
+		})
+	),
 	context: z.boolean(),
 	linkToLogs: z.boolean(),
 	allowSelfRegister: z.union([
@@ -58,16 +80,18 @@ export const GUILD_CONFIG_FIELDS = {
 	disableCompare: z.boolean(),
 	sortOrder: cleaned(cleanSortOrder, "Invalid sort order"),
 	stripOOC: z
-		.strictObject({
-			regex: text(200).refine(
-				(regex) => isRegexSafe(regex, "i"),
-				"Regex too complex, it could freeze the bot (catastrophic backtracking)"
-			),
-			forwardId: snowflake,
-			threadMode: z.boolean(),
-			timer: delay,
-			categoryId: snowflakes,
-		})
+		.strictObject(
+			fieldsOf<StripOOC>()({
+				regex: text(200).refine(
+					(regex) => isRegexSafe(regex, "i"),
+					"Regex too complex, it could freeze the bot (catastrophic backtracking)"
+				),
+				forwardId: snowflake,
+				threadMode: z.boolean(),
+				timer: delay,
+				categoryId: snowflakes,
+			})
+		)
 		.partial(),
 	createLinkTemplate: templateResultSchema,
 	dashboardAccess: snowflakes,
@@ -76,7 +100,7 @@ export const GUILD_CONFIG_FIELDS = {
 		"Invalid formula"
 	),
 	rollDisplay: cleaned(cleanRollDisplay, "Invalid rollDisplay"),
-} satisfies Partial<Record<keyof GuildData, z.ZodType>>;
+} satisfies { [K in keyof GuildData]?: z.ZodType<GuildData[K] | undefined, unknown> };
 
 export type GuildConfigKey = keyof typeof GUILD_CONFIG_FIELDS;
 
