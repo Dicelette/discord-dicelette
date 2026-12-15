@@ -2,6 +2,7 @@ import {
 	DiceTypeError,
 	EmptyObjectError,
 	FormulaError,
+	MathError,
 	NoStatisticsError,
 } from "@dicelette/core";
 import {
@@ -57,6 +58,8 @@ export function lDiceError(
 	e: Error,
 	ul: TFunction<"translation", undefined>
 ): string | undefined {
+	const math = mathError(ul, e);
+	if (math) return math;
 	if (e instanceof DiceTypeError) {
 		if (e.cause !== "noBulkRoll") return diceTypeError(ul, e);
 		return ul("error.noBulkRoll");
@@ -70,7 +73,9 @@ export function lDiceError(
 			if (mess.includes("Max_Greater")) {
 				const max = issue.message.split(";")[2];
 				const min = issue.message.split(";")[1];
-				errorMessage.push(ul("error.mustBeGreater", { max, value: min }));
+				errorMessage.push(
+					ul("error.mustBeGreater", { min: min.trim(), value: max.trim() })
+				);
 			} else if (mess.includes("TooManyDice")) errorMessage.push(ul("error.tooMuchDice"));
 			else if (mess.includes("TooManyStats"))
 				errorMessage.push(ul("error.stats.tooMuch"));
@@ -84,12 +89,15 @@ export function lDiceError(
 		if (errorMessage.length === 1) return errorMessage[0];
 		return `- ${errorMessage.join("\n- ")}`;
 	}
-	if (e instanceof FormulaError)
-		return ul("error.invalidFormula", { formula: e.formula });
+	if (e instanceof FormulaError) {
+		const invalid = ul("error.invalidFormula", { formula: e.formula });
+		const reason = mathError(ul, e.method);
+		return reason ? `${invalid}\n${reason}` : invalid;
+	}
 	if (e.message.includes("Max_Greater")) {
 		const max = e.message.split(";")[2];
 		const min = e.message.split(";")[1];
-		return ul("error.mustBeGreater", { max: max, value: min });
+		return ul("error.mustBeGreater", { min: min.trim(), value: max.trim() });
 	}
 	if (e instanceof EmptyObjectError) return ul("error.damage.empty");
 	if (e.message.includes("TooManyDice")) return ul("error.tooMuchDice");
@@ -156,6 +164,24 @@ export function diceTypeError(
 	}
 	return ul("error.invalidDice.default", {
 		dice: error.dice,
-		error: error.method?.toString(),
+		error: mathError(ul, error.method) ?? error.method?.toString(),
 	});
+}
+
+/** Localizes a restricted mathjs error from `@dicelette/core`; undefined for any other value. */
+function mathError(ul: TFunction<"translation", undefined>, e: unknown) {
+	if (!(e instanceof MathError)) return;
+	const { reason, detail } = e;
+	switch (reason) {
+		case "disabled_function":
+			return ul("error.math.disabled_function", { detail });
+		case "function_definition":
+			return ul("error.math.function_definition");
+		case "too_long":
+			return ul("error.math.too_long", { detail });
+		case "undefined_function":
+			return ul("error.math.undefined_function", { detail });
+		case "undefined_symbol":
+			return ul("error.math.undefined_symbol", { detail });
+	}
 }

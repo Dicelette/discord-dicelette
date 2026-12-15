@@ -121,11 +121,3 @@ export function isValidChannel(
 		channel.type !== Djs.ChannelType.AnnouncementThread
 	);
 }
-
-export function isValidInteraction(interaction: Djs.BaseInteraction) {
-	return (
-		interaction.type === Djs.InteractionType.ApplicationCommand ||
-		interaction.type === Djs.InteractionType.MessageComponent ||
-		interaction.type === Djs.InteractionType.ModalSubmit
-	);
-}

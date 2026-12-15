@@ -10,7 +10,7 @@ import type {
 	UserMessageId,
 } from "@dicelette/types";
 import { filterChoices, logger } from "@dicelette/utils";
-import { deleteUser, deleteUserInChar, getRecordChar } from "database";
+import { deleteUser, deleteUserData, deleteUserInChar, getRecordChar } from "database";
 import * as Djs from "discord.js";
 import i18next from "i18next";
 import { embedError } from "messages";
@@ -82,7 +82,7 @@ export const deleteChar = {
 				interaction.guild!.id,
 				`user.${user?.id ?? interaction.user.id}`
 			);
-			if (!allDataUser) {
+			if (!allDataUser?.length) {
 				await interaction.botReply(
 					ul("deleteChar.noCharacters", {
 						user: Djs.userMention(user?.id ?? interaction.user.id),
@@ -104,38 +104,13 @@ export const deleteChar = {
 				msg = ul("deleteChar.allMany", { chara: allChars, user: mention });
 			}
 			const rep = await confirmToDelete(interaction, ul, user ?? interaction.user, msg);
-
-			const collectorFilter = (i: { user: { id: string | undefined } }) =>
-				i.user.id === (user?.id ?? interaction.user.id);
-			try {
-				const confirm = await rep.awaitMessageComponent({
-					filter: collectorFilter,
-					time: 60_000,
-				});
-				if (confirm.customId === "delete_confirm") {
-					await deleteAllUserData(allDataUser, client, interaction, user, ul);
-					await confirm.update({
-						content: ul("deleteChar.allSuccess", {
-							components: [],
-							embeds: [],
-							user: mention,
-						}),
-					});
-				} else {
-					await confirm.update({
-						components: [],
-						content: ul("common.cancelled"),
-						embeds: [],
-					});
-				}
-			} catch (e) {
-				logger.warn(e as Error, "Timeout");
-				await interaction.editReply({
-					components: [],
-					content: ul("common.cancelled"),
-					embeds: [],
-				});
-			}
+			await awaitConfirmation(
+				interaction,
+				rep,
+				ul,
+				() => deleteAllUserData(allDataUser, client, interaction, user),
+				ul("deleteChar.allSuccess", { user: mention })
+			);
 			return;
 		}
 		if (!charData) {
@@ -155,7 +130,7 @@ export const deleteChar = {
 			messageId: userData.messageId[0],
 		};
 		const userChannel: DiscordChannel | undefined = Array.isArray(userData.messageId)
-			? await searchUserChannel(client.settings, interaction, ul, sheetLocation.channelId)
+			? await searchUserChannel(interaction, sheetLocation.channelId)
 			: undefined;
 		const msg = `${mention}${charName ? ` *(${charName.capitalize()})*` : ""}`;
 		const deleteMsg = ul("deleteChar.allOne", {
@@ -167,59 +142,64 @@ export const deleteChar = {
 			user ?? interaction.user,
 			deleteMsg
 		);
-		const collectorFilter = (i: { user: { id: string | undefined } }) =>
-			i.user.id === (user?.id ?? interaction.user.id);
-		try {
-			const confirm = await rep.awaitMessageComponent({
-				filter: collectorFilter,
-				time: 60_000,
-			});
-			if (confirm?.customId === "delete_confirm") {
-				await deleteUserByLocation(
+		await awaitConfirmation(
+			interaction,
+			rep,
+			ul,
+			() =>
+				deleteUserByLocation(
 					interaction,
 					client,
-					ul,
 					guildData,
 					user,
 					charName,
-					sheetLocation,
-					userChannel,
-					msg
-				);
-				await confirm.update({
-					components: [],
-					content: ul("deleteChar.success", { user: msg }),
-					embeds: [],
-				});
-			} else {
-				await confirm.update({
-					components: [],
-					content: ul("common.cancelled"),
-					embeds: [],
-				});
-			}
-		} catch (e) {
-			logger.warn(e as Error, "Timeout");
-			await interaction.editReply({
+					sheetLocation.messageId,
+					userChannel
+				),
+			ul("deleteChar.success", { user: msg })
+		);
+	},
+};
+
+async function awaitConfirmation(
+	interaction: Djs.CommandInteraction,
+	rep: Awaited<ReturnType<typeof confirmToDelete>>,
+	ul: Translation,
+	onConfirm: () => Promise<void>,
+	success: string
+) {
+	try {
+		const confirm = await rep.awaitMessageComponent({
+			filter: (i) => i.user.id === interaction.user.id,
+			time: 60_000,
+		});
+		if (confirm.customId !== "delete_confirm") {
+			await confirm.update({
 				components: [],
 				content: ul("common.cancelled"),
 				embeds: [],
 			});
+			return;
 		}
-	},
-};
+		await confirm.deferUpdate();
+		await onConfirm();
+		await confirm.editReply({ components: [], content: success, embeds: [] });
+	} catch (e) {
+		logger.warn(e as Error, "Timeout");
+		await interaction.editReply({
+			components: [],
+			content: ul("common.cancelled"),
+			embeds: [],
+		});
+	}
+}
 
-async function deleteMessages(
-	ids: UserMessageId[],
-	client: EClient,
-	interaction: Djs.CommandInteraction,
-	ul: Translation
-) {
+async function deleteMessages(ids: UserMessageId[], interaction: Djs.CommandInteraction) {
 	for (const id of ids) {
-		const userThread = await searchUserChannel(client.settings, interaction, ul, id[1]);
+		const userThread = await searchUserChannel(interaction, id[1]);
 		if (!userThread) continue;
 		try {
-			const message = await userThread.messages.fetch(id[1]);
+			const message = await userThread.messages.fetch(id[0]);
 			await message.delete();
 		} catch (e) {
 			logger.warn(e as Error, "deleteChar: no message found - No problem");
@@ -236,75 +216,15 @@ async function deleteAllUserData(
 	}[],
 	client: EClient,
 	interaction: Djs.CommandInteraction,
-	user: Djs.User | null,
-	ul: Translation
+	user: Djs.User | null
 ) {
 	//list of all IDs of the messages to delete
 	const idToDelete: UserMessageId[] = Object.values(allDataUser).map(
 		(data) => data.messageId
 	);
 
-	await deleteMessages(idToDelete, client, interaction, ul);
-
-	client.settings.delete(
-		interaction.guild!.id,
-		`user.${user?.id ?? interaction.user.id}`
-	);
-	await interaction.botReply(
-		ul("deleteChar.allSuccess", {
-			user: Djs.userMention(user?.id ?? interaction.user.id),
-		})
-	);
-	return;
-}
-
-async function deleteNoUserMessage(
-	interaction: Djs.CommandInteraction,
-	client: EClient,
-	ul: Translation,
-	guildData: GuildData,
-	user: Djs.User | null,
-	charName: string | undefined
-) {
-	const newGuildData = deleteUser(interaction, guildData, user, charName);
-	client.settings.set(interaction.guildId as string, newGuildData);
-	//delete in characters db
-	await interaction.botReply(
-		ul("deleteChar.success", {
-			user: Djs.userMention(user?.id ?? interaction.user.id),
-		})
-	);
-}
-
-async function deleteOneChar(
-	userChannel:
-		| Djs.PrivateThreadChannel
-		| Djs.PublicThreadChannel
-		| Djs.TextChannel
-		| Djs.NewsChannel,
-	messageID: string,
-	interaction: Djs.CommandInteraction,
-	client: EClient,
-	guildData: GuildData,
-	user: Djs.User | null,
-	charName: string | undefined,
-	ul: Translation,
-	msg: string
-) {
-	try {
-		//search for the message and delete it
-		const message = await userChannel.messages.fetch(messageID);
-		await message.delete();
-		const newGuildData = deleteUser(interaction, guildData, user, charName);
-		await interaction.botReply(ul("deleteChar.success", { user: msg }));
-		client.settings.set(interaction.guildId as string, newGuildData);
-	} catch (e) {
-		logger.warn(e as Error, "deleteChar: no message found - No problem");
-		//no message found, delete the character from the database
-		const newGuildData = deleteUser(interaction, guildData, user, charName);
-		client.settings.set(interaction.guildId as string, newGuildData);
-		await interaction.botReply(ul("deleteChar.success", { user: msg }));
-	}
+	deleteUserData(client, interaction.guild!.id, user?.id ?? interaction.user.id);
+	await deleteMessages(idToDelete, interaction);
 }
 
 async function confirmToDelete(
@@ -335,34 +255,29 @@ async function confirmToDelete(
 async function deleteUserByLocation(
 	interaction: Djs.CommandInteraction,
 	client: EClient,
-	ul: Translation,
 	guildData: GuildData,
 	user: Djs.User | null,
 	charName: string | undefined,
-	sheetLocation: PersonnageIds,
-	userChannel: DiscordChannel | undefined,
-	msg: string
+	messageId: string,
+	userChannel: DiscordChannel
 ) {
+	const guildId = interaction.guild!.id;
+	const userId = user?.id ?? interaction.user.id;
 	deleteUserInChar(
 		client.characters,
-		user?.id ?? interaction.user.id,
-		interaction.guild!.id,
+		userId,
+		guildId,
 		charName,
 		client.characterCacheTimestamps
 	);
-	if (!userChannel) {
-		return await deleteNoUserMessage(interaction, client, ul, guildData, user, charName);
+	const newGuildData = deleteUser(interaction, guildData, user, charName);
+	client.settings.set(guildId, newGuildData);
+	if (!newGuildData.user[userId]?.length) deleteUserData(client, guildId, userId);
+	if (!userChannel) return;
+	try {
+		const message = await userChannel.messages.fetch(messageId);
+		await message.delete();
+	} catch (e) {
+		logger.warn(e as Error, "deleteChar: no message found - No problem");
 	}
-	const messageID = sheetLocation.messageId;
-	return await deleteOneChar(
-		userChannel,
-		messageID,
-		interaction,
-		client,
-		guildData,
-		user,
-		charName,
-		ul,
-		msg
-	);
 }

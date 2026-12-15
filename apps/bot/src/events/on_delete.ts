@@ -1,5 +1,4 @@
 import type { EClient } from "@dicelette/client";
-import type { PersonnageIds } from "@dicelette/types";
 import { logger } from "@dicelette/utils";
 import { DATABASE_NAMES } from "commands";
 import { deleteIfChannelOrThread, deleteUserInChar } from "database";
@@ -124,29 +123,28 @@ export const onDeleteMessage = (client: EClient): void => {
 			}
 
 			const dbUser = client.settings.get(guildID, "user");
-			if (dbUser && Object.keys(dbUser).length > 0) {
-				for (const [user, values] of Object.entries(dbUser)) {
-					for (const [index, value] of values.entries()) {
-						const persoId: PersonnageIds = {
-							channelId: value.messageId[1],
-							messageId: value.messageId[0],
-						};
-						if (persoId.messageId === messageId && persoId.channelId === channel.id) {
-							logger.info(`Deleted character ${value.charName} for user ${user}`);
-							values.splice(index, 1);
-							deleteUserInChar(
-								client.characters,
-								user,
-								guildID,
-								value.charName,
-								client.characterCacheTimestamps
-							);
-						}
-					}
-					if (values.length === 0) delete dbUser[user];
-				}
+			if (!dbUser) return;
+			let changed = false;
+			for (const [user, values] of Object.entries(dbUser)) {
+				const kept = (values ?? []).filter((value) => {
+					const [charMessageId, charChannelId] = value.messageId;
+					if (charMessageId !== messageId || charChannelId !== channel.id) return true;
+					logger.info(`Deleted character ${value.charName} for user ${user}`);
+					deleteUserInChar(
+						client.characters,
+						user,
+						guildID,
+						value.charName,
+						client.characterCacheTimestamps
+					);
+					return false;
+				});
+				if (values && kept.length === values.length) continue;
+				changed = true;
+				if (kept.length === 0) delete dbUser[user];
+				else dbUser[user] = kept;
 			}
-			client.settings.set(guildID, dbUser, "user");
+			if (changed) client.settings.set(guildID, dbUser, "user");
 		} catch (error) {
 			logger.warn(error as Error);
 			if (!message.guild) return;

@@ -3,7 +3,7 @@ import type { EClient } from "@dicelette/client";
 import { fetchChannel } from "@dicelette/helpers";
 import { lError } from "@dicelette/localization";
 import { DISCORD_ERROR_CODE, MATCH_API_ERROR, type Translation } from "@dicelette/types";
-import { type BotError, consoleError, important } from "@dicelette/utils";
+import { type BotError, consoleError, formatErrorLog, important } from "@dicelette/utils";
 import { DiscordAPIError } from "@discordjs/rest";
 import * as Djs from "discord.js";
 import dotenv from "dotenv";
@@ -42,7 +42,7 @@ export async function interactionError(
 			try {
 				const logs = await fetchChannel(interaction.guild, db);
 				if (logs?.isSendable()) {
-					await logs.send(`\`\`\`\n${(e as Error).message}\n\`\`\``);
+					await logs.send(formatErrorLog(e));
 				}
 			} catch (logError) {
 				if (!isApiError(logError)) consoleError(logError as Error);

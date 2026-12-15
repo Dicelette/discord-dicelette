@@ -1,7 +1,7 @@
 import type { EClient } from "@dicelette/client";
 import type { ModalHandler } from "@dicelette/helpers";
 import type { Translation } from "@dicelette/types";
-import type * as Djs from "discord.js";
+import * as Djs from "discord.js";
 import {
 	AvatarFeature,
 	ChangeOwnerFeature,
@@ -75,7 +75,7 @@ const MODAL_PREFIX_HANDLERS: { prefix: string; handler: ModalHandler }[] = [
 	},
 	{
 		handler: async (interaction, ul, interactionUser, client) => {
-			await interaction.deferReply();
+			await interaction.deferReply({ flags: Djs.MessageFlags.Ephemeral });
 			await new UserFeature({ client, interaction, interactionUser, ul }).pageNumber();
 		},
 		prefix: "page",

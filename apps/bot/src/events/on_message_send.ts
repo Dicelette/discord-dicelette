@@ -20,6 +20,7 @@ import {
 	allValuesUndefined,
 	CHARACTER_DETECTION,
 	DICE_PATTERNS,
+	formatErrorLog,
 	logger,
 } from "@dicelette/utils";
 import { getCharFromText, getUserFromMessage, resolveStatsNames } from "database";
@@ -200,7 +201,7 @@ export default (client: EClient): void => {
 			if (logsId) {
 				const logs = await fetchChannel(message.guild, logsId);
 				if (logs?.isSendable()) {
-					await logs.send(`\`\`\`\n${(e as Error).message}\n\`\`\``);
+					await logs.send(formatErrorLog(e as Error));
 				}
 			}
 		}

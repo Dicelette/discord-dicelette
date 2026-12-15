@@ -1,5 +1,4 @@
 import type { EClient } from "@dicelette/client";
-import { ln } from "@dicelette/localization";
 import type {
 	PersonnageIds,
 	Settings,
@@ -64,12 +63,8 @@ export async function registerUser(
 						messageId: char.messageId[0],
 					};
 					const threadOfChar = await searchUserChannel(
-						enmap,
 						interaction,
-						ln(interaction.locale),
-						previousIds.channelId,
-						false,
-						true
+						previousIds.channelId
 					);
 					if (threadOfChar) {
 						const oldMessage = await threadOfChar.messages.fetch(previousIds.messageId);
