@@ -39,7 +39,7 @@ export default function CharDetails() {
 	);
 
 	const char = characters.find((c) => matchesCharSlug(c.charName, charSlug));
-	const title = char?.charName ?? t("characters.publicTitle");
+	const title = char?.charName?.capitalize() ?? t("characters.publicTitle");
 
 	return (
 		<Box className="min-h-screen flex flex-col">

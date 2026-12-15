@@ -141,10 +141,12 @@ function GuildAccordion({ guild }: { guild: GuildData }) {
 									>
 										{guild.member ? (
 											<Link href={char.discordLink} target="_blank" rel="noopener">
-												{char.charName ?? t("characters.unnamed")}
+												{char.charName?.capitalize() ?? t("characters.unnamed")}
 											</Link>
 										) : (
-											<Typography>{char.charName ?? t("characters.unnamed")}</Typography>
+											<Typography>
+												{char.charName?.capitalize() ?? t("characters.unnamed")}
+											</Typography>
 										)}
 										<Typography variant="body2" color="text.secondary">
 											{t("playground.import.characterStats", {
