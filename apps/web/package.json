@@ -16,7 +16,7 @@
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
 		"@dicelette/api": "workspace:*",
-		"@dicelette/core": "^2.0.2",
+		"@dicelette/core": "^2.0.3",
 		"@dicelette/localization": "workspace:*",
 		"@dicelette/types": "workspace:*",
 		"@emotion/react": "^11.14.0",
@@ -42,12 +42,12 @@
 	"devDependencies": {
 		"@playwright/test": "^1.66.0",
 		"@tailwindcss/postcss": "^4.3.5",
-		"@types/react": "^19.3.3",
+		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.1",
 		"autoprefixer": "^10.7.1",
 		"postcss": "^8.5.35",
 		"tailwindcss": "^4.3.5",
-		"vite": "^8.0.9"
+		"vite": "^8.4.3"
 	}
 }

@@ -6,7 +6,7 @@
 		".": "./index.ts"
 	},
 	"dependencies": {
-		"@dicelette/core": "^2.0.2",
+		"@dicelette/core": "^2.0.3",
 		"@dicelette/localization": "workspace:*",
 		"@dicelette/types": "workspace:*",
 		"@types/jsonwebtoken": "^9.0.10",
