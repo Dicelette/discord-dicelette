@@ -82,7 +82,7 @@ export const deleteChar = {
 				interaction.guild!.id,
 				`user.${user?.id ?? interaction.user.id}`
 			);
-			if (!allDataUser) {
+			if (!allDataUser?.length) {
 				await interaction.botReply(
 					ul("deleteChar.noCharacters", {
 						user: Djs.userMention(user?.id ?? interaction.user.id),
@@ -261,23 +261,23 @@ async function deleteUserByLocation(
 	messageId: string,
 	userChannel: DiscordChannel
 ) {
+	const guildId = interaction.guild!.id;
+	const userId = user?.id ?? interaction.user.id;
 	deleteUserInChar(
 		client.characters,
-		user?.id ?? interaction.user.id,
-		interaction.guild!.id,
+		userId,
+		guildId,
 		charName,
 		client.characterCacheTimestamps
 	);
-	if (userChannel) {
-		try {
-			const message = await userChannel.messages.fetch(messageId);
-			await message.delete();
-		} catch (e) {
-			logger.warn(e as Error, "deleteChar: no message found - No problem");
-		}
+	const newGuildData = deleteUser(interaction, guildData, user, charName);
+	client.settings.set(guildId, newGuildData);
+	if (!newGuildData.user[userId]?.length) deleteUserData(client, guildId, userId);
+	if (!userChannel) return;
+	try {
+		const message = await userChannel.messages.fetch(messageId);
+		await message.delete();
+	} catch (e) {
+		logger.warn(e as Error, "deleteChar: no message found - No problem");
 	}
-	client.settings.set(
-		interaction.guildId as string,
-		deleteUser(interaction, guildData, user, charName)
-	);
 }
