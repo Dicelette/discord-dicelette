@@ -299,7 +299,7 @@ export async function calculate(
 function formatDiceResult(input: string) {
 	const [expressionPart, resultPartRaw] = input.split(":").map((s) => s.trim());
 	const [rolls, total] = resultPartRaw.split("=").map((s) => s.trim());
-	return `\`${expressionPart}\` → \`${rolls}\` = \`${total}\``;
+	return `  \`${expressionPart}\` → \`${rolls}\` = \`${total}\``;
 }
 
 function infoUserCalc(
@@ -342,8 +342,8 @@ function formatFormula(
 		formula = formula.replace(sign[0], asciiSign(sign[0]));
 	}
 
-	let res = `\t  \`${originalFormula}\` → \`${formula}\``;
-	if (originalFormula === formula) res = `\t  \`${formula}\``;
+	let res = `  \`${originalFormula}\` → \`${formula}\``;
+	if (originalFormula === formula) res = `  \`${formula}\``;
 	if (isNumber(resultat)) {
 		if (transform) {
 			const formatted = multipleTransform(transform, resultat);
@@ -354,8 +354,8 @@ function formatFormula(
 	}
 	if (resultat.toLowerCase() === "false") {
 		if (sign) formula = formula.replace(asciiSign(sign[0]), goodSignToAscii(sign[0]));
-		return `\t  ${ul("common.false")}${ul("common.space")}: \`${originalFormula}\` → \`${formula}\``;
+		return `  ${ul("common.false")}${ul("common.space")}: \`${originalFormula}\` → \`${formula}\``;
 	}
 	if (resultat.toLowerCase() === "true")
-		return `\t  ${ul("common.true")}${ul("common.space")}: ${res.trimStart()}`;
+		return `  ${ul("common.true")}${ul("common.space")}: ${res.trimStart()}`;
 }
