@@ -42,22 +42,27 @@ export function deleteByMessageIds(
 	const dbUser = client.settings.get(guildId, "user");
 	if (!dbUser) return;
 	for (const [user, chars] of Object.entries(dbUser)) {
-		const kept = (chars ?? []).filter((char) => {
-			const [charMessageId, charChannelId] = char.messageId;
-			if (charMessageId !== messageId || charChannelId !== channelId) return true;
-			logger.info(`Deleted character ${char.charName} for user ${user}`);
+		if (!chars) continue;
+		const removed = chars.filter(
+			({ messageId: [charMessageId, charChannelId] }) =>
+				charMessageId === messageId && charChannelId === channelId
+		);
+		if (removed.length === 0) continue;
+		logger.info(`Deleted ${removed.map((c) => c.charName).join(", ")} for user ${user}`);
+		const kept = chars.filter((char) => !removed.includes(char));
+		if (kept.length === 0) {
+			deleteUserData(client, guildId, user);
+			continue;
+		}
+		client.settings.set(guildId, kept, `user.${user}`);
+		for (const { charName } of removed)
 			deleteUserInChar(
 				client.characters,
 				user,
 				guildId,
-				char.charName,
+				charName,
 				client.characterCacheTimestamps
 			);
-			return false;
-		});
-		if (kept.length === (chars ?? []).length) continue;
-		if (kept.length === 0) deleteUserData(client, guildId, user);
-		else client.settings.set(guildId, kept, `user.${user}`);
 	}
 }
 
