@@ -1,15 +1,19 @@
-import { ExpandLess, ExpandMore } from "@mui/icons-material";
+import { ArrowBack, ExpandLess, ExpandMore, Menu as MenuIcon } from "@mui/icons-material";
 import {
 	Box,
+	Button,
 	Collapse,
 	Drawer,
+	IconButton,
 	List,
 	ListItemButton,
 	ListItemIcon,
 	ListItemText,
 } from "@mui/material";
+import { useI18n } from "@shared";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { ActiveTab } from "./hooks/useDashboard";
 
 export interface DashboardNavItem<T extends string = ActiveTab> {
@@ -128,6 +132,29 @@ export function NavLayout<T extends string>({
 				<DashboardNav {...nav} />
 			</Drawer>
 			<Box sx={contentBoxSx}>{children}</Box>
+		</Box>
+	);
+}
+
+const navHeaderSx = { display: "flex", alignItems: "center", gap: 1, mb: 3 } as const;
+const menuButtonSx = { display: { xs: "inline-flex", md: "none" } } as const;
+
+/** Mobile menu button and back link above a NavLayout. */
+export function NavHeader({ onOpenNav }: { onOpenNav: () => void }) {
+	const { t } = useI18n();
+	const navigate = useNavigate();
+	return (
+		<Box sx={navHeaderSx}>
+			<IconButton
+				onClick={onOpenNav}
+				sx={menuButtonSx}
+				aria-label={t("dashboard.openNav")}
+			>
+				<MenuIcon />
+			</IconButton>
+			<Button startIcon={<ArrowBack />} onClick={() => navigate("/")}>
+				{t("common.back")}
+			</Button>
 		</Box>
 	);
 }

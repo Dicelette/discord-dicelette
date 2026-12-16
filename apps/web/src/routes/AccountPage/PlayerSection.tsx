@@ -15,7 +15,7 @@ export default function PlayerSection({ onDirtyChange }: SectionProps) {
 	const { loaded, failed, retry } = useSectionData(fetchSettings, setSettings);
 
 	if (failed) return <LoadError message={t("account.loadError")} onRetry={retry} />;
-	if (!loaded) return <LoadingSpinner />;
+	if (!loaded) return <LoadingSpinner inline />;
 	return (
 		<Stack spacing={2}>
 			<Typography variant="body2" color="text.secondary">

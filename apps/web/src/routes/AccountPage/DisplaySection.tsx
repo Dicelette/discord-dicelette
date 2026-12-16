@@ -58,7 +58,7 @@ export default function DisplaySection({ onDirtyChange }: SectionProps) {
 	};
 
 	if (failed) return <LoadError message={t("userDisplay.loadError")} onRetry={retry} />;
-	if (!loaded) return <LoadingSpinner />;
+	if (!loaded) return <LoadingSpinner inline />;
 	const reset = () => setValue(saved);
 
 	return (
