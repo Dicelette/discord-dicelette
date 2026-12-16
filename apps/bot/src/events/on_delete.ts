@@ -1,7 +1,7 @@
 import type { EClient } from "@dicelette/client";
 import { logger } from "@dicelette/utils";
 import { DATABASE_NAMES } from "commands";
-import { deleteIfChannelOrThread, deleteUserInChar } from "database";
+import { deleteByMessageIds, deleteIfChannelOrThread } from "database";
 import * as Djs from "discord.js";
 import { getAuthor, saveCount, sendLogs } from "messages";
 import { clearCacheKey } from "../commands";
@@ -122,29 +122,7 @@ export const onDeleteMessage = (client: EClient): void => {
 				await addRestriction(client, guildID);
 			}
 
-			const dbUser = client.settings.get(guildID, "user");
-			if (!dbUser) return;
-			let changed = false;
-			for (const [user, values] of Object.entries(dbUser)) {
-				const kept = (values ?? []).filter((value) => {
-					const [charMessageId, charChannelId] = value.messageId;
-					if (charMessageId !== messageId || charChannelId !== channel.id) return true;
-					logger.info(`Deleted character ${value.charName} for user ${user}`);
-					deleteUserInChar(
-						client.characters,
-						user,
-						guildID,
-						value.charName,
-						client.characterCacheTimestamps
-					);
-					return false;
-				});
-				if (values && kept.length === values.length) continue;
-				changed = true;
-				if (kept.length === 0) delete dbUser[user];
-				else dbUser[user] = kept;
-			}
-			if (changed) client.settings.set(guildID, dbUser, "user");
+			deleteByMessageIds([messageId, channel.id], guildID, client);
 		} catch (error) {
 			logger.warn(error as Error);
 			if (!message.guild) return;
