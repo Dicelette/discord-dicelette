@@ -167,6 +167,7 @@ async function deleteOldMessageIfNeeded(
 			await getUserFromInteraction(client, memberId, interaction, charName, {
 				fetchChannel: true,
 				fetchMessage: true,
+				skipNotFound: true,
 			})
 		)?.userData;
 	if (!oldChar) return;
@@ -233,6 +234,7 @@ async function processCharacter(params: {
 				{
 					fetchChannel: true,
 					fetchMessage: true,
+					skipNotFound: true,
 				}
 			)
 		)?.userData;

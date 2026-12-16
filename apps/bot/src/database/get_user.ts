@@ -138,7 +138,8 @@ export async function getFirstChar(
 		client,
 		interaction.user.id,
 		interaction,
-		firstChar.charName
+		firstChar.charName,
+		{ allowAccess: true, integrateCombinaison: true, skipNotFound }
 	);
 
 	return { optionChar, userStatistique };
