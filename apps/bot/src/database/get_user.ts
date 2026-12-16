@@ -31,6 +31,7 @@ import {
 	uniformizeRecords,
 } from "@dicelette/utils";
 import {
+	deleteByMessageIds,
 	getCharaInMemory,
 	getTemplateByInteraction,
 	mergeAttribute,
@@ -298,7 +299,7 @@ export async function getUserFrom(
 		)
 			throw new BotError(ul("error.private"), botErrorOptions);
 
-		targetMessage = await thread.messages.fetch(userMessageId.messageId);
+		targetMessage = await fetchSheet(thread, userMessageId, guildId, client);
 	} else {
 		let channel = client.channels.cache.get(userMessageId.channelId);
 		if (!channel && context.message.guild) {
@@ -324,7 +325,11 @@ export async function getUserFrom(
 		)
 			throw new BotError(ul("error.private"), botErrorOptions);
 
-		targetMessage = await channel.messages.fetch(userMessageId.messageId);
+		targetMessage = await fetchSheet(channel, userMessageId, guildId, client);
+	}
+	if (!targetMessage) {
+		if (skipNotFound) return;
+		throw new BotError(ul("error.user.notFound.generic"), botErrorOptions);
 	}
 
 	try {
@@ -360,6 +365,22 @@ export async function getUserFrom(
 		if (skipNotFound) return;
 		logger.warn(error as Error);
 		throw new BotError(ul("error.user.notFound.generic"), botErrorOptions);
+	}
+}
+
+/** A sheet deleted while the bot was offline leaves a stale registration: drop it. */
+async function fetchSheet(
+	channel: { messages: Djs.MessageManager },
+	{ messageId, channelId }: PersonnageIds,
+	guildId: string,
+	client: EClient
+) {
+	try {
+		return await channel.messages.fetch(messageId);
+	} catch (error) {
+		if ((error as Djs.DiscordAPIError).code !== Djs.RESTJSONErrorCodes.UnknownMessage)
+			throw error;
+		deleteByMessageIds([messageId, channelId], guildId, client);
 	}
 }
 

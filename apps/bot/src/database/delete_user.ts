@@ -33,36 +33,31 @@ export function deleteUserData(client: EClient, guildId: string, userId: string)
 	client.deleteCharacter(guildId, userId);
 }
 
+/** Removes the character registrations pointing to a sheet message. */
 export function deleteByMessageIds(
-	messageId: UserMessageId,
-	guild: Djs.Guild,
+	[messageId, channelId]: UserMessageId,
+	guildId: string,
 	client: EClient
 ) {
-	const db = client.settings;
-	const characters = client.characters;
-	const dbUser = db.get(guild.id, "user");
+	const dbUser = client.settings.get(guildId, "user");
 	if (!dbUser) return;
-	for (const user of Object.keys(dbUser)) {
-		const userChars = dbUser[user];
-		if (!userChars) continue;
-		const char = userChars.findIndex((char) => {
-			return char.messageId === messageId;
+	for (const [user, chars] of Object.entries(dbUser)) {
+		const kept = (chars ?? []).filter((char) => {
+			const [charMessageId, charChannelId] = char.messageId;
+			if (charMessageId !== messageId || charChannelId !== channelId) return true;
+			logger.info(`Deleted character ${char.charName} for user ${user}`);
+			deleteUserInChar(
+				client.characters,
+				user,
+				guildId,
+				char.charName,
+				client.characterCacheTimestamps
+			);
+			return false;
 		});
-		if (char !== -1) {
-			userChars.splice(char, 1);
-			if (userChars.length === 0) deleteUserData(client, guild.id, user);
-			else {
-				db.set(guild.id, userChars, `user.${user}`);
-				deleteUserInChar(
-					characters,
-					user,
-					guild.id,
-					undefined,
-					client.characterCacheTimestamps
-				);
-			}
-			logger.trace(`Deleted ${messageId} for user ${user}`);
-		}
+		if (kept.length === (chars ?? []).length) continue;
+		if (kept.length === 0) deleteUserData(client, guildId, user);
+		else client.settings.set(guildId, kept, `user.${user}`);
 	}
 }
 
