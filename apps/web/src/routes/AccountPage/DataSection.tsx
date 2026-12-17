@@ -89,7 +89,7 @@ export default function DataSection() {
 			{failed ? (
 				<LoadError message={t("account.loadError")} onRetry={retry} />
 			) : !loaded ? (
-				<LoadingSpinner />
+				<LoadingSpinner inline />
 			) : (
 				data && <GuildDataList guilds={data.guilds} />
 			)}

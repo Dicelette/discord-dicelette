@@ -1,5 +1,4 @@
 import { keyframes } from "@emotion/react";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import type { ReactNode } from "react";
 
@@ -16,7 +15,6 @@ import {
 	Face,
 	Groups,
 	Leaderboard,
-	Menu as MenuIcon,
 	Palette,
 	Person,
 	Settings,
@@ -24,7 +22,7 @@ import {
 import { Alert, Box, Button, CircularProgress, IconButton, Tooltip } from "@mui/material";
 import { GuildHeader, useI18n } from "@shared";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import {
 	CharactersTab,
 	GuildConfigForm,
@@ -36,7 +34,7 @@ import {
 } from "../features";
 import { GuildConfigProvider } from "../features/guild-config/context";
 import { useAuth, useToast } from "../providers";
-import { type DashboardNavGroup, NavLayout } from "./DashboardNav";
+import { type DashboardNavGroup, NavHeader, NavLayout } from "./DashboardNav";
 import { type ActiveTab, useDashboard } from "./hooks/useDashboard";
 
 const ModelConfigForm = lazy(() => import("../features/template-config/ModelConfigForm"));
@@ -63,7 +61,6 @@ function TabPanel({
 
 export default function Dashboard() {
 	const { guildId } = useParams<{ guildId: string }>();
-	const navigate = useNavigate();
 	const { t } = useI18n();
 	const { enqueueToast } = useToast();
 	const { user } = useAuth();
@@ -247,24 +244,7 @@ export default function Dashboard() {
 
 	return (
 		<Box sx={{ maxWidth: "72rem", mx: "auto", px: { xs: 2, sm: 3 }, py: 3 }}>
-			<Box
-				sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
-			>
-				<Button
-					startIcon={<ArrowBackIcon />}
-					onClick={() => navigate("/")}
-					sx={{ mb: 3 }}
-				>
-					{t("common.back")}
-				</Button>
-				<IconButton
-					onClick={() => setDrawerOpen(true)}
-					sx={{ display: { xs: "inline-flex", md: "none" }, mb: 3 }}
-					aria-label={t("dashboard.openNav")}
-				>
-					<MenuIcon />
-				</IconButton>
-			</Box>
+			<NavHeader onOpenNav={() => setDrawerOpen(true)} />
 			<Box
 				sx={{
 					display: "flex",

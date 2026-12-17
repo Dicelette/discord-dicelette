@@ -1,10 +1,10 @@
-import { ArrowBack, Menu as MenuIcon, Palette, Storage, Tune } from "@mui/icons-material";
-import { Box, Button, IconButton, Typography } from "@mui/material";
+import { Palette, Storage, Tune } from "@mui/icons-material";
+import { Box, Typography } from "@mui/material";
 import { useI18n } from "@shared";
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useToast } from "../../providers";
-import { type DashboardNavGroup, NavLayout } from "../DashboardNav";
+import { type DashboardNavGroup, NavHeader, NavLayout } from "../DashboardNav";
 import DataSection from "./DataSection";
 import DisplaySection from "./DisplaySection";
 import PlayerSection from "./PlayerSection";
@@ -23,7 +23,6 @@ const isSection = (value: string | null): value is SectionKey =>
 /** Account settings, used where no server with the bot applies its own. */
 export default function AccountPage() {
 	const { t } = useI18n();
-	const navigate = useNavigate();
 	const [params, setParams] = useSearchParams();
 	const { enqueueToast } = useToast();
 	const [drawerOpen, setDrawerOpen] = useState(false);
@@ -58,20 +57,7 @@ export default function AccountPage() {
 
 	return (
 		<Box sx={{ maxWidth: "72rem", mx: "auto", px: { xs: 2, sm: 3 }, py: 3 }}>
-			<Box
-				sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
-			>
-				<Button startIcon={<ArrowBack />} onClick={() => navigate("/")} sx={{ mb: 3 }}>
-					{t("common.back")}
-				</Button>
-				<IconButton
-					onClick={() => setDrawerOpen(true)}
-					sx={{ display: { xs: "inline-flex", md: "none" }, mb: 3 }}
-					aria-label={t("dashboard.openNav")}
-				>
-					<MenuIcon />
-				</IconButton>
-			</Box>
+			<NavHeader onOpenNav={() => setDrawerOpen(true)} />
 			<Typography variant="h5" component="h1" sx={{ mb: 3 }}>
 				{t("account.menu")}
 			</Typography>
