@@ -4,7 +4,7 @@ import { useI18n } from "@shared";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useToast } from "../../providers";
-import { type DashboardNavGroup, NavHeader, NavLayout } from "../DashboardNav";
+import { BackButton, type DashboardNavGroup, NavLayout } from "../DashboardNav";
 import DataSection from "./DataSection";
 import DisplaySection from "./DisplaySection";
 import PlayerSection from "./PlayerSection";
@@ -25,7 +25,6 @@ export default function AccountPage() {
 	const { t } = useI18n();
 	const [params, setParams] = useSearchParams();
 	const { enqueueToast } = useToast();
-	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [dirty, setDirty] = useState(false);
 	const tabParam = params.get("tab");
 	const current: SectionKey = isSection(tabParam) ? tabParam : "player";
@@ -46,7 +45,6 @@ export default function AccountPage() {
 	];
 
 	const select = (value: SectionKey) => {
-		setDrawerOpen(false);
 		if (value === current) return;
 		if (dirty) {
 			enqueueToast(t("config.unsaved"), "warning");
@@ -57,17 +55,11 @@ export default function AccountPage() {
 
 	return (
 		<Box sx={{ maxWidth: "72rem", mx: "auto", px: { xs: 2, sm: 3 }, py: 3 }}>
-			<NavHeader onOpenNav={() => setDrawerOpen(true)} />
+			<BackButton />
 			<Typography variant="h5" component="h1" sx={{ mb: 3 }}>
 				{t("account.menu")}
 			</Typography>
-			<NavLayout
-				groups={groups}
-				current={current}
-				onSelect={select}
-				drawerOpen={drawerOpen}
-				onDrawerClose={() => setDrawerOpen(false)}
-			>
+			<NavLayout groups={groups} current={current} onSelect={select}>
 				<Component onDirtyChange={setDirty} />
 			</NavLayout>
 		</Box>
