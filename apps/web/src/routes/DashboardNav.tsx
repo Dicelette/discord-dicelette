@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import { useI18n } from "@shared";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ActiveTab } from "./hooks/useDashboard";
 
@@ -118,6 +118,13 @@ export function NavLayout<T extends string>({
 	children,
 	...nav
 }: Props<T> & { drawerOpen: boolean; onDrawerClose: () => void; children: ReactNode }) {
+	const [top, setTop] = useState(0);
+	useLayoutEffect(() => {
+		if (!drawerOpen) return;
+		const bottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+		setTop(Math.max(0, bottom));
+	}, [drawerOpen]);
+
 	return (
 		<Box sx={layoutRowSx}>
 			<Box component="nav" sx={sidebarBoxSx}>
@@ -127,7 +134,11 @@ export function NavLayout<T extends string>({
 				anchor="left"
 				open={drawerOpen}
 				onClose={onDrawerClose}
-				slotProps={{ paper: { sx: drawerPaperSx } }}
+				sx={{ top }}
+				slotProps={{
+					backdrop: { sx: { top } },
+					paper: { sx: { ...drawerPaperSx, top, height: `calc(100% - ${top}px)` } },
+				}}
 			>
 				<DashboardNav {...nav} />
 			</Drawer>
