@@ -21,7 +21,7 @@ import {
 } from "@mui/icons-material";
 import { Alert, Box, Button, CircularProgress, IconButton, Tooltip } from "@mui/material";
 import { GuildHeader, useI18n } from "@shared";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import {
 	CharactersTab,
@@ -34,7 +34,7 @@ import {
 } from "../features";
 import { GuildConfigProvider } from "../features/guild-config/context";
 import { useAuth, useToast } from "../providers";
-import { type DashboardNavGroup, NavHeader, NavLayout } from "./DashboardNav";
+import { BackButton, type DashboardNavGroup, NavLayout } from "./DashboardNav";
 import { type ActiveTab, useDashboard } from "./hooks/useDashboard";
 
 const ModelConfigForm = lazy(() => import("../features/template-config/ModelConfigForm"));
@@ -64,7 +64,6 @@ export default function Dashboard() {
 	const { t } = useI18n();
 	const { enqueueToast } = useToast();
 	const { user } = useAuth();
-	const [drawerOpen, setDrawerOpen] = useState(false);
 
 	const {
 		tab,
@@ -233,7 +232,6 @@ export default function Dashboard() {
 	});
 
 	const selectTab = (value: ActiveTab) => {
-		setDrawerOpen(false);
 		if (hasUnsavedChanges) {
 			if (value !== tab) enqueueToast(t("config.unsaved"), "warning");
 			return;
@@ -244,7 +242,7 @@ export default function Dashboard() {
 
 	return (
 		<Box sx={{ maxWidth: "72rem", mx: "auto", px: { xs: 2, sm: 3 }, py: 3 }}>
-			<NavHeader onOpenNav={() => setDrawerOpen(true)} />
+			<BackButton />
 			<Box
 				sx={{
 					display: "flex",
@@ -290,13 +288,7 @@ export default function Dashboard() {
 					{error}
 				</Alert>
 			)}
-			<NavLayout
-				groups={navGroups}
-				current={tab}
-				onSelect={selectTab}
-				drawerOpen={drawerOpen}
-				onDrawerClose={() => setDrawerOpen(false)}
-			>
+			<NavLayout groups={navGroups} current={tab} onSelect={selectTab}>
 				{isAdmin &&
 					config &&
 					(["admin", "display"] as const).map((page) => (

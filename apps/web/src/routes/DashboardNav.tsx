@@ -12,8 +12,8 @@ import {
 } from "@mui/material";
 import { useI18n } from "@shared";
 import type { ReactNode } from "react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import type { ActiveTab } from "./hooks/useDashboard";
 
 export interface DashboardNavItem<T extends string = ActiveTab> {
@@ -111,50 +111,83 @@ const layoutRowSx = {
 } as const;
 const contentBoxSx = { flex: 1, minWidth: 0 } as const;
 
-/** Sidebar on desktop, drawer on mobile, content on the right. */
+export interface MobileNav {
+	open: boolean;
+	setOpen: (open: boolean) => void;
+	setEnabled: (enabled: boolean) => void;
+}
+
+/** Sidebar on desktop, drawer opened from the top bar on mobile. */
 export function NavLayout<T extends string>({
-	drawerOpen,
-	onDrawerClose,
 	children,
+	onSelect,
 	...nav
-}: Props<T> & { drawerOpen: boolean; onDrawerClose: () => void; children: ReactNode }) {
+}: Props<T> & { children: ReactNode }) {
+	const { open: drawerOpen, setOpen, setEnabled } = useOutletContext<MobileNav>();
+	const [top, setTop] = useState(0);
+	useEffect(() => {
+		setEnabled(true);
+		return () => {
+			setEnabled(false);
+			setOpen(false);
+		};
+	}, [setEnabled, setOpen]);
+	useLayoutEffect(() => {
+		if (!drawerOpen) return;
+		const bottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+		setTop(Math.max(0, bottom));
+	}, [drawerOpen]);
+
 	return (
 		<Box sx={layoutRowSx}>
 			<Box component="nav" sx={sidebarBoxSx}>
-				<DashboardNav {...nav} />
+				<DashboardNav {...nav} onSelect={onSelect} />
 			</Box>
 			<Drawer
 				anchor="left"
 				open={drawerOpen}
-				onClose={onDrawerClose}
-				slotProps={{ paper: { sx: drawerPaperSx } }}
+				onClose={() => setOpen(false)}
+				sx={{ top }}
+				slotProps={{
+					backdrop: { sx: { top } },
+					paper: { sx: { ...drawerPaperSx, top, height: `calc(100% - ${top}px)` } },
+				}}
 			>
-				<DashboardNav {...nav} />
+				<DashboardNav
+					{...nav}
+					onSelect={(value) => {
+						setOpen(false);
+						onSelect(value);
+					}}
+				/>
 			</Drawer>
 			<Box sx={contentBoxSx}>{children}</Box>
 		</Box>
 	);
 }
 
-const navHeaderSx = { display: "flex", alignItems: "center", gap: 1, mb: 3 } as const;
 const menuButtonSx = { display: { xs: "inline-flex", md: "none" } } as const;
 
-/** Mobile menu button and back link above a NavLayout. */
-export function NavHeader({ onOpenNav }: { onOpenNav: () => void }) {
+export function MobileNavButton({ onClick }: { onClick: () => void }) {
+	const { t } = useI18n();
+	return (
+		<IconButton
+			color="inherit"
+			onClick={onClick}
+			sx={menuButtonSx}
+			aria-label={t("dashboard.openNav")}
+		>
+			<MenuIcon />
+		</IconButton>
+	);
+}
+
+export function BackButton() {
 	const { t } = useI18n();
 	const navigate = useNavigate();
 	return (
-		<Box sx={navHeaderSx}>
-			<IconButton
-				onClick={onOpenNav}
-				sx={menuButtonSx}
-				aria-label={t("dashboard.openNav")}
-			>
-				<MenuIcon />
-			</IconButton>
-			<Button startIcon={<ArrowBack />} onClick={() => navigate("/")}>
-				{t("common.back")}
-			</Button>
-		</Box>
+		<Button startIcon={<ArrowBack />} onClick={() => navigate("/")} sx={{ mb: 3 }}>
+			{t("common.back")}
+		</Button>
 	);
 }
