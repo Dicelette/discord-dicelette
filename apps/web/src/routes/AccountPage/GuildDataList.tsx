@@ -144,11 +144,18 @@ function GuildAccordion({ guild }: { guild: GuildData }) {
 												{char.charName?.capitalize() ?? t("characters.unnamed")}
 											</Link>
 										) : (
-											<Typography variant="subtitle1">
+											<Typography
+												variant="body2"
+												sx={{
+													color: "text.secondary",
+													textDecoration: "wavy underline",
+													textDecorationColor: "var(--mui-palette-secondary-secondary)",
+												}}
+											>
 												{char.charName?.capitalize() ?? t("characters.unnamed")}
 											</Typography>
 										)}
-										<Typography variant="body2" color="text.secondary">
+										<Typography variant="caption" sx={{ color: "error.light" }}>
 											{t("playground.import.characterStats", {
 												count: char.stats?.length ?? 0,
 											})}
