@@ -20,9 +20,12 @@ import { accountCharHref } from "../../features/characters/shareLink";
 type GuildData = ApiAccountData["guilds"][number];
 
 const leftCharLinkSx = {
-	color: "text.secondary",
+	color: "secondary.dark",
 	textDecoration: "wavy underline",
-	textDecorationColor: "var(--mui-palette-secondary-secondary)",
+	"&:hover": {
+		color: "secondary.main",
+		textDecorationColor: "currentColor",
+	},
 } as const;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
