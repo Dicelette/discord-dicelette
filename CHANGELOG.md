@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.3.0](https://github.com/Dicelette/discord-dicelette/compare/6.2.5...6.3.0) (2026-12-17)
+
+### Features
+
+* **dashboard:** open own character sheets from account data ([#104](https://github.com/Dicelette/discord-dicelette/issues/104)) ([d3a04cd](https://github.com/Dicelette/discord-dicelette/commit/d3a04cdaa5e5a15fe95b97738245f4197d6bf67c))
+* **web:** move mobile nav button to the top bar ([#103](https://github.com/Dicelette/discord-dicelette/issues/103)) ([6202d6f](https://github.com/Dicelette/discord-dicelette/commit/6202d6fb549b689998816f2486ca8e5951fa8a7f))
+
+### Bug Fixes
+
+* **web:** move mobile nav button to the left and center account spinners ([1f4e3f3](https://github.com/Dicelette/discord-dicelette/commit/1f4e3f3292001d1600c939e19f7d470cd1217093))
+
 ## [6.2.5](https://github.com/Dicelette/discord-dicelette/compare/6.2.4...6.2.5) (2026-12-16)
 
 ### Bug Fixes
