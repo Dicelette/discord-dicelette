@@ -2,6 +2,7 @@ import { LoadingSpinner } from "@shared";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./providers";
 import {
+	AccountCharPage,
 	AccountPage,
 	AppLayout,
 	CharDetailPage,
@@ -35,6 +36,7 @@ function App() {
 				<Route index element={<Servers />} />
 				<Route path="dashboard/:guildId" element={<Dashboard />} />
 				<Route path="account" element={<AccountPage />} />
+				<Route path="account/char/:guildId/:charName" element={<AccountCharPage />} />
 				<Route path="display" element={<Navigate to="/account?tab=display" replace />} />
 			</Route>
 		</Routes>

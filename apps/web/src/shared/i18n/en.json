@@ -2,6 +2,7 @@
 	"account": {
 		"data": {
 			"attributes": "Attributes",
+			"back": "Back to my data",
 			"characters": "Characters",
 			"confirmText": "Your account settings, your settings on each server (snippets, attributes, options) and your critical statistics will be permanently deleted.",
 			"confirmTitle": "Delete your data?",
@@ -47,6 +48,7 @@
 		"share": "Share this character",
 		"sheetLink": "View sheet",
 		"title": "My characters",
+		"unavailable": "This sheet can't be retrieved: its message may have been deleted, or the bot can no longer access the channel.",
 		"unnamed": "(Unnamed)"
 	},
 	"common": {

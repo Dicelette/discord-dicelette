@@ -63,42 +63,36 @@ async function resolveCharacterData(
 	memMaps: ReturnType<typeof buildMemMaps>,
 	botChannels: BotChannels,
 	forceRefresh = false
-): Promise<{
-	avatar: string | null;
-	stats: EmbedField[] | null;
-	damage: EmbedField[] | null;
-}> {
+): Promise<Pick<ApiCharacter, "avatar" | "stats" | "damage" | "unavailable">> {
 	const { memByMessageId, memByUserName, memWithoutName } = memMaps;
 	const mem =
 		memByMessageId.get(messageId) ??
 		memByUserName.get((charName ?? "").toLowerCase()) ??
 		(charName == null ? memWithoutName : undefined);
 
-	let avatar: string | null = mem?.avatar ?? null;
-	let stats: EmbedField[] | null;
-	let damage: EmbedField[] | null;
-
-	const hasStaleAvatar = isStaleDiscordCdnUrl(avatar);
-	try {
-		const fetched = await fetchCharacterEmbeds(
-			channelId,
-			messageId,
-			botChannels,
-			forceRefresh
-		);
-		if (avatar === null || hasStaleAvatar) avatar = fetched.avatar;
-		stats = fetched.stats ?? mapMemStats(mem);
-		damage = fetched.damage ?? mapMemDamage(mem);
-	} catch (err) {
+	const fetched = await fetchCharacterEmbeds(
+		channelId,
+		messageId,
+		botChannels,
+		forceRefresh
+	).catch((err) => {
 		important.warn(
 			`[characters] embed unavailable for ${messageId}: ${err instanceof Error ? err.message : String(err)}`
 		);
-		// Only use memory as fallback if Discord fetch fails
-		stats = mapMemStats(mem);
-		damage = mapMemDamage(mem);
-	}
-
-	return { avatar, stats, damage };
+		return null;
+	});
+	const avatar =
+		mem?.avatar && !isStaleDiscordCdnUrl(mem.avatar)
+			? mem.avatar
+			: fetched
+				? fetched.avatar
+				: (mem?.avatar ?? null);
+	return {
+		avatar,
+		stats: fetched?.stats ?? mapMemStats(mem),
+		damage: fetched?.damage ?? mapMemDamage(mem),
+		...(!fetched && !mem && { unavailable: true }),
+	};
 }
 
 async function resolveCanLink(

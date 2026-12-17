@@ -3,6 +3,7 @@ import { api } from "./client";
 import type {
 	ApiAccountData,
 	ApiAccountSettings,
+	ApiCharacter,
 	ApiImportSources,
 	ApiValidationResult,
 } from "./types";
@@ -17,6 +18,8 @@ export const accountApi = {
 	get: createAuthEndpoint<ApiAccountSettings>(api, "get", "/account"),
 	update: createAuthEndpoint<ApiAccountSettings>(api, "patch", "/account"),
 	getData: createAuthEndpoint<ApiAccountData>(api, "get", "/account/data"),
+	getCharacters: (guildId: string) =>
+		api.get<ApiCharacter[]>(`/account/characters/${guildId}`),
 	deleteData: createAuthEndpoint<void>(api, "delete", "/account/data"),
 	importSources: createAuthEndpoint<ApiImportSources>(
 		api,

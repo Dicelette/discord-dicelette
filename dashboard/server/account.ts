@@ -12,7 +12,13 @@ import { Router } from "express";
 import { listUserCharacters } from "./guilds/characters";
 import type { DashboardDeps } from "./types";
 import { applyUserConfig, validateUserEntries } from "./userConfig";
-import { requireAuth, userIsGuildMember } from "./utils";
+import {
+	isValidSnowflake,
+	requireAuth,
+	sendNoStoreJson,
+	userCanAccessChannel,
+	userIsGuildMember,
+} from "./utils";
 
 /** Account settings: player option defaults, plus snippets and attributes used outside servers. */
 export function createAccountRouter(deps: DashboardDeps) {
@@ -110,6 +116,31 @@ export function createAccountRouter(deps: DashboardDeps) {
 			account: userPreferences.get(userId) ?? {},
 			guilds,
 		} satisfies ApiAccountData);
+	});
+
+	/** The user's sheets on a server, private ones included, even after leaving it. */
+	router.get("/characters/:guildId", requireAuth, async (req: Request, res: Response) => {
+		const userId = req.auth!.userId;
+		const guildId = req.params.guildId as string;
+		if (!isValidSnowflake(guildId) || !botGuilds.has(guildId) || !settings.has(guildId)) {
+			res.status(404).json({ error: "Guild not found" });
+			return;
+		}
+		const member = await userIsGuildMember(userId, guildId, botGuilds);
+		try {
+			const list = await listUserCharacters(guildId, userId, deps);
+			const result = await Promise.all(
+				list.map(async (char) => ({
+					...char,
+					canLink:
+						member &&
+						(await userCanAccessChannel(userId, guildId, char.channelId, botGuilds)),
+				}))
+			);
+			sendNoStoreJson(res, result);
+		} catch {
+			res.status(504).json({ error: "Request timed out" });
+		}
 	});
 
 	/** Servers where the user has attributes or characters, for the playground import. */
