@@ -1,12 +1,12 @@
 import { charactersApi } from "@dicelette/api";
 import { ArrowBack } from "@mui/icons-material";
-import { Alert, Box, Button, CircularProgress } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import { AppTopBar, DocsButton, PlaygroundButton, useI18n } from "@shared";
 import { useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCharactersList } from "../../features/characters/hooks/useCharactersList";
 import { matchesCharSlug } from "../../features/characters/shareLink";
-import CharacterCard from "../../features/characters/ui/CharacterCard";
+import CharacterSheet from "../../features/characters/ui/CharacterSheet";
 
 const mainSx = {
 	maxWidth: "56rem",
@@ -15,7 +15,6 @@ const mainSx = {
 	py: 3,
 	width: "100%",
 } as const;
-const loadingBoxSx = { display: "flex", justifyContent: "center", p: 6 } as const;
 const backButtonSx = { mb: 3 } as const;
 
 export default function CharDetails() {
@@ -66,17 +65,7 @@ export default function CharDetails() {
 				>
 					{t("characters.backToList")}
 				</Button>
-				{loading ? (
-					<Box sx={loadingBoxSx}>
-						<CircularProgress />
-					</Box>
-				) : error ? (
-					<Alert severity="error">{error}</Alert>
-				) : char ? (
-					<CharacterCard char={char} />
-				) : (
-					<Alert severity="info">{t("characters.notFound")}</Alert>
-				)}
+				<CharacterSheet char={char} loading={loading} error={error} />
 			</Box>
 		</Box>
 	);

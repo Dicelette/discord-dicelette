@@ -2,6 +2,7 @@
 	"account": {
 		"data": {
 			"attributes": "Attributs",
+			"back": "Retour à mes données",
 			"characters": "Personnages",
 			"confirmText": "Vos paramètres de compte, vos paramètres sur chaque serveur (snippets, attributs, options) et vos statistiques de critiques seront supprimés définitivement.",
 			"confirmTitle": "Supprimer vos données ?",
@@ -47,6 +48,7 @@
 		"share": "Partager ce personnage",
 		"sheetLink": "Voir la fiche",
 		"title": "Mes personnages",
+		"unavailable": "Impossible de récupérer cette fiche : son message a peut-être été supprimé, ou le bot n'a plus accès au salon.",
 		"unnamed": "(Sans nom)"
 	},
 	"common": {

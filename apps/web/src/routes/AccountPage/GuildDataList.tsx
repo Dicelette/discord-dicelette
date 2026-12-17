@@ -14,8 +14,16 @@ import {
 import { alpha } from "@mui/material/styles";
 import { guildIconUrl, useI18n } from "@shared";
 import type { ReactNode } from "react";
+import { Link as RouterLink } from "react-router-dom";
+import { accountCharHref } from "../../features/characters/shareLink";
 
 type GuildData = ApiAccountData["guilds"][number];
+
+const leftCharLinkSx = {
+	color: "text.secondary",
+	textDecoration: "wavy underline",
+	textDecorationColor: "var(--mui-palette-secondary-secondary)",
+} as const;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
 	return (
@@ -139,27 +147,13 @@ function GuildAccordion({ guild }: { guild: GuildData }) {
 										key={char.discordLink}
 										sx={{ display: "flex", alignItems: "center", gap: 1 }}
 									>
-										{guild.member ? (
-											<Link href={char.discordLink} target="_blank" rel="noopener">
-												{char.charName?.capitalize() ?? t("characters.unnamed")}
-											</Link>
-										) : (
-											<Typography
-												variant="body2"
-												sx={{
-													color: "text.secondary",
-													textDecoration: "wavy underline",
-													textDecorationColor: "var(--mui-palette-secondary-secondary)",
-												}}
-											>
-												{char.charName?.capitalize() ?? t("characters.unnamed")}
-											</Typography>
-										)}
-										<Typography variant="caption" sx={{ color: "error.light" }}>
-											{t("playground.import.characterStats", {
-												count: char.stats?.length ?? 0,
-											})}
-										</Typography>
+										<Link
+											component={RouterLink}
+											to={accountCharHref(guild.id, char.charName)}
+											sx={guild.member ? undefined : leftCharLinkSx}
+										>
+											{char.charName?.capitalize() ?? t("characters.unnamed")}
+										</Link>
 										{char.isPrivate && (
 											<Chip label={t("account.data.private")} size="small" />
 										)}

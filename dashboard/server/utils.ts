@@ -348,11 +348,11 @@ export async function fetchCharacterEmbeds(
 	avatar: string | null;
 	stats: EmbedField[] | null;
 	damage: EmbedField[] | null;
-}> {
+} | null> {
 	const msg = await botChannels.fetchMessage(channelId, messageId, {
 		force: forceRefresh,
 	});
-	if (!msg) return { avatar: null, stats: null, damage: null };
+	if (!msg) return null;
 	let avatar: string | null = null;
 	let stats: EmbedField[] | null = null;
 	let damage: EmbedField[] | null = null;

@@ -1,3 +1,4 @@
+import type { ApiCharacter } from "@dicelette/api";
 import type { ApiAccountData, RollDisplay } from "@dicelette/types";
 import { expect, type Page, test } from "@playwright/test";
 import { languages, mockAuthMe, mockGuilds } from "./fixtures/api-mocks";
@@ -138,4 +139,50 @@ test("les données du compte se suppriment après confirmation", async ({ page }
 		.click();
 	await expect(page.getByText(fr.account.data.deleted)).toBeVisible();
 	expect(deleted).toBe(true);
+});
+
+const LIA: ApiCharacter = {
+	charName: "Lia",
+	messageId: "3",
+	channelId: "2",
+	discordLink: "https://discord.com/channels/20/2/3",
+	canLink: false,
+	isPrivate: true,
+	avatar: null,
+	stats: [{ name: "Force", value: "12" }],
+	damage: [{ name: "Épée", value: "1d8+2" }],
+};
+
+test("une fiche s'ouvre depuis les données du compte, même sur un serveur quitté", async ({
+	page,
+}) => {
+	await page.route("**/api/account/data", (route) =>
+		route.fulfill({ json: ACCOUNT_DATA })
+	);
+	await page.route("**/api/account/characters/20", (route) =>
+		route.fulfill({ json: [LIA] })
+	);
+	await openAccount(page, fr.account.tabs.data);
+
+	await page.getByText("Ancienne campagne").click();
+	await page.getByRole("link", { name: "Lia" }).click();
+	await expect(page).toHaveURL(/\/account\/char\/20\/Lia$/);
+	await expect(page.getByText("Force")).toBeVisible();
+	await expect(page.getByText("1d8+2")).toBeVisible();
+
+	await page.getByRole("link", { name: fr.account.data.back }).click();
+	await expect(page).toHaveURL(/\/account\?tab=data$/);
+});
+
+test("une fiche irrécupérable affiche un message d'erreur", async ({ page }) => {
+	await page.route("**/api/account/characters/20", (route) =>
+		route.fulfill({
+			json: [{ ...LIA, stats: null, damage: null, unavailable: true }],
+		})
+	);
+	await mockAuthMe(page);
+	await mockGuilds(page);
+	await page.addInitScript(() => localStorage.setItem("dicelette-locale", "fr"));
+	await page.goto("/account/char/20/Lia");
+	await expect(page.getByText(fr.characters.unavailable)).toBeVisible();
 });

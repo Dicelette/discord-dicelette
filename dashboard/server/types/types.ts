@@ -38,6 +38,8 @@ export interface ApiCharacter {
 	avatar: string | null;
 	stats: EmbedField[] | null;
 	damage: EmbedField[] | null;
+	/** The sheet message can't be fetched and nothing is cached */
+	unavailable?: boolean;
 	/** Only present in admin server-wide character list */
 	userId?: string;
 	/** Owner's display name (globalName, or the raw username if unset); admin server-wide list only */
