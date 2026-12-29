@@ -290,17 +290,18 @@ export class ResultAsText {
 
 	/** Roll line from its tree; shared segments keep their symbol and comment. */
 	private presented(index: number, options: DiscordPresenterOptions = {}) {
+		const segment = this.resultat?.segments?.[index];
+		const isMainRoll = !segment || segment.symbol === "※";
 		const line = this.segmentRoll(index)?.present(
 			new DiscordPresenter({
 				format: this.format,
 				labels: this.resultat?.labels,
-				explodingSuccess: index === 0 ? this.resultat?.explodingSuccess : undefined,
+				explodingSuccess: isMainRoll ? this.resultat?.explodingSuccess : undefined,
 				countedCompare: this.resultat?.countedCompare,
 				flagSymbols: this.rollDisplay?.flagSymbols,
 				...options,
 			})
 		);
-		const segment = this.resultat?.segments?.[index];
 		return line && segment ? `${segment.symbol} ${segment.comment}${line}` : line;
 	}
 

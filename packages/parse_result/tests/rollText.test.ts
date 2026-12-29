@@ -1,4 +1,4 @@
-import type { CustomCritical } from "@dicelette/core";
+import { type CustomCritical, naturalDice } from "@dicelette/core";
 import * as Djs from "discord.js";
 import { describe, expect, it } from "vitest";
 import { rollCustomCritical } from "../src/custom_critical";
@@ -259,6 +259,26 @@ describe("interaction formatting with infoRoll", () => {
 });
 
 describe("bulk comparison rolls", () => {
+	it("counts exploding successes on every roll", () => {
+		const dice = "3#4d6!>>4";
+		const result = rollUntil(dice);
+		const text = new ResultAsText(result, {
+			lang: Djs.Locale.EnglishUS,
+			userId: "123",
+			dice,
+		}).output;
+		const lines = text.split("\n").filter((line) => line.includes("⟶"));
+		const successes = result.rolls?.map(
+			(rolled) => naturalDice(rolled).filter((die) => die > 4).length
+		);
+
+		expect(lines).toHaveLength(3);
+		expect(lines.every((line) => line.includes("`4d6!>>4`"))).toBe(true);
+		expect(lines.map((line) => Number(/\[(\d+)\] `$/.exec(line)?.[1]))).toEqual(
+			successes
+		);
+	});
+
 	it("should not propagate critical status across bulk results", () => {
 		const result = rollUntil("4#d5>2", (r) => {
 			const values = dieValues(r);
