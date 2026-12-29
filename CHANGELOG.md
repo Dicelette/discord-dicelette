@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.3.1](https://github.com/Dicelette/discord-dicelette/compare/6.3.0...6.3.1) (2026-12-29)
+
+### Bug Fixes
+
+* **bot:** handle components without customId ([#106](https://github.com/Dicelette/discord-dicelette/issues/106)) ([c45af5c](https://github.com/Dicelette/discord-dicelette/commit/c45af5c2b45130107c62bf955670adbdd6747a88))
+* **roll:** count exploding successes on bulk roll and shared segment ([f86090f](https://github.com/Dicelette/discord-dicelette/commit/f86090f5b097af8700467d0aa803a2e55c20d626))
+
 ## [6.3.0](https://github.com/Dicelette/discord-dicelette/compare/6.2.5...6.3.0) (2026-12-17)
 
 ### Features
