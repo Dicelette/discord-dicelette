@@ -429,6 +429,26 @@ describe("bulk comparison rolls", () => {
 });
 
 describe("shared roll without comment newline handling", () => {
+	it("counts exploding successes on every segment", () => {
+		const dice = "4d6!>>4;4d6!>>2;4d6!>>4";
+		const result = rollUntil(dice);
+		const text = new ResultAsText(result, {
+			lang: Djs.Locale.EnglishUS,
+			userId: "123",
+			dice,
+		}).output;
+		const lines = text.split("\n").filter((line) => line.includes("⟶"));
+
+		expect(lines).toHaveLength(3);
+		dice.split(";").forEach((notation, i) => {
+			const min = Number(notation.at(-1));
+			const roll = result.segments?.[i].roll;
+			const successes = roll && naturalDice(roll).filter((die) => die > min).length;
+			expect(lines[i]).toContain(`\`${notation}\` ⟶ \`[`);
+			expect(Number(/(\d+)\]? `$/.exec(lines[i])?.[1])).toBe(successes);
+		});
+	});
+
 	it("should not add an empty line for shared roll interactions without comment", () => {
 		const result = rollUntil("1d6;&>100");
 
