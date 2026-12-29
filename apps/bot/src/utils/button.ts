@@ -159,19 +159,22 @@ export function continueCancelButtons(ul: Translation, page = 1) {
 	]);
 }
 
+/** Tells which edit buttons a character sheet message already has. */
+export function getEditButtons(message: Djs.Message) {
+	const rows = message.components as Djs.ActionRow<Djs.MessageActionRowComponent>[];
+	const hasButton = (customId: string) =>
+		rows.some((row) =>
+			row.components.some(
+				(component) => "customId" in component && component.customId === customId
+			)
+		);
+	return { stats: hasButton("edit_stats"), dice: hasButton("edit_dice") };
+}
+
 /** Reconstructs the edit buttons and select menu for a character sheet message, based on which buttons it already has. */
 export function getButton(message: Djs.Message, ul: Translation) {
-	const oldsButtons =
-		message.components as Djs.ActionRow<Djs.MessageActionRowComponent>[];
-
-	const haveStats = oldsButtons.some(
-		(row: Djs.ActionRow<Djs.MessageActionRowComponent>) =>
-			row.components.some((button) => button.customId === "edit_stats")
-	);
-	const haveDice = oldsButtons.some((row: Djs.ActionRow<Djs.MessageActionRowComponent>) =>
-		row.components.some((button) => button.customId === "edit_dice")
-	);
-	const buttons = editUserButtons(ul, haveStats, haveDice);
+	const { stats, dice } = getEditButtons(message);
+	const buttons = editUserButtons(ul, stats, dice);
 	const select = selectEditMenu(ul);
 	return { buttons, select };
 }

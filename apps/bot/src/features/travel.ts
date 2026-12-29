@@ -9,6 +9,7 @@ import {
 import { getUserByEmbed } from "database";
 import * as Djs from "discord.js";
 import { embedError, getEmbeds, repostInThread } from "messages";
+import { getEditButtons } from "utils";
 import { BaseFeature } from "./base";
 
 const botErrorOptions: BotErrorOptions = {
@@ -123,16 +124,6 @@ export class TravelFeature extends BaseFeature {
 
 		if (!this.client.settings.get(interaction.guild.id)) return;
 
-		// Determine which edit buttons existed on the old message
-		const oldsButtons =
-			message.components as Djs.ActionRow<Djs.MessageActionRowComponent>[];
-		const haveStats = oldsButtons.some((row) =>
-			row.components.some((button) => button.customId === "edit_stats")
-		);
-		const haveDice = oldsButtons.some((row) =>
-			row.components.some((button) => button.customId === "edit_dice")
-		);
-
 		// Reconstruct embeds from the original message
 		const embeds = message.embeds.map((e) => new Djs.EmbedBuilder(e.data));
 
@@ -143,7 +134,7 @@ export class TravelFeature extends BaseFeature {
 			charData,
 			userId,
 			this.ul,
-			{ stats: haveStats, dice: haveDice },
+			getEditButtons(message),
 			this.client.settings,
 			targetChannel.id,
 			this.client.characters,
