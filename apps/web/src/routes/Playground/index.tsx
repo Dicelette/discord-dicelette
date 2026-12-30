@@ -71,6 +71,7 @@ export default function Playground() {
 		timestamp,
 		disableCompare,
 		sortOrder,
+		sortPool,
 		showContext,
 		showSaveLink,
 		statistics,
@@ -90,6 +91,7 @@ export default function Playground() {
 		customFormula,
 		disableCompare,
 		sort: sortOrder,
+		sortPool,
 		statistics,
 	}));
 
@@ -105,6 +107,7 @@ export default function Playground() {
 			customFormula,
 			disableCompare,
 			sort: sortOrder,
+			sortPool,
 			statistics: stats,
 		}));
 	};
@@ -147,7 +150,9 @@ export default function Playground() {
 				false,
 				rollInput.disableCompare,
 				rollInput.sort,
-				ul
+				ul,
+				undefined,
+				rollInput.sortPool
 			);
 			if (!isRoll?.result) return { kind: "invalid" as const };
 			return {

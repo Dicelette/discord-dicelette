@@ -11,6 +11,8 @@ import {
 	naturalDice,
 	type Resultat,
 	rolledTotal,
+	SHARED_VARIABLE,
+	type SharedSegment,
 	type ShownComparison,
 } from "@dicelette/core";
 import {
@@ -58,6 +60,14 @@ const VERDICT_KEYS = {
 	criticalSuccess: "roll.critical.success",
 	criticalFailure: "roll.critical.failure",
 } as const satisfies Record<VerdictLabel, string>;
+
+/** True for the main roll and segments rolling their own dice, false for formulas (`&+5`). */
+function isOwnRoll({ symbol, roll }: SharedSegment) {
+	if (symbol === "※") return true;
+	return (
+		!!roll && !roll.notation.includes(SHARED_VARIABLE) && naturalDice(roll).length > 0
+	);
+}
 
 export class ResultAsText {
 	parser?: string;
@@ -304,7 +314,7 @@ export class ResultAsText {
 		return line && segment ? `${segment.symbol} ${segment.comment}${line}` : line;
 	}
 
-	/** Renders a shared segment from its structured roll: `※` shows `[total]`, `◈` the bare total,
+	/** Renders a shared segment from its structured roll: own rolls show `[total]`, formulas the bare total,
 	 * `✓`/`✕` their verdict and comparison. */
 	private sharedLine(
 		index: number,
@@ -349,7 +359,7 @@ export class ResultAsText {
 		return this.presented(index, {
 			total: (roll) => {
 				const total = segment.total ?? rolledTotal(roll);
-				return segment.symbol === "◈" ? `\` ${total} \`` : `\` [${total}] \``;
+				return isOwnRoll(segment) ? `\` [${total}] \`` : `\` ${total} \``;
 			},
 		});
 	}
@@ -378,7 +388,13 @@ export class ResultAsText {
 		const rendered = lines.map((r, index) =>
 			this.withSegmentHeader(
 				index,
-				this.line(r, index, critical, customCritical, oppositions[index])
+				this.line(
+					r,
+					index,
+					critical,
+					customCritical,
+					oppositions[this.segmentPosition(index)]
+				)
 			)
 		);
 		const comment = this.comment(interaction);
@@ -633,9 +649,14 @@ export class ResultAsText {
 				: `${info ? `${info}\n` : ""}_ _`;
 	}
 
+	/** Position of a result line in the `;` notation: sorting reorders the segments, hidden ones are dropped. */
+	private segmentPosition(index: number) {
+		return this.resultat?.segments?.[index]?.index ?? index + this.hiddenSegments;
+	}
+
 	/** Prefixes a shared segment with its stat and comment (`◈ __Force__ — __dégâts__ — …`). */
 	private withSegmentHeader(index: number, line: string): string {
-		const position = index + this.hiddenSegments;
+		const position = this.segmentPosition(index);
 		const statName = this.statsPerSegment?.[position];
 		const commentSource = this.commentsPerSegment?.[position];
 		if (!statName && !commentSource) return line;

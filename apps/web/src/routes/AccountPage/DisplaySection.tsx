@@ -4,6 +4,7 @@ import {
 	ConfigFormFooter,
 	LoadingSpinner,
 	SortOrderSelect,
+	SortPoolSelect,
 	useDirtyReport,
 	useI18n,
 } from "@shared";
@@ -35,7 +36,7 @@ export default function DisplaySection({ onDirtyChange }: SectionProps) {
 	const isDirty = JSON.stringify(value) !== JSON.stringify(saved);
 	useDirtyReport(isDirty, onDirtyChange);
 
-	const { rollDisplay, sortOrder } = value;
+	const { rollDisplay, sortOrder, sortPool } = value;
 	const invalid = rollDisplay.advanced ? templateError(rollDisplay.template) : undefined;
 
 	const submit = async (event: FormEvent) => {
@@ -73,10 +74,18 @@ export default function DisplaySection({ onDirtyChange }: SectionProps) {
 					value={rollDisplay}
 					onChange={(next) => setValue((prev) => ({ ...prev, rollDisplay: next }))}
 					sortField={
-						<SortOrderSelect
-							value={sortOrder}
-							onChange={(next) => setValue((prev) => ({ ...prev, sortOrder: next }))}
-						/>
+						<Stack spacing={2}>
+							<SortOrderSelect
+								value={sortOrder}
+								onChange={(next) => setValue((prev) => ({ ...prev, sortOrder: next }))}
+							/>
+							<SortPoolSelect
+								value={sortPool}
+								onChange={(next) =>
+									setValue((prev) => ({ ...prev, sortPool: next ?? undefined }))
+								}
+							/>
+						</Stack>
 					}
 				/>
 				<RollDisplayPreview rollDisplay={rollDisplay} sortOrder={sortOrder} />

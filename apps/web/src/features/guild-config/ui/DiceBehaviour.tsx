@@ -1,7 +1,13 @@
 import { validateCustomFormula } from "@dicelette/core";
 import type { ApiGuildData } from "@dicelette/types";
 import { FormControlLabel, Switch, TextField } from "@mui/material";
-import { NumberField, SortOrderSelect, TransWithLink, useI18n } from "@shared";
+import {
+	NumberField,
+	SortOrderSelect,
+	SortPoolSelect,
+	TransWithLink,
+	useI18n,
+} from "@shared";
 import { memo } from "react";
 import { type Control, Controller } from "react-hook-form";
 
@@ -61,7 +67,7 @@ function DiceBehaviour({ control }: Props) {
 						size="small"
 						value={field.value ?? null}
 						min={0}
-						onValueChange={(e) => field.onChange(e ?? undefined)}
+						onValueChange={field.onChange}
 						helperText={t("config.fields.pityHelperText")}
 					/>
 				)}
@@ -71,6 +77,13 @@ function DiceBehaviour({ control }: Props) {
 				control={control}
 				render={({ field: sort }) => (
 					<SortOrderSelect value={sort.value} onChange={sort.onChange} />
+				)}
+			/>
+			<Controller
+				name="sortPool"
+				control={control}
+				render={({ field }) => (
+					<SortPoolSelect value={field.value} onChange={field.onChange} />
 				)}
 			/>
 			<Controller

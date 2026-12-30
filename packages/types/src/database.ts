@@ -62,6 +62,8 @@ export interface GuildData {
 	/** Wraps rolls in `{}` (diceroller compare syntax); success/failure is never displayed. */
 	disableCompare?: boolean;
 	sortOrder?: SortOrder;
+	/** Order of bulk/shared results; `none` keeps the rolled order, unset follows `sortOrder`. */
+	sortPool?: SortOrder;
 	/** Role IDs granted dashboard admin access (Administrator still works too). Dashboard-only, no effect on the bot. */
 	dashboardAccess?: string[];
 	/** How roll results are displayed. */
@@ -184,6 +186,8 @@ export type UserPreferences = {
 /** Account settings: options are defaults everywhere, the rest applies only outside servers. */
 export type AccountSettings = {
 	sortOrder?: SortOrder;
+	/** Order of bulk/shared results; `none` keeps the rolled order, unset follows `sortOrder`. */
+	sortPool?: SortOrder;
 	snippets?: Snippets;
 	attributes?: Record<string, number | string>;
 } & Partial<UserOptionValues>;

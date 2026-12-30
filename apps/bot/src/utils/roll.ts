@@ -73,6 +73,7 @@ export async function rollWithInteraction(
 	};
 	const guildId = interaction.guild?.id;
 	const sort = getSortOrder(client, guildId, data.userId!);
+	const sortPool = getSortOrder(client, guildId, data.userId!, "sortPool");
 	const userSettings = getUserSettings(client, guildId, data.userId!);
 	let pity = false;
 	if (guildId) {
@@ -99,7 +100,7 @@ export async function rollWithInteraction(
 		criticalOverrides
 	);
 	dice = verifyStatMatcherPattern(dice, userSettings?.ignoreNotfound, variables?.data);
-	const result = getRoll(dice, pity, sort, variables);
+	const result = getRoll(dice, pity, sort, variables, sortPool);
 	if (result && comment) result.comment = comment;
 	if (!result) {
 		await interaction.botReply({

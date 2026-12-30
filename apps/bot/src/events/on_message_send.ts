@@ -119,7 +119,8 @@ export default (client: EClient): void => {
 				disableCompare,
 				sortOrder,
 				ul,
-				userSettingsData?.ignoreNotfound
+				userSettingsData?.ignoreNotfound,
+				guildSettings?.sortPool
 			);
 
 			if (!isRoll || allValuesUndefined(isRoll))

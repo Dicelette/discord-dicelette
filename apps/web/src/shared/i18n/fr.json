@@ -106,6 +106,8 @@
 			"selfRegisterModeration": "Validation des fiches par un modérateur",
 			"sortNone": "Aucun (défaut)",
 			"sortOrder": "Ordre de tri des résultats",
+			"sortPool": "Ordre de tri des jets multiples",
+			"sortPoolHelper": "Jets répétés (3#1d20) et partagés (1d20;&+5). Laisser vide pour suivre l'ordre de tri des résultats.",
 			"stripOocAdvanced": "Mode avancé (regex directe)",
 			"stripOocChannels": "Channels/catégories surveillés",
 			"stripOocDelay": "Délai avant suppression (s)",

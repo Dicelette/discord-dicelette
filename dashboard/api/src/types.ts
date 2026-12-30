@@ -67,6 +67,7 @@ export interface ApiAccountSettings {
 export interface ApiUserDisplay {
 	rollDisplay: RollDisplay;
 	sortOrder?: SortOrder;
+	sortPool?: SortOrder;
 }
 
 export interface ApiCharacterField {

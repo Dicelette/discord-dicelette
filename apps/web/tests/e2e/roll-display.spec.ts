@@ -61,3 +61,47 @@ test("l'aperçu de l'affichage des jets suit les options", async ({ page }) => {
 	await expect(preview).toContainText("← 3d6+1");
 	await expect(preview).toContainText(`${fr.config.rollDisplay.previewCharacter} :`);
 });
+
+test("l'ordre des jets multiples et la pity se règlent et se vident", async ({
+	page,
+}) => {
+	const patches: Record<string, unknown>[] = [];
+	await mockAuthMe(page);
+	await mockGuilds(page);
+	await mockUserConfig(page, MOCK_GUILD.id, {
+		isAdmin: true,
+		userConfig: null,
+		isStrictAdmin: false,
+	});
+	await mockGuildConfig(page);
+	await page.route(`**/api/guilds/${MOCK_GUILD.id}/config`, async (route) => {
+		patches.push(route.request().postDataJSON());
+		await route.fulfill({ json: { ok: true } });
+	});
+	await mockGuildChannels(page);
+	await mockGuildRoles(page);
+	await mockCharactersCount(page, MOCK_GUILD.id, 0);
+	await page.addInitScript(() => localStorage.setItem("dicelette-locale", "fr"));
+	await mockDashboardBootstrap(page, MOCK_GUILD.id, {
+		config: { lang: "fr", pity: 3 } as ApiGuildData,
+	});
+	await page.goto(`/dashboard/${MOCK_GUILD.id}`);
+	await page.getByText(fr.dashboard.tabs.display, { exact: true }).first().click();
+	await page.getByText(fr.config.sections.diceBehaviour).click();
+
+	const sortPool = page.getByLabel(fr.config.fields.sortPool);
+	const save = page.getByRole("button", { name: fr.common.save });
+	await sortPool.click();
+	await page.getByRole("option", { name: "Ne pas trier" }).click();
+	await save.click();
+	await expect.poll(() => patches.at(-1)?.sortPool).toBe("none");
+
+	await sortPool.hover();
+	await sortPool.locator("..").locator(".MuiAutocomplete-clearIndicator").click();
+	await save.click();
+	await expect.poll(() => patches.at(-1)?.sortPool).toBeNull();
+
+	await page.getByLabel(fr.config.fields.pity).fill("");
+	await save.click();
+	await expect.poll(() => patches.at(-1)?.pity).toBeNull();
+});

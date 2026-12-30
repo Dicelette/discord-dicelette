@@ -25,6 +25,7 @@ export const DEFAULT_OPTIONS: PlaygroundOptions = {
 	timestamp: false,
 	disableCompare: false,
 	sortOrder: SortOrder.None,
+	sortPool: undefined,
 	showContext: false,
 	showSaveLink: false,
 	statistics: {},

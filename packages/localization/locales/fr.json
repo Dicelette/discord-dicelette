@@ -215,7 +215,8 @@
 		"sort": {
 			"options": {
 				"ascending": "Croissant",
-				"descending": "Décroissant"
+				"descending": "Décroissant",
+				"none": "Ne pas trier"
 			}
 		},
 		"stripOOC": {

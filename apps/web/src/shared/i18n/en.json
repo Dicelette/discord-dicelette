@@ -106,6 +106,8 @@
 			"selfRegisterModeration": "Sheets validated by a moderator",
 			"sortNone": "None (default)",
 			"sortOrder": "Sort results order",
+			"sortPool": "Multiple rolls order",
+			"sortPoolHelper": "Bulk (3#1d20) and shared (1d20;&+5) rolls. Leave empty to follow the results order.",
 			"stripOocAdvanced": "Advanced mode (direct regex)",
 			"stripOocChannels": "Monitored channels/categories",
 			"stripOocDelay": "Delay before deletion (s)",

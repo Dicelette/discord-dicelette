@@ -139,13 +139,18 @@ function rollWithStats(
 	sort?: SortOrder,
 	stats?: Record<string, number>,
 	statsNames?: string[],
-	dollarValue?: string
+	dollarValue?: string,
+	sortPool?: SortOrder
 ) {
 	const withValues =
 		stats || dollarValue
 			? generateStatsDice(formula, stats, MIN_THRESHOLD_MATCH, dollarValue)
 			: formula;
-	if (!stats) return { formula: withValues, roll: getRoll(withValues, undefined, sort) };
+	if (!stats)
+		return {
+			formula: withValues,
+			roll: getRoll(withValues, undefined, sort, undefined, sortPool),
+		};
 	const variables = createStatVariables(stats, statsNames);
 	const dice = generateStatsVariables(
 		formula,
@@ -153,7 +158,10 @@ function rollWithStats(
 		MIN_THRESHOLD_MATCH,
 		dollarValue
 	);
-	return { formula: withValues, roll: getRoll(dice, undefined, sort, variables) };
+	return {
+		formula: withValues,
+		roll: getRoll(dice, undefined, sort, variables, sortPool),
+	};
 }
 
 /** Evaluates a math/comparison expression against user statistics (with dice rolls and optional transforms),
@@ -176,6 +184,12 @@ export async function calculate(
 	let originalFormula = formula;
 	let totalFormula = formula;
 	const sortResult = getSortOrder(client, interaction.guildId, interaction.user.id);
+	const sortPool = getSortOrder(
+		client,
+		interaction.guildId,
+		interaction.user.id,
+		"sortPool"
+	);
 	let attributes = userStatistique?.stats;
 	const userSettings = getUserSettings(client, interaction.guildId, interaction.user.id);
 	if (!attributes) {
@@ -230,7 +244,8 @@ export async function calculate(
 			sortResult,
 			userStatistique.stats,
 			statsNames,
-			`${statInfo.value}`
+			`${statInfo.value}`,
+			sortPool
 		);
 		let formulaWithStats = withStats.formula;
 		const isRoll = withStats.roll;
@@ -244,7 +259,14 @@ export async function calculate(
 		if (isNumber(formulaWithStats))
 			totalFormula = `${statInfo.value}${sign}${formulaWithStats}`;
 	} else {
-		const withStats = rollWithStats(formula, sortResult, attributes, statsNames);
+		const withStats = rollWithStats(
+			formula,
+			sortResult,
+			attributes,
+			statsNames,
+			undefined,
+			sortPool
+		);
 		formula = withStats.formula;
 		const isRoll = withStats.roll;
 		if (isRoll?.total != null) {

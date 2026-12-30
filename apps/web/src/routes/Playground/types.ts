@@ -32,6 +32,7 @@ export type PlaygroundOptions = {
 	timestamp: boolean;
 	disableCompare: boolean;
 	sortOrder: SortOrder;
+	sortPool?: SortOrder;
 	showContext: boolean;
 	showSaveLink: boolean;
 	// Statistics referenced in dice via `$name`, stored exactly like the dashboard's
