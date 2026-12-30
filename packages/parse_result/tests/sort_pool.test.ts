@@ -24,15 +24,15 @@ describe.each([
 		expect(values).toEqual([...values].sort((a, b) => a - b));
 	});
 
-	it("orders shared segments, or keeps the notation order with none", () => {
+	it("orders shared segments after the main roll, or keeps the notation order with none", () => {
 		const dice = "1d20;&+5;&-5;&+50";
 		const offsets = (pool?: SortOrder) => {
 			const values = totals(roll(dice, Ascending, pool));
 			return values.map((v) => v - Math.min(...values));
 		};
 		expect(offsets(None)).toEqual([5, 10, 0, 55]);
-		expect(offsets(Descending)).toEqual([0, 5, 10, 55]);
-		expect(offsets()).toEqual([55, 10, 5, 0]);
+		expect(offsets(Descending)).toEqual([5, 0, 10, 55]);
+		expect(offsets()).toEqual([5, 55, 10, 0]);
 	});
 });
 
@@ -58,14 +58,15 @@ describe("sorted shared segments", () => {
 			"Sagesse",
 			"Charisme",
 		]);
-		expect(first).toMatch(/__Charisme__.*__high__|__high__.*__Charisme__/);
-		expect(second).toMatch(/__Force__.*__main__|__main__.*__Force__/);
+		expect(first).toMatch(/__Force__.*__main__|__main__.*__Force__/);
+		expect(second).toMatch(/__Charisme__.*__high__|__high__.*__Charisme__/);
 		expect(third).toMatch(/__Sagesse__.*__low__|__low__.*__Sagesse__/);
 	});
 
 	it("keep their own opposition", () => {
-		const [first, second] = lines("1d20;&+50>=20;&+30", "1d20;&+50>=20>=40;&+30");
+		const [main, first, second] = lines("1d20;&+30;&+50>=20", "1d20;&+30;&+50>=20>=40");
+		expect(main).not.toContain("40");
 		expect(first).toContain("40");
-		expect(second).not.toContain("40");
+		expect(second).not.toMatch(/⩾|≥|>=/);
 	});
 });
