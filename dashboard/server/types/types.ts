@@ -94,7 +94,7 @@ export interface BotGuild {
 	fetchMemberName: (userId: string) => Promise<ResolvedMemberName | null>;
 	/** Fetch the member's per-guild avatar URL, falling back to their global Discord avatar */
 	fetchMemberAvatar: (userId: string) => Promise<string | null>;
-	/** All channels in the guild (all types, let the caller filter) */
+	/** Channels the bot can view (all types, let the caller filter) */
 	readonly channels: ReadonlyArray<{ id: string; name: string; type: number }>;
 	/** All roles except @everyone */
 	readonly roles: ReadonlyArray<{ id: string; name: string; color: number }>;
