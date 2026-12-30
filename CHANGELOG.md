@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.4.0](https://github.com/Dicelette/discord-dicelette/compare/6.3.1...6.4.0) (2026-12-30)
+
+### Features
+
+* **config:** add sortPool setting for bulk and shared rolls ([5e81309](https://github.com/Dicelette/discord-dicelette/commit/5e81309cde8e17cd0a92432335026add465e359c))
+
 ## [6.3.1](https://github.com/Dicelette/discord-dicelette/compare/6.3.0...6.3.1) (2026-12-29)
 
 ### Bug Fixes
