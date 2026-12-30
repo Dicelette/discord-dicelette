@@ -3,7 +3,7 @@ packages:
   - packages/*
   - dashboard/*
 catalog:
-  "@dicelette/core": ^2.0.4
+  "@dicelette/core": ^2.1.0
   "@types/jsonwebtoken": ^9.0.10
   cors: ^2.8.6
   discord-api-types: ^0.38.65
