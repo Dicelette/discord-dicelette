@@ -62,7 +62,9 @@ test("l'aperçu de l'affichage des jets suit les options", async ({ page }) => {
 	await expect(preview).toContainText(`${fr.config.rollDisplay.previewCharacter} :`);
 });
 
-test("l'ordre des jets multiples se règle et se vide", async ({ page }) => {
+test("l'ordre des jets multiples et la pity se règlent et se vident", async ({
+	page,
+}) => {
 	const patches: Record<string, unknown>[] = [];
 	await mockAuthMe(page);
 	await mockGuilds(page);
@@ -81,7 +83,7 @@ test("l'ordre des jets multiples se règle et se vide", async ({ page }) => {
 	await mockCharactersCount(page, MOCK_GUILD.id, 0);
 	await page.addInitScript(() => localStorage.setItem("dicelette-locale", "fr"));
 	await mockDashboardBootstrap(page, MOCK_GUILD.id, {
-		config: { lang: "fr" } as ApiGuildData,
+		config: { lang: "fr", pity: 3 } as ApiGuildData,
 	});
 	await page.goto(`/dashboard/${MOCK_GUILD.id}`);
 	await page.getByText(fr.dashboard.tabs.display, { exact: true }).first().click();
@@ -98,4 +100,8 @@ test("l'ordre des jets multiples se règle et se vide", async ({ page }) => {
 	await sortPool.locator("..").locator(".MuiAutocomplete-clearIndicator").click();
 	await save.click();
 	await expect.poll(() => patches.at(-1)?.sortPool).toBeNull();
+
+	await page.getByLabel(fr.config.fields.pity).fill("");
+	await save.click();
+	await expect.poll(() => patches.at(-1)?.pity).toBeNull();
 });

@@ -67,7 +67,7 @@ function DiceBehaviour({ control }: Props) {
 						size="small"
 						value={field.value ?? null}
 						min={0}
-						onValueChange={(e) => field.onChange(e ?? undefined)}
+						onValueChange={field.onChange}
 						helperText={t("config.fields.pityHelperText")}
 					/>
 				)}
