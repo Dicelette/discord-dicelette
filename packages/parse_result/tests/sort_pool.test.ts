@@ -21,7 +21,7 @@ describe.each([
 	it("orders bulk rolls apart from the dice order", () => {
 		const values = totals(roll("8#1d100", Ascending, Descending));
 		expect(values).toHaveLength(8);
-		expect(values).toEqual([...values].sort((a, b) => a - b));
+		expect(values).toEqual([...values].sort((a, b) => b - a));
 	});
 
 	it("orders shared segments after the main roll, or keeps the notation order with none", () => {
@@ -31,15 +31,15 @@ describe.each([
 			return values.map((v) => v - Math.min(...values));
 		};
 		expect(offsets(None)).toEqual([5, 10, 0, 55]);
-		expect(offsets(Descending)).toEqual([5, 0, 10, 55]);
-		expect(offsets()).toEqual([5, 55, 10, 0]);
+		expect(offsets(Descending)).toEqual([5, 55, 10, 0]);
+		expect(offsets()).toEqual([5, 0, 10, 55]);
 	});
 });
 
 describe("sorted shared segments", () => {
 	const lines = (dice: string, original = dice, stats?: string[]) =>
 		new ResultAsText(
-			slash(dice, undefined, Ascending),
+			slash(dice, undefined, Descending),
 			{ lang: Djs.Locale.French, userId: "u" },
 			undefined,
 			undefined,
