@@ -106,13 +106,15 @@ export function startBotDashboard(client: EClient, guildEvents: EventEmitter): v
 						}
 					},
 					get channels() {
-						return [...guild.channels.cache.values()].map((c) => ({
-							id: c.id,
-							name: c.name,
-							type: c.type as number,
-							// biome-ignore lint/style/useNamingConvention: Say that to discord
-							parent_id: c.parentId ?? null,
-						}));
+						return [...guild.channels.cache.values()]
+							.filter((c) => c.viewable)
+							.map((c) => ({
+								id: c.id,
+								name: c.name,
+								type: c.type as number,
+								// biome-ignore lint/style/useNamingConvention: Say that to discord
+								parent_id: c.parentId ?? null,
+							}));
 					},
 					get roles() {
 						return [...guild.roles.cache.values()]
