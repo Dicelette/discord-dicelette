@@ -103,7 +103,8 @@ export function performDiceRoll(
 	infoRoll?: string,
 	pity?: boolean,
 	sort?: SortOrder,
-	variables?: StatVariables
+	variables?: StatVariables,
+	sortPool?: SortOrder
 ): { resultat: Resultat | undefined; infoRoll?: string } | undefined {
 	try {
 		const source = bracketRoll ?? content;
@@ -121,12 +122,15 @@ export function performDiceRoll(
 			.trimEnd();
 		if (/`.*`/.test(rollContent) || /^[\\/]/.test(rollContent)) return undefined;
 		if (shared)
-			return { infoRoll, resultat: getRoll(rollContent, pity, sort, variables) };
+			return {
+				infoRoll,
+				resultat: getRoll(rollContent, pity, sort, variables, sortPool),
+			};
 		// Extract and pass the comment separately so roll() receives a clean dice string
 		const { dice: cleanDice, comment } = splitDiceComment(rollContent);
 		return {
 			infoRoll,
-			resultat: roll(cleanDice, undefined, pity, sort, comment, variables),
+			resultat: roll(cleanDice, undefined, pity, sort, comment, variables, sortPool),
 		};
 	} catch (e) {
 		logger.warn(e as Error);
@@ -207,7 +211,8 @@ export function processChainedDiceRoll(
 	disableCompare?: boolean,
 	sort?: SortOrder,
 	ul?: Translation,
-	replaceUnknown?: string
+	replaceUnknown?: string,
+	sortPool?: SortOrder
 ): { resultat: Resultat; infoRoll?: string; statsPerSegment?: string[] } | undefined {
 	let processedContent = content;
 	let infoRoll: string | undefined;
@@ -252,7 +257,15 @@ export function processChainedDiceRoll(
 		// Remove critical blocks before rolling
 		let cleaned = finalContent.replace(REMOVER_PATTERN.CRITICAL_BLOCK, "");
 		if (disableCompare) cleaned = `{${cleaned}}`;
-		const rollResult = roll(cleaned, undefined, pity, sort, undefined, variables);
+		const rollResult = roll(
+			cleaned,
+			undefined,
+			pity,
+			sort,
+			undefined,
+			variables,
+			sortPool
+		);
 		if (!rollResult) return undefined;
 		if (disableCompare) collapseCompareToCount(rollResult);
 		rollResult.dice = inlineStatVariables(cleaned, variables);
@@ -290,7 +303,8 @@ export function isRolling(
 	disableCompare?: boolean,
 	sort?: SortOrder,
 	ul?: Translation,
-	replaceUnknown?: string
+	replaceUnknown?: string,
+	sortPool?: SortOrder
 ): DiceExtractionResult | undefined {
 	let processedContent: string;
 
@@ -393,7 +407,8 @@ export function isRolling(
 			res?.infoRoll,
 			pity,
 			sort,
-			res.variables
+			res.variables,
+			sortPool
 		);
 		if (diceRoll?.resultat) {
 			if (disableCompare) collapseCompareToCount(diceRoll.resultat);
@@ -418,7 +433,8 @@ export function isRolling(
 			disableCompare,
 			sort,
 			ul,
-			replaceUnknown
+			replaceUnknown,
+			sortPool
 		);
 		if (diceRoll)
 			return {
@@ -446,7 +462,8 @@ export function isRolling(
 			res.infoRoll,
 			pity,
 			sort,
-			res.variables
+			res.variables,
+			sortPool
 		);
 		if (!diceRoll?.resultat?.result.length) return undefined;
 		if (diceRoll) applyCommentsToResult(diceRoll.resultat, comments, undefined);
@@ -466,10 +483,11 @@ function getRollInShared(
 	dice: string,
 	pity?: boolean,
 	sort?: SortOrder,
-	variables?: StatVariables
+	variables?: StatVariables,
+	sortPool?: SortOrder
 ) {
 	const { dice: cleanDice, comment } = splitGlobalComment(dice);
-	const rollDice = roll(cleanDice, undefined, pity, sort, comment, variables);
+	const rollDice = roll(cleanDice, undefined, pity, sort, comment, variables, sortPool);
 	if (!rollDice) return undefined;
 	rollDice.dice = inlineStatVariables(cleanDice, variables);
 	return rollDice;
@@ -487,13 +505,14 @@ export function getRoll(
 	dice: string,
 	pity?: boolean,
 	sort?: SortOrder,
-	variables?: StatVariables
+	variables?: StatVariables,
+	sortPool?: SortOrder
 ): Resultat | undefined {
 	if (variables) dice = bindStatVariables(dice, variables);
 	dice = preRollDiceInBrackets(dice);
-	if (isSharedRoll(dice)) return getRollInShared(dice, pity, sort, variables);
+	if (isSharedRoll(dice)) return getRollInShared(dice, pity, sort, variables, sortPool);
 	const { dice: cleanDice, comment } = splitDiceComment(dice);
-	return roll(cleanDice, undefined, pity, sort, comment, variables);
+	return roll(cleanDice, undefined, pity, sort, comment, variables, sortPool);
 }
 
 /** Fresh instance per use: `STAT_MATCHER` is global, and `matchAll` continues from its shared `lastIndex` —

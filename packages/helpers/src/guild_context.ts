@@ -71,14 +71,15 @@ export function getUserSettings(
 	return merged;
 }
 
-/** Guild sort order, or the account one outside servers. */
+/** Guild sort order (dice, or bulk/shared results with `sortPool`), or the account one outside servers. */
 export function getSortOrder(
 	client: EClient,
 	guildId: string | null | undefined,
-	userId: string
+	userId: string,
+	key: "sortOrder" | "sortPool" = "sortOrder"
 ): SortOrder | undefined {
-	if (guildId) return client.settings.get(guildId, "sortOrder");
-	return client.userPreferences.get(userId)?.sortOrder;
+	if (guildId) return client.settings.get(guildId, key);
+	return client.userPreferences.get(userId)?.[key];
 }
 
 export function standardizeEquals(a: string, b: string): boolean {

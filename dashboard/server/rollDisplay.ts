@@ -95,6 +95,11 @@ const SORT_ORDERS = Object.values(SortOrder) as string[];
 
 /** A stored sort order; `false` when invalid, undefined when unsorted. */
 export function cleanSortOrder(value: unknown): SortOrder | undefined | false {
-	if (value == null || value === SortOrder.None) return undefined;
+	return value === SortOrder.None ? undefined : cleanSortPool(value);
+}
+
+/** Same for bulk/shared results, where `none` is kept: it overrides the dice order. */
+export function cleanSortPool(value: unknown): SortOrder | undefined | false {
+	if (value == null) return undefined;
 	return SORT_ORDERS.includes(value as string) ? (value as SortOrder) : false;
 }

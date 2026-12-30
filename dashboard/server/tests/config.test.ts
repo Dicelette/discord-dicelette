@@ -32,6 +32,7 @@ describe("PATCH /config", () => {
 			stripOOC: { regex: "^\\(\\((.*)\\)\\)$", timer: 0, categoryId: [CHANNEL_ID] },
 			customFormula: "$+1",
 			sortOrder: "sa",
+			sortPool: "none",
 			allowSelfRegister: "moderation_channel",
 		});
 		expect(res.status).toBe(200);
@@ -41,6 +42,7 @@ describe("PATCH /config", () => {
 			deleteAfter: 60_000,
 			autoRole: { dice: CHANNEL_ID },
 			customFormula: "$+1",
+			sortPool: "none",
 		});
 		expect(stored()?.autoRole).not.toHaveProperty("stats");
 	});
@@ -50,11 +52,13 @@ describe("PATCH /config", () => {
 			logs: "",
 			pity: null,
 			sortOrder: "none",
+			sortPool: null,
 		});
 		expect(res.status).toBe(200);
 		expect(stored()).not.toHaveProperty("logs");
 		expect(stored()).not.toHaveProperty("pity");
 		expect(stored()).not.toHaveProperty("sortOrder");
+		expect(stored()).not.toHaveProperty("sortPool");
 	});
 
 	it("ignores unknown keys", async () => {

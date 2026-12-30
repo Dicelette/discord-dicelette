@@ -31,6 +31,7 @@ import {
 	type ComparisonSign,
 	SIGN_OPTIONS,
 	SortOrderSelect,
+	SortPoolSelect,
 	TransWithLink,
 	useI18n,
 } from "@shared";
@@ -109,6 +110,7 @@ export default function ConfigPanel({
 		timestamp,
 		disableCompare,
 		sortOrder,
+		sortPool,
 		showContext,
 		showSaveLink,
 		statistics,
@@ -451,6 +453,10 @@ export default function ConfigPanel({
 						fullWidth
 					/>
 					<SortOrderSelect value={sortOrder} onChange={(v) => update("sortOrder", v)} />
+					<SortPoolSelect
+						value={sortPool}
+						onChange={(v) => update("sortPool", v ?? undefined)}
+					/>
 					{switchRow(t("playground.options.disableCompare"), disableCompare, (v) =>
 						update("disableCompare", v)
 					)}

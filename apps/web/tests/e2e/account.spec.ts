@@ -25,7 +25,9 @@ async function openAccount(page: Page, tab?: string) {
 test("l'affichage personnel s'ouvre depuis le menu du compte et s'enregistre", async ({
 	page,
 }) => {
-	let saved: { rollDisplay: RollDisplay; sortOrder?: string } | undefined;
+	let saved:
+		| { rollDisplay: RollDisplay; sortOrder?: string; sortPool?: string }
+		| undefined;
 	await page.route("**/api/auth/display", async (route) => {
 		if (route.request().method() === "PUT") {
 			saved = route.request().postDataJSON();
@@ -41,11 +43,17 @@ test("l'affichage personnel s'ouvre depuis le menu du compte et s'enregistre", a
 
 	await page.getByLabel(fr.config.fields.sortOrder).click();
 	await page.getByRole("option", { name: "Décroissant" }).click();
+	await page.getByLabel(fr.config.fields.sortPool).click();
+	await page.getByRole("option", { name: "Ne pas trier" }).click();
 
 	await page.getByRole("button", { name: fr.common.save }).click();
 	await expect
 		.poll(() => saved)
-		.toEqual({ rollDisplay: { hideNotation: true }, sortOrder: "sd" });
+		.toEqual({
+			rollDisplay: { hideNotation: true },
+			sortOrder: "sd",
+			sortPool: "none",
+		});
 });
 
 test("les paramètres joueur du compte s'enregistrent", async ({ page }) => {

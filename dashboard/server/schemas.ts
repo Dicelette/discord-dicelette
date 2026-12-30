@@ -9,7 +9,7 @@ import {
 import { isRegexSafe } from "@dicelette/utils";
 import { Locale } from "discord-api-types/v10";
 import { z } from "zod";
-import { cleanRollDisplay, cleanSortOrder } from "./rollDisplay";
+import { cleanRollDisplay, cleanSortOrder, cleanSortPool } from "./rollDisplay";
 
 const snowflake = z.string().regex(SNOWFLAKE_PATTERN, "Invalid Discord ID");
 const snowflakes = z.array(snowflake).max(50);
@@ -67,6 +67,7 @@ export const GUILD_CONFIG_FIELDS = {
 	pity: z.number().int().min(0).max(1000),
 	disableCompare: z.boolean(),
 	sortOrder: cleaned(cleanSortOrder, "Invalid sort order"),
+	sortPool: cleaned(cleanSortPool, "Invalid sort order"),
 	stripOOC: stripOOCSchema
 		.safeExtend({
 			regex: text(200).refine(

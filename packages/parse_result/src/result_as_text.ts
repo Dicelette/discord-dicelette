@@ -378,7 +378,13 @@ export class ResultAsText {
 		const rendered = lines.map((r, index) =>
 			this.withSegmentHeader(
 				index,
-				this.line(r, index, critical, customCritical, oppositions[index])
+				this.line(
+					r,
+					index,
+					critical,
+					customCritical,
+					oppositions[this.segmentPosition(index)]
+				)
 			)
 		);
 		const comment = this.comment(interaction);
@@ -633,9 +639,14 @@ export class ResultAsText {
 				: `${info ? `${info}\n` : ""}_ _`;
 	}
 
+	/** Position of a result line in the `;` notation: sorting reorders the segments, hidden ones are dropped. */
+	private segmentPosition(index: number) {
+		return this.resultat?.segments?.[index]?.index ?? index + this.hiddenSegments;
+	}
+
 	/** Prefixes a shared segment with its stat and comment (`◈ __Force__ — __dégâts__ — …`). */
 	private withSegmentHeader(index: number, line: string): string {
-		const position = index + this.hiddenSegments;
+		const position = this.segmentPosition(index);
 		const statName = this.statsPerSegment?.[position];
 		const commentSource = this.commentsPerSegment?.[position];
 		if (!statName && !commentSource) return line;

@@ -6,7 +6,7 @@ import { Router } from "express";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "./express";
 import { refreshRateLimit } from "./rateLimit";
-import { cleanRollDisplay, cleanSortOrder } from "./rollDisplay";
+import { cleanRollDisplay, cleanSortOrder, cleanSortPool } from "./rollDisplay";
 import { favoritesSchema, issueMessage } from "./schemas";
 import {
 	type DashboardDeps,
@@ -263,22 +263,32 @@ export function createAuthRouter(
 	/** Roll display and sort order used outside servers with the bot (account install, DMs). */
 	router.get("/display", requireAuth, (req: Request, res: Response) => {
 		const prefs = userPreferences.get(req.auth!.userId);
-		res.json({ rollDisplay: prefs?.rollDisplay ?? {}, sortOrder: prefs?.sortOrder });
+		res.json({
+			rollDisplay: prefs?.rollDisplay ?? {},
+			sortOrder: prefs?.sortOrder,
+			sortPool: prefs?.sortPool,
+		});
 	});
 
 	router.put("/display", requireAuth, (req: Request, res: Response) => {
 		const userId = req.auth!.userId;
-		const body = req.body as { rollDisplay?: unknown; sortOrder?: unknown };
+		const body = req.body as {
+			rollDisplay?: unknown;
+			sortOrder?: unknown;
+			sortPool?: unknown;
+		};
 		const rollDisplay = cleanRollDisplay(body.rollDisplay);
 		const sortOrder = cleanSortOrder(body.sortOrder);
-		if (rollDisplay === false || sortOrder === false) {
+		const sortPool = cleanSortPool(body.sortPool);
+		if (rollDisplay === false || sortOrder === false || sortPool === false) {
 			res.status(400).json({ error: "Invalid display" });
 			return;
 		}
 		if (!userPreferences.has(userId)) userPreferences.set(userId, {});
 		storeAt(userPreferences, userId, "rollDisplay", rollDisplay);
 		storeAt(userPreferences, userId, "sortOrder", sortOrder);
-		res.json({ rollDisplay: rollDisplay ?? {}, sortOrder });
+		storeAt(userPreferences, userId, "sortPool", sortPool);
+		res.json({ rollDisplay: rollDisplay ?? {}, sortOrder, sortPool });
 	});
 
 	router.get("/guild-events", (req: Request, res: Response) => {
