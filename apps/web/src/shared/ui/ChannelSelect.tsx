@@ -45,8 +45,8 @@ const ChannelSelect = memo(
 
 		const sortedChannels = useMemo(() => {
 			return [...channels].sort((a, b) => {
-				const parentA = parentPathMap.get(a.id) || "\uFFFF";
-				const parentB = parentPathMap.get(b.id) || "\uFFFF";
+				const parentA = parentPathMap.get(a.id) ?? "";
+				const parentB = parentPathMap.get(b.id) ?? "";
 				if (parentA !== parentB) return parentA.localeCompare(parentB);
 				return a.name.localeCompare(b.name);
 			});
