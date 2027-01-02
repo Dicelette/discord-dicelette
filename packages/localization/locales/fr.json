@@ -398,7 +398,6 @@
 		"user": "⌈⌋ Fiche ⌈⌋"
 	},
 	"error": {
-		"charNameMention": "Le nom de personnage {{- charName}} ne peut pas contenir de mention Discord ni de lien de profil.",
 		"avatar": {
 			"cdn": "L'image fournie est invalide : les images hebergées sur Discord étant maintenant temporaires, elles ne sont plus acceptée. Merci d'uploader l'image ou de l'heberger ailleurs.",
 			"format": "L'image fournie est invalide : elle doit être au bon format : `JPG`/`JPEG`/`PNG`/`WEBP`/`GIF`/`GIFV`.",
@@ -417,6 +416,7 @@
 			"notFound": "Le channel `{{-channel}}` n'existe pas sur ce serveur.",
 			"thread": "Aucun channel valide trouvé — Veuillez réenregistrer le modèle si le channel a été supprimé"
 		},
+		"charNameMention": "Le nom de personnage {{- charName}} ne peut pas contenir de mention Discord ni de lien de profil.",
 		"colon": "Un nom de dé avec un double point n'est pas autorisé.",
 		"createCriticalCustom": "Le dé de critique est invalid: $ ne peut pas être utilisé sans statistiques.",
 		"criticalDiceType": "Le dé type `{{- dice}}` ne peut pas contenir de critiques.\nUtilisez les critiques customisés à la place.",
@@ -554,6 +554,18 @@
 		},
 		"name": "graph",
 		"statistic": "Génère un graphique basé sur les stastistiques d'un personnage"
+	},
+	"headtail": {
+		"description": "Un simple pile ou face.",
+		"head": {
+			"description": "La valeur que prendrait face.",
+			"name": "face"
+		},
+		"name": "pile_face",
+		"tail": {
+			"description": "La valeur que prendrait pile",
+			"name": "pile"
+		}
 	},
 	"help": {
 		"admin": {

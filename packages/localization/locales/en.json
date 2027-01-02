@@ -398,7 +398,6 @@
 		"user": "⌈⌋ Sheet ⌈⌋"
 	},
 	"error": {
-		"charNameMention": "The character name {{- charName}} can't contain a Discord mention or profile link.",
 		"avatar": {
 			"cdn": "The image provided is invalid: as the images hosted on Discord are now temporary, they are no longer accepted. \nPlease upload the image or host it elsewhere.",
 			"format": "The image provided is invalid: it must be in the correct format: `JPG`/`JPEG`/`PNG`/`WEBP`/`GIF`/`GIFV`.",
@@ -417,6 +416,7 @@
 			"notFound": "The channel `{{-channel}}` does not exist on this server.",
 			"thread": "No valid channel found - Please re-register the template if the channel was deleted"
 		},
+		"charNameMention": "The character name {{- charName}} can't contain a Discord mention or profile link.",
 		"colon": "A dice name with a colon is not allowed.",
 		"createCriticalCustom": "The critical die is invalid: $ cannot be used without statistics.",
 		"criticalDiceType": "The dice type `{{- dice}}` cannot contains critics.\nUse custom critics instead.",
@@ -554,6 +554,18 @@
 		},
 		"name": "graph",
 		"statistic": "Generate a graph based on the character statistic"
+	},
+	"headtail": {
+		"description": "A simple head or tail.",
+		"head": {
+			"description": "The head value",
+			"name": "head"
+		},
+		"name": "head_tail",
+		"tail": {
+			"description": "The tail value",
+			"name": "tail"
+		}
 	},
 	"help": {
 		"admin": {

@@ -14,6 +14,7 @@ export * from "./edit";
 export * from "./graph";
 export { chart, convertHexToRGBA, generateColor, imagePersonalized } from "./graph/draw";
 export { getMax, getMin } from "./graph/utils";
+export * from "./headtail";
 export { commandHelp, createHelpMessageDB, GetInfo, help, helpAtInvit } from "./help";
 export * from "./info";
 export { default as getCount } from "./karma";
