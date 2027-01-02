@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [6.5.0](https://github.com/Dicelette/discord-dicelette/compare/6.4.1...6.5.0) (2027-01-02)
+
+### Features
+
+* **bot:** add head or tail cmd ([a0098f3](https://github.com/Dicelette/discord-dicelette/commit/a0098f395fd4ec67253794336c70fa973778c3f1))
+
+### Bug Fixes
+
+* **dashboard:** list uncategorized channels first ([#109](https://github.com/Dicelette/discord-dicelette/issues/109)) ([162a4e7](https://github.com/Dicelette/discord-dicelette/commit/162a4e750b7884a025fe4bce8caad3d045e472ea))
+
 ## [6.4.2](https://github.com/Dicelette/discord-dicelette/compare/6.4.1...6.4.2) (2026-12-31)
 
 ### Bug Fixes
